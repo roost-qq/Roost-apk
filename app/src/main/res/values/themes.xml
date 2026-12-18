@@ -1,0 +1,11 @@
+<resources>
+    <color name="icon_bg">#134B40</color>
+    <style name="AppTheme" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:colorAccent">#17664F</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:windowBackground">#F6F8F2</item>
+        <item name="android:colorControlActivated">#17664F</item>
+    </style>
+</resources>

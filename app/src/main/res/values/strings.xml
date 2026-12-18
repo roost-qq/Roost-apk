@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">Roost</string>
+    <string name="verifying">正在验证 QQ 凭据…</string>
+    <string name="authorizing">正在向 QQ 请求授权…</string>
+    <string name="bot_channel">机器人运行状态</string>
+    <string name="bot_channel_desc">后台接收 QQ 消息时显示状态和停止按钮</string>
+</resources>

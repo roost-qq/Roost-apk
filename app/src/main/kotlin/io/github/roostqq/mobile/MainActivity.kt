@@ -1,0 +1,424 @@
+package io.github.roostqq.mobile
+
+import android.Manifest
+import android.app.Activity
+import android.app.AlertDialog
+import android.app.NotificationManager
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.graphics.Color
+import android.net.Uri
+import android.os.Build
+import android.os.Bundle
+import android.provider.Settings
+import android.view.Gravity
+import android.view.View
+import android.view.ViewGroup.LayoutParams.MATCH_PARENT
+import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+import android.view.WindowInsets
+import android.view.WindowManager
+import android.view.inputmethod.InputMethodManager
+import android.widget.FrameLayout
+import android.widget.LinearLayout
+import android.widget.ProgressBar
+import android.widget.ScrollView
+import android.widget.Toast
+import java.util.concurrent.Executors
+import java.util.concurrent.RejectedExecutionException
+
+internal enum class Page { HOME, CHATS, OPTIONS, THREAD, WIZARD, BACKGROUND, DIAGNOSTICS, PRIVACY }
+internal class Route {
+    var page: Page? = null
+    var from = Page.HOME
+    var wizard: Draft? = null
+    var thread = ""
+    var filter = 0
+    var waitingForNotification = false
+    var confirmStart = false
+}
+
+class MainActivity : Activity() {
+    internal val app get() = application as RoostApp
+    internal lateinit var ui: Ui
+    internal lateinit var route: Route
+    internal lateinit var body: LinearLayout
+    internal lateinit var dock: LinearLayout
+    private lateinit var frame: LinearLayout
+    private lateinit var scroll: ScrollView
+    private val pool = Executors.newFixedThreadPool(2)
+    private var task: Calls? = null
+    private var token = 0
+    private var started = false
+    private val heartbeatChanged: () -> Unit = {
+        if (started && route.page == Page.DIAGNOSTICS) draw(keep = true)
+    }
+    private var drawn = false
+    private var dialog: AlertDialog? = null
+    private var navCallback: Any? = null
+    private val updated: () -> Unit = {
+        if (started && (!drawn || app.readError || route.page in listOf(
+                Page.HOME, Page.CHATS, Page.OPTIONS, Page.THREAD, Page.DIAGNOSTICS
+            ))) draw(keep = drawn)
+    }
+
+    @Suppress("DEPRECATION")
+    override fun onCreate(state: Bundle?) {
+        super.onCreate(state)
+        ui = Ui(this)
+        route = lastNonConfigurationInstance as? Route ?: Route()
+        frame = ui.column()
+        frame.setBackgroundColor(ui.bg)
+        frame.importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS
+        // PhoneWindow.getInsetsController() can dereference an uninitialized DecorView
+        // before the first setContentView, even when the caller uses a Kotlin safe call.
+        setContentView(frame)
+        if (Build.VERSION.SDK_INT >= 30) {
+            frame.importantForContentCapture = View.IMPORTANT_FOR_CONTENT_CAPTURE_NO_EXCLUDE_DESCENDANTS
+            window.setDecorFitsSystemWindows(false)
+            val light = android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or
+                android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
+            window.decorView.windowInsetsController?.setSystemBarsAppearance(if (ui.dark) 0 else light, light)
+            frame.setOnApplyWindowInsetsListener { view, insets ->
+                val safe = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout() or WindowInsets.Type.ime())
+                view.setPadding(safe.left, safe.top, safe.right, safe.bottom)
+                insets
+            }
+        } else {
+            window.decorView.systemUiVisibility = if (ui.dark) 0 else View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+        }
+        if (Build.VERSION.SDK_INT < 35) {
+            window.statusBarColor = if (Build.VERSION.SDK_INT >= 30) Color.TRANSPARENT else ui.bg
+            window.navigationBarColor = ui.bg
+        }
+        frame.requestApplyInsets()
+        if (Build.VERSION.SDK_INT >= 33) {
+            val callback = android.window.OnBackInvokedCallback { navigateBack() }
+            navCallback = callback
+            onBackInvokedDispatcher.registerOnBackInvokedCallback(android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, callback)
+        }
+        draw()
+    }
+
+    override fun onStart() {
+        super.onStart()
+        started = true
+        app.observe(updated)
+        app.pulseObserver = heartbeatChanged
+        if (!drawn || route.page != Page.WIZARD || app.readError) draw(keep = drawn)
+        else resumeBinding()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (route.waitingForNotification && route.confirmStart) {
+            route.waitingForNotification = false
+            route.confirmStart = false
+            app.start()
+        }
+    }
+
+    override fun onStop() {
+        started = false
+        app.detach(updated)
+        if (app.pulseObserver === heartbeatChanged) app.pulseObserver = null
+        super.onStop()
+    }
+
+    @Deprecated("Secrets are retained in memory only, never written to savedInstanceState")
+    override fun onRetainNonConfigurationInstance(): Any = route
+
+    override fun onDestroy() {
+        cancelOperation()
+        if (!isChangingConfigurations) route.wizard?.destroy()
+        dialog?.dismiss()
+        pool.shutdownNow()
+        if (Build.VERSION.SDK_INT >= 33) {
+            (navCallback as? android.window.OnBackInvokedCallback)?.let { onBackInvokedDispatcher.unregisterOnBackInvokedCallback(it) }
+        }
+        super.onDestroy()
+    }
+
+    // API 33+ uses the platform OnBackInvokedDispatcher registered in onCreate above.
+    @android.annotation.SuppressLint("GestureBackNavigation")
+    @Deprecated("Used on Android 10–12 only")
+    override fun onBackPressed() { navigateBack() }
+
+    private fun navigateBack() {
+        if (app.busy) return
+        when (route.page) {
+            Page.WIZARD -> {
+                val state = route.wizard ?: return go(Page.HOME)
+                if (state.step > 0 && !state.editing) {
+                    state.step--
+                    draw()
+                } else go(if (state.editing) Page.OPTIONS else Page.HOME)
+            }
+            Page.THREAD -> go(route.from)
+            Page.DIAGNOSTICS, Page.PRIVACY, Page.BACKGROUND -> go(route.from)
+            Page.CHATS, Page.OPTIONS -> go(Page.HOME)
+            else -> moveTaskToBack(true)
+        }
+    }
+
+    internal fun go(next: Page) {
+        hideKeyboard()
+        if (route.page == Page.WIZARD && next != Page.WIZARD) {
+            route.wizard?.destroy()
+            route.wizard = null
+        }
+        if (next == Page.THREAD || next == Page.DIAGNOSTICS || next == Page.BACKGROUND || next == Page.PRIVACY)
+            route.from = route.page?.takeIf { it in listOf(Page.HOME, Page.CHATS, Page.OPTIONS) } ?: Page.HOME
+        route.page = next
+        draw()
+    }
+
+    internal fun configure(step: Int = 0) {
+        route.wizard?.destroy()
+        route.wizard = Draft(app.config, step)
+        go(Page.WIZARD)
+    }
+
+    internal fun hideKeyboard() {
+        getSystemService(InputMethodManager::class.java).hideSoftInputFromWindow(frame.windowToken, 0)
+        frame.requestFocus()
+    }
+
+    private fun protect(sensitive: Boolean) {
+        if (sensitive && !BuildConfig.DEBUG) window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        else window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+    }
+
+    internal fun draw(keep: Boolean = false) {
+        if (isDestroyed || isFinishing) return
+        val y = if (keep && ::scroll.isInitialized) scroll.scrollY else 0
+        cancelOperation()
+        frame.removeAllViews()
+        frame.isFocusableInTouchMode = true
+        frame.requestFocus()
+        if (!app.ready) {
+            drawn = false
+            val root = FrameLayout(this)
+            root.addView(ProgressBar(this), FrameLayout.LayoutParams(ui.dp(36), ui.dp(36), Gravity.CENTER))
+            frame.addView(root, LinearLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
+            return
+        }
+        drawn = true
+        if (route.page == null) route.page = if (app.config == null) Page.WIZARD else Page.HOME
+        val page = route.page!!
+        protect(page == Page.WIZARD || page == Page.THREAD || page == Page.CHATS ||
+            (page == Page.HOME && app.ledger.book.turns.isNotEmpty()))
+        if (page == Page.WIZARD && route.wizard == null) route.wizard = Draft(app.config)
+        with(ui) {
+            val maxWidth = dp(630).coerceAtMost(resources.displayMetrics.widthPixels)
+            val header = column()
+            frame.addView(header, LinearLayout.LayoutParams(maxWidth, WRAP_CONTENT).apply { gravity = Gravity.CENTER_HORIZONTAL })
+            scroll = ScrollView(this@MainActivity).apply {
+                isFillViewport = true
+                isVerticalScrollBarEnabled = false
+                overScrollMode = View.OVER_SCROLL_IF_CONTENT_SCROLLS
+                isSaveEnabled = false
+            }
+            frame.addView(scroll, LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f))
+            body = column().apply { setPadding(dp(pad), dp(4), dp(pad), dp(25)) }
+            scroll.addView(body, FrameLayout.LayoutParams(maxWidth, WRAP_CONTENT, Gravity.CENTER_HORIZONTAL))
+            if (app.readError) {
+                body.gap(36)
+                body.hero("无法读取配置", "本机密钥或存储暂时不可用。", true)
+                body.notice("请先重新解锁手机并重试。重置会删除本机凭据和会话，无法恢复。", 2)
+                body.button("重新读取") { app.load(); draw() }
+                body.link("重置本机数据", color = danger) { confirmErase(true) }
+                return
+            }
+            val topLevel = page in listOf(Page.HOME, Page.CHATS, Page.OPTIONS)
+            val bar = header.row(height = if (bigType) WRAP_CONTENT else if (compact) 54 else 61)
+            bar.setPadding(dp(if (topLevel) pad else 5), dp(4), dp(if (topLevel) pad else 8), dp(4))
+            if (!topLevel) bar.iconButton(R.drawable.ic_back, "返回") { navigateBack() }
+            if (page == Page.HOME) {
+                bar.put(android.widget.ImageView(ctx).apply {
+                    setImageResource(R.drawable.bird)
+                    background = rounded(0xff144f40.toInt(), 12)
+                }, 36, 36)
+            }
+            val title = when (page) {
+                Page.WIZARD -> if (route.wizard?.editing == true) "修改配置" else "配置向导"
+                Page.HOME -> "Roost"
+                Page.CHATS -> "会话"
+                Page.OPTIONS -> "设置"
+                Page.THREAD -> "会话详情"
+                Page.BACKGROUND -> "后台运行"
+                Page.PRIVACY -> "数据与隐私"
+                Page.DIAGNOSTICS -> "连接诊断"
+            }
+            bar.label(title, if (topLevel) 23 else 18, ink, true, weight = 1f, start = if (page == Page.HOME) 10 else 0)
+            when (page) {
+                Page.WIZARD -> {
+                    dock = column()
+                    val draft = route.wizard!!
+                    if (!draft.editing) bar.link("稍后设置", 0, sub) { if (!app.busy) go(Page.HOME) }
+                    else bar.label("Roost", 15, accent, true).pad(11, 0)
+                    showWizard(draft)
+                    if (dock.childCount > 0) {
+                        if (resources.configuration.screenHeightDp < 440 || bigType) {
+                            body.put(dock, top = 8)
+                        } else {
+                            dock.setPadding(dp(pad), dp(6), dp(pad), dp(11))
+                            frame.addView(dock, LinearLayout.LayoutParams(maxWidth, WRAP_CONTENT).apply {
+                                gravity = Gravity.CENTER_HORIZONTAL
+                            })
+                        }
+                    }
+                }
+                Page.HOME -> {
+                    bar.chip(if (BuildConfig.DEBUG) "本机调试" else "手机独立版")
+                    home()
+                }
+                Page.CHATS -> {
+                    if (app.ledger.book.turns.isNotEmpty()) bar.link("清空", 0, sub) { confirmErase(false) }
+                    chats()
+                }
+                Page.OPTIONS -> options()
+                Page.THREAD -> thread()
+                Page.DIAGNOSTICS -> diagnostics()
+                Page.PRIVACY -> privacy()
+                Page.BACKGROUND -> backgroundHelp()
+            }
+            if (topLevel) {
+                frame.rule()
+                val tabs = frame.row().apply {
+                    setBackgroundColor(paper)
+                    pad(6, 5)
+                }
+                listOf(Triple(Page.HOME, "工作台", R.drawable.ic_home), Triple(Page.CHATS, "会话", R.drawable.ic_chats),
+                    Triple(Page.OPTIONS, "设置", R.drawable.ic_settings)).forEach { (id, name, icon) ->
+                    val on = page == id
+                    tabs.col(weight = 1f).apply {
+                        gravity = Gravity.CENTER
+                        pad(0, 5)
+                        val color = if (on) accent else dim
+                        val pill = row().apply { gravity = Gravity.CENTER }
+                        val symbol = pill.pic(icon, 27, color, pad = 2)
+                        if (on) {
+                            symbol.layoutParams.width = dp(57)
+                            symbol.background = rounded(pale, 20)
+                        }
+                        label(name, 12, color, on, 3, center = true)
+                        contentDescription = name
+                        isSelected = on
+                        tap { if (!on) go(id) }
+                    }
+                }
+            }
+        }
+        if (y > 0) scroll.post { scroll.scrollTo(0, y) }
+        else if (page == Page.THREAD) scroll.post { scroll.fullScroll(View.FOCUS_DOWN) }
+    }
+
+    internal fun ask(title: String, note: String, positive: String, onYes: () -> Unit) {
+        dialog?.dismiss()
+        dialog = AlertDialog.Builder(this, if (ui.dark) android.R.style.Theme_Material_Dialog_Alert
+            else android.R.style.Theme_Material_Light_Dialog_Alert)
+            .setTitle(title).setMessage(note).setNegativeButton("取消", null)
+            .setPositiveButton(positive) { _, _ -> onYes() }.show()
+    }
+
+    internal fun select(title: String, items: List<String>, choose: (Int) -> Unit) {
+        dialog?.dismiss()
+        dialog = AlertDialog.Builder(this, if (ui.dark) android.R.style.Theme_Material_Dialog_Alert
+            else android.R.style.Theme_Material_Light_Dialog_Alert)
+            .setTitle(title).setItems(items.toTypedArray()) { _, index -> choose(index) }
+            .setNegativeButton("取消", null).show()
+    }
+
+    internal fun toast(message: String) = Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
+
+    internal fun openPage(intent: Intent) {
+        try { startActivity(intent) }
+        catch (_: Exception) { toast("找不到对应页面，请在系统设置或浏览器中打开。") }
+    }
+
+    internal fun systemSettings() = openPage(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")))
+
+    internal fun shouldAskForNotifications() = Build.VERSION.SDK_INT >= 33 &&
+        checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+
+    internal fun notificationsOn(): Boolean {
+        val service = getSystemService(NotificationManager::class.java)
+        return service.areNotificationsEnabled() &&
+            service.getNotificationChannel("roost_runtime")?.importance != NotificationManager.IMPORTANCE_NONE
+    }
+
+    internal fun launchBot() {
+        if (shouldAskForNotifications()) {
+            route.waitingForNotification = true
+            requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 103)
+        } else app.start()
+    }
+
+    @Deprecated("Platform permission callback for API 29+")
+    override fun onRequestPermissionsResult(code: Int, names: Array<out String>, results: IntArray) {
+        super.onRequestPermissionsResult(code, names, results)
+        if (code == 103 && route.waitingForNotification) {
+            if (hasWindowFocus() && started) {
+                route.waitingForNotification = false
+                app.start()
+            } else {
+                route.confirmStart = true
+                frame.postDelayed({
+                    if (route.waitingForNotification && route.confirmStart && started && !isDestroyed) {
+                        route.waitingForNotification = false
+                        route.confirmStart = false
+                        app.start()
+                    }
+                }, 150)
+            }
+        }
+    }
+
+    internal fun confirmErase(all: Boolean) {
+        ask(if (all) "重置 Roost？" else "清空本机会话？",
+            if (all) "将停止运行并删除本机的 QQ 凭据、模型设置和会话。无法恢复。"
+            else "将清除所有会话、上下文和今日统计。QQ 里的原消息不受影响。", if (all) "重置" else "清空") {
+            app.erase(all) { good ->
+                if (isDestroyed) return@erase
+                if (!good) toast("未完成清理，请检查本机存储。")
+                else {
+                    if (all) {
+                        route.wizard?.destroy()
+                        route.wizard = null
+                        go(Page.HOME)
+                    } else go(Page.CHATS)
+                }
+            }
+        }
+    }
+
+    internal fun isVisible() = started && !isFinishing && !isDestroyed
+    internal fun ensureVisible(view: View) { view.post { view.requestRectangleOnScreen(android.graphics.Rect(0, 0, view.width, view.height)) } }
+    internal fun cancelOperation() {
+        token++
+        task?.close()
+        task = null
+        bindingTimer?.let { app.main.removeCallbacks(it) }
+        bindingTimer = null
+    }
+    internal var bindingTimer: Runnable? = null
+    internal fun working() = task != null
+
+    internal fun <T> async(block: (Calls) -> T, done: (Result<T>) -> Unit) {
+        cancelOperation()
+        val captured = ++token
+        val calls = app.newCalls()
+        task = calls
+        try {
+            pool.execute {
+                val result = runCatching { calls.use(block) }
+                app.main.post {
+                    if (captured == token && !isDestroyed && !isFinishing) {
+                        task = null
+                        done(result)
+                    } else if (result.getOrNull() is BindTask) (result.getOrNull() as BindTask).destroy()
+                }
+            }
+        } catch (_: RejectedExecutionException) { calls.close() }
+    }
+}
