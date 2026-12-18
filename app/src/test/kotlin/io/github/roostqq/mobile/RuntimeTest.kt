@@ -43,7 +43,7 @@ private val sampleGroup = Incoming(Scene.MENTION, "groupName", "memberName", "so
 private class LocalWriter : Writer {
     val count = AtomicInteger()
     val contexts = LinkedBlockingQueue<List<Exchange>>()
-    override fun generate(message: String, context: List<Exchange>, testing: Boolean): String {
+    override fun generate(message: String, context: List<Exchange>, testing: Boolean, system: String?): String {
         count.incrementAndGet()
         contexts.add(context)
         return "answer-$message"
@@ -189,7 +189,7 @@ class RuntimeTest {
         val awaiting = CountDownLatch(1)
         val done = CountDownLatch(1)
         val blocked = object : Writer {
-            override fun generate(message: String, context: List<Exchange>, testing: Boolean): String {
+            override fun generate(message: String, context: List<Exchange>, testing: Boolean, system: String?): String {
                 awaiting.countDown()
                 try { Thread.sleep(60000) } catch (_: InterruptedException) { /* expected */ }
                 done.countDown()

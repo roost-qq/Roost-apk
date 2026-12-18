@@ -83,7 +83,9 @@ internal fun MainActivity.home() = with(ui) {
     if (stats.note.isNotBlank()) counters.notice(stats.note, 1)
     counters.rule(top = 15)
     counters.option(R.drawable.ic_spark, config.model.label,
-        "QQ " + config.account.appId.masked() + "  ·  " + config.rules.perMinute + " 条 / 分钟") { configure(1) }
+        "QQ " + config.account.appId.masked() + "  ·  " + config.rules.perMinute + " 条 / 分钟" +
+            if (config.model.provider != Provider.FIXED && config.model.persona != null)
+                "\n人设 · " + config.model.personaLabel else "") { configure(1) }
     counters.setPadding(dp(17), dp(17), dp(17), dp(2))
 
     body.section("最近会话", end = "查看全部") { go(Page.CHATS) }
@@ -160,6 +162,14 @@ internal fun MainActivity.thread() = with(ui) {
         }
         val statusRow = body.row(6)
         statusRow.gravity = Gravity.END
+        val via = when {
+            turn.contextKey.startsWith("scope:") -> Plugin.SCOPE.title
+            turn.contextKey == "plugin:help" -> "插件指令"
+            turn.contextKey.startsWith("plugin:") ->
+                Plugin.entries.find { it.id == turn.contextKey.substringAfter(':') }?.title
+            else -> null
+        }
+        if (via != null) statusRow.label("$via  ·  ", 12, sub)
         statusRow.label(turn.stage.label, 12, if (turn.stage == Stage.SENT) accent else amber)
         if (turn.hint.isNotEmpty()) body.notice(turn.hint, 1, 5)
     }
@@ -170,11 +180,15 @@ internal fun MainActivity.options() = with(ui) {
     if (config == null) {
         body.hero("配置机器人", "几步即可开始接收 QQ 消息。", true)
         body.button("开始配置") { configure() }
+        body.card(padding = 14).option(R.drawable.ic_personas, "人设库", "先选人设，再配置机器人和模型") { openPersonas() }
     } else {
         val bot = body.card(4, 16)
         bot.option(R.drawable.ic_bot, "QQ 机器人", "AppID " + config.account.appId.masked() + "   ·   " + app.link.title) { configure() }
         bot.rule(52)
         bot.option(R.drawable.ic_spark, "回复方式", config.model.label) { configure(1) }
+        bot.rule(52)
+        bot.option(R.drawable.ic_personas, "人设库", if (config.model.provider == Provider.FIXED)
+            "固定回复未启用人设" else "当前 · " + config.model.personaLabel) { openPersonas() }
         bot.rule(52)
         val scene = listOfNotNull("私聊".takeIf { config.rules.privateChat }, "群 @".takeIf { config.rules.groupAt }).joinToString("、")
         bot.option(R.drawable.ic_chats, "回复规则", scene + "  ·  每分钟 " + config.rules.perMinute + " 条") { configure(2) }
@@ -252,9 +266,21 @@ internal fun MainActivity.privacy() = with(ui) {
     policy.rule(52)
     policy.option(R.drawable.ic_send, "消息去向", "凭据分别交给 QQ 官方和你选择的模型服务。模型模式会发送文字、角色设定和已启用的上下文。固定回复不调用模型。")
     policy.rule(52)
+    policy.option(R.drawable.ic_personas, "Roost 人设库", "打开人设库时从 GitHub 或 Gitee 同步目录，按需读取人设。搜索仅在本机进行。已选人设加密保存，浏览缓存不含账号或聊天内容。")
+    policy.rule(52)
+    policy.option(R.drawable.ic_plugins, "手机插件", "仅运行随安装包提供的代码。插件开关、知识库、战绩和绑定加密保存在本机。开启知识库后，机器人收到查询时会把匹配的原文回复给对方。")
+    policy.rule(52)
     policy.option(R.drawable.ic_clock, "保留范围", "可保存最近 120 次收发。为防重发，还会保留有限的不可逆消息摘要、时间与统计。不会读取手机 QQ 的其他聊天。")
+    val actions = body.card()
+    actions.option(R.drawable.ic_personas, "清除人设缓存", "保留已选人设和自定义设定，其他已下载的人设需要重新联网获取") {
+        if (working() || app.busy) return@option
+        val library = app.personas
+        async({ library.clear() }) { result ->
+            toast(result.exceptionOrNull()?.hint("清理未完成，请稍后重试。") ?: "已清除缓存，当前人设不变")
+        }
+    }
     if (app.config != null) {
-        val actions = body.card()
+        actions.rule(52)
         actions.option(R.drawable.ic_trash, "清空会话与统计", "保留机器人配置和防重复记录", dangerAction = true) { confirmErase(false) }
         actions.rule(52)
         actions.option(R.drawable.ic_refresh, "重置本机数据", "停止自动回复并移除全部本机资料", dangerAction = true) { confirmErase(true) }

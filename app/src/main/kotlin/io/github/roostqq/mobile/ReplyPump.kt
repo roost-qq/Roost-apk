@@ -21,6 +21,7 @@ internal class ReplyPump(
     private val storageFailure: () -> Unit,
     private val wake: () -> Closeable = { Closeable {} },
     private val now: () -> Long = System::currentTimeMillis,
+    private val plugins: PluginHost? = null,
 ) : Closeable {
     private val closed = AtomicBoolean()
     private val incoming = ThreadPoolExecutor(1, 1, 0, TimeUnit.SECONDS,
@@ -66,19 +67,27 @@ internal class ReplyPump(
     private fun process(msg: Incoming, turn: Turn) {
         val started = msg.timestamp?.let { minOf(it, turn.at) } ?: turn.at
         var sending = false
+        var effective = turn
         var reply = ""
         var status: Stage
         var hint = ""
         try {
             wake().use {
                 if (now() - started > Ledger.REPLY_WINDOW) throw Problem("排队超时，已跳过过期消息。")
+                val result = plugins?.dispatch(config, msg, turn.thread)
+                effective = when (result) {
+                    is PluginResult.Reply -> turn.copy(contextKey = "plugin:" + (result.source?.id ?: "help"))
+                    is PluginResult.Scoped -> turn.copy(contextKey = result.contextKey)
+                    null -> turn
+                }
                 reply = when {
+                    result is PluginResult.Reply -> result.answer
                     config.model.provider == Provider.FIXED -> config.model.fixed
                     msg.text.isBlank() -> "我在，请发一条文字消息。"
                     msg.text.length > 4096 -> "消息太长了，请分成几段发给我。"
                     else -> {
-                        val context = if (config.rules.context && config.rules.history) ledger.context(turn) else emptyList()
-                        writer.generate(msg.text, context)
+                        val context = if (config.rules.context && config.rules.history) ledger.context(effective) else emptyList()
+                        writer.generate(msg.text, context, system = (result as? PluginResult.Scoped)?.prompt)
                     }
                 }
                 if (closed.get()) return
@@ -97,7 +106,7 @@ internal class ReplyPump(
                 else e.hint(if (sending) "QQ 发送失败，请检查网络。" else "模型暂时无法连接，请检查网络和接口。")
         }
         if (!closed.get()) {
-            try { ledger.complete(turn, status, reply, hint) }
+            try { ledger.complete(effective, status, reply, hint) }
             catch (_: Exception) { storageFailure() }
         }
     }

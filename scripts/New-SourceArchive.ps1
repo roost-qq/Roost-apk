@@ -2,26 +2,38 @@
 [CmdletBinding()]
 param([Parameter(Mandatory)][string]$Destination)
 $ErrorActionPreference = 'Stop'
+. "$PSScriptRoot/PluginManifest.ps1"
+$pluginFiles = Get-PluginManifest
 $root = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
 $archive = [IO.Path]::GetFullPath($Destination)
 if ([IO.Path]::GetExtension($archive) -ine '.zip') { throw 'Expected a .zip output.' }
 if (Test-Path -LiteralPath $archive) { throw 'Please use a new destination.' }
 $fixed = @(
-    '.gitignore','README.md','THIRD_PARTY_NOTICES.md',
+    '.gitattributes','.gitignore','README.md','THIRD_PARTY_NOTICES.md',
     'settings.gradle','build.gradle','gradle.properties','app/build.gradle',
     'gradlew','gradlew.bat','gradle/wrapper/gradle-wrapper.jar','gradle/wrapper/gradle-wrapper.properties',
     'scripts/Verify-Apk.ps1','scripts/New-SourceArchive.ps1','scripts/Test-ColdLaunch.ps1',
-    'docs/安装与手机验收.md','docs/验证记录.md',
-    'LICENSES/AGPL-3.0.txt','LICENSES/Apache-2.0.txt','LICENSES/DeepSeek-MIT.txt'
+    'scripts/PluginManifest.ps1','scripts/plugins.sha256',
+    'docs/安装与手机验收.md','docs/验证记录.md','docs/插件兼容性.md',
+    'LICENSES/AGPL-3.0.txt','LICENSES/Apache-2.0.txt','LICENSES/DeepSeek-MIT.txt',
+    'LICENSES/Roost-Personas-MIT.txt','LICENSES/QuickJS-MIT.txt'
 )
 $inputs = @($fixed)
 foreach ($flavor in @('main','debug','test')) {
     $src = Join-Path $root "app/src/$flavor"
     foreach ($item in (Get-ChildItem -LiteralPath $src -File -Recurse -Force)) {
-        if ($item.LinkType -or $item.Extension -notin @('.xml','.kt')) { throw "Unexpected source file $item" }
-        $inputs += [IO.Path]::GetRelativePath($root,$item.FullName).Replace('\','/')
+        $rel = [IO.Path]::GetRelativePath($root,$item.FullName).Replace('\','/')
+        $isPersonaResource = $rel -cin @('app/src/main/res/raw/persona_index.json','app/src/main/res/raw/persona_seed.json')
+        if ($item.LinkType) { throw "Linked source file $item" }
+        if ($rel.StartsWith('app/src/main/assets/plugins/', [StringComparison]::Ordinal)) {
+            $scriptPath = $rel.Substring('app/src/main/assets/plugins/'.Length)
+            if ($pluginFiles[$scriptPath] -cne (Get-FileHash -LiteralPath $item.FullName).Hash -or
+                !$pluginFiles.Remove($scriptPath)) {throw "Unexpected plugin $rel"}
+        } elseif (!$isPersonaResource -and $item.Extension -notin @('.xml','.kt')) {throw "Unexpected source file $item"}
+        $inputs += $rel
     }
 }
+if ($pluginFiles.Count) { throw 'Missing plugin files.' }
 $manifest = @{}
 foreach ($rel in $inputs) {
     $item = Get-Item -LiteralPath (Join-Path $root $rel) -Force

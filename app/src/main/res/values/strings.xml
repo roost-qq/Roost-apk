@@ -4,4 +4,7 @@
     <string name="authorizing">正在向 QQ 请求授权…</string>
     <string name="bot_channel">机器人运行状态</string>
     <string name="bot_channel_desc">后台接收 QQ 消息时显示状态和停止按钮</string>
+    <string name="persona_count">%1$d 份 · %2$s</string>
+    <string name="persona_length">%1$d 字</string>
+    <string name="plugin_count">已启用 %1$d / %2$d</string>
 </resources>

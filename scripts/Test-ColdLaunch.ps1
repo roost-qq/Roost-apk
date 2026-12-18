@@ -40,7 +40,8 @@ function Test-RoostSurface {
     if ($Page -eq 'Wizard') {
         return ('配置向导' -in $labels -and 'AppID' -in $labels -and '验证并继续' -in $labels)
     }
-    return ('工作台' -in $labels -and '设置' -in $labels -and '手机独立版' -in $labels)
+    return ('工作台' -in $labels -and '会话' -in $labels -and '插件' -in $labels -and
+        '设置' -in $labels -and '手机独立版' -in $labels)
 }
 
 $api = (Invoke-RoostEmulator shell getprop ro.build.version.sdk).Trim()

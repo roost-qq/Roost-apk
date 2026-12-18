@@ -1,3 +1,11 @@
+buildscript {
+    repositories { mavenCentral() }
+    dependencies {
+        // QuickJS Kotlin bindings require Kotlin 2.4 metadata.
+        classpath 'org.jetbrains.kotlin:kotlin-gradle-plugin:2.4.21'
+    }
+}
+
 plugins {
     id 'com.android.application' version '9.4.0' apply false
 }

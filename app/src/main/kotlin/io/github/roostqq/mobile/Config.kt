@@ -35,9 +35,18 @@ internal data class Model(
     val id: String = FLASH,
     val prompt: String = PROMPT,
     val fixed: String = DEFAULT_REPLY,
+    val persona: Persona? = null,
 ) {
     override fun toString() = "Model($provider)"
     val label get() = if (provider == Provider.FIXED) provider.title else id
+    val manualLabel get() = if (prompt.isBlank() || prompt == PROMPT) "默认设定" else "自定义设定"
+    val personaLabel get() = persona?.entry?.label ?: manualLabel
+    val contextKey: String get() = when {
+        provider == Provider.FIXED -> "fixed"
+        persona != null -> persona.entry.sha256
+        else -> fingerprint("manual", prompt.ifBlank { PROMPT })
+    }
+    fun systemPrompt(message: String) = persona?.parts?.prompt(message) ?: prompt.ifBlank { PROMPT }
     fun endpoint(): HttpUrl {
         if (provider == Provider.FIXED) throw Problem("固定回复无需模型接口。")
         val address = if (provider == Provider.DEEPSEEK) OFFICIAL else base.trim()
@@ -53,6 +62,7 @@ internal data class Model(
         return parsed.newBuilder().encodedPath(normalized.ifEmpty { "/v1" } + "/").build()
     }
     fun validate(requireId: Boolean = true) {
+        if (prompt.length > 3000) throw Problem("请把自定义设定缩短至 3000 字以内。")
         if (provider == Provider.FIXED) {
             if (fixed.isBlank() || fixed.length > 1000) throw Problem("请填写 1 至 1000 字的固定回复。")
             return
@@ -61,10 +71,9 @@ internal data class Model(
         checkSecret(key, "API Key")
         if (requireId && (id.isBlank() || id.length > 160 || id.any { it.isWhitespace() || it.isISOControl() }))
             throw Problem("请选一个模型或填写服务商提供的模型 ID。")
-        if (prompt.length > 3000) throw Problem("请把角色设定缩短至 3000 字以内。")
     }
     fun clean(): Model = when (provider) {
-        Provider.FIXED -> Model(provider = provider, fixed = fixed.trim())
+        Provider.FIXED -> Model(provider = provider, fixed = fixed.trim(), prompt = prompt, persona = persona)
         Provider.DEEPSEEK -> copy(base = "", fixed = DEFAULT_REPLY, prompt = prompt.ifBlank { PROMPT })
         Provider.COMPATIBLE -> copy(base = endpoint().toString().trimEnd('/'), fixed = DEFAULT_REPLY,
             prompt = prompt.ifBlank { PROMPT })
@@ -100,6 +109,7 @@ internal data class Config(
         .put("appId", account.appId).put("secret", account.secret)
         .put("provider", model.provider.name).put("base", model.base)
         .put("key", model.key).put("id", model.id).put("prompt", model.prompt)
+        .put("persona", model.persona?.encode())
         .put("fixed", model.fixed).put("private", rules.privateChat)
         .put("group", rules.groupAt).put("history", rules.history)
         .put("context", rules.context).put("limit", rules.perMinute)
@@ -110,7 +120,8 @@ internal data class Config(
             return Config(
                 Account(o.getString("appId"), o.getString("secret")),
                 Model(Provider.valueOf(o.getString("provider")), o.getString("key"),
-                    o.getString("base"), o.getString("id"), o.getString("prompt"), o.getString("fixed")),
+                    o.getString("base"), o.getString("id"), o.getString("prompt"), o.getString("fixed"),
+                    o.optJSONObject("persona")?.let(Persona::decode)),
                 Rules(o.getBoolean("private"), o.getBoolean("group"), o.getBoolean("history"),
                     o.getBoolean("context"), o.getInt("limit"))
             ).also { it.validate() }
@@ -148,10 +159,10 @@ internal fun String.limit(max: Int): String {
 internal fun JSONObject.text(field: String): String =
     if (isNull(field)) "" else (opt(field) as? String)?.trim().orEmpty()
 
-internal fun JSONObject.identifier(field: String): String = when (val raw = opt(field)) {
-    is String -> raw.trim()
-    is Number -> raw.toString()
-    else -> ""
+internal fun JSONObject.identifier(field: String): String {
+    val raw = opt(field)
+    if (raw is String) return raw.trim()
+    return if (raw is Number) raw.toString() else ""
 }
 
 internal fun String.masked() = if (length > 4) "•••• " + takeLast(4) else "••••"

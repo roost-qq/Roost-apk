@@ -56,7 +56,22 @@ internal class Calls(val client: OkHttpClient = clientBuilder().build()) : Close
         if (body != null) request.post(JsonBody(body))
         if (auth != null) request.header("Authorization", auth)
         if (appId != null) request.header("X-Union-Appid", appId)
-        val call = client.newCall(request.build())
+        val (code, text) = read(request.build(), seconds, MAX_BODY)
+        val value = runCatching { JSONObject(text) }.getOrNull()
+        return ResponseJson(code, value ?: JSONObject(), value != null)
+    }
+
+    /** Use a new anonymous request. No model or QQ headers are shared with the catalog. */
+    fun publicText(url: HttpUrl, maxBytes: Int): String {
+        require(url.isHttps && maxBytes in 1..INDEX_BYTES)
+        val request = Request.Builder().url(url).header("User-Agent", "Roost-Android/0.1").build()
+        val (code, text) = read(request, 8, maxBytes)
+        if (code != 200) throw Problem("人设仓库暂时不可用，请稍后重试。")
+        return text
+    }
+
+    private fun read(request: Request, seconds: Long, maxBytes: Int): Pair<Int, String> {
+        val call = client.newCall(request)
         call.timeout().timeout(seconds, TimeUnit.SECONDS)
         synchronized(pending) {
             if (closed) throw InterruptedIOException("closed")
@@ -65,12 +80,10 @@ internal class Calls(val client: OkHttpClient = clientBuilder().build()) : Close
         try {
             call.execute().use { reply ->
                 val source = reply.body.source()
-                if (reply.body.contentLength() > MAX_BODY || source.request(MAX_BODY + 1L)) {
+                if (reply.body.contentLength() > maxBytes || source.request(maxBytes + 1L)) {
                     throw Problem("服务返回的数据过大，已取消本次请求。")
                 }
-                val text = source.readUtf8()
-                val value = runCatching { JSONObject(text) }.getOrNull()
-                return ResponseJson(reply.code, value ?: JSONObject(), value != null)
+                return reply.code to source.readUtf8()
             }
         } finally {
             synchronized(pending) { pending.remove(call) }

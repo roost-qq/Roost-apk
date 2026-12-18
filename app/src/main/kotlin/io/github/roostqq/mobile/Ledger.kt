@@ -13,14 +13,17 @@ internal enum class Stage(val label: String) {
 internal data class Turn(
     val key: String, val thread: String, val scene: Scene, val at: Long,
     val text: String, val stage: Stage = Stage.PENDING, val answer: String = "", val hint: String = "",
+    val contextKey: String = "",
 ) {
     override fun toString() = "Turn($scene, $stage)"
     fun encode(): JSONObject = JSONObject().put("key", key).put("thread", thread).put("scene", scene.name)
         .put("at", at).put("text", text).put("stage", stage.name).put("answer", answer).put("hint", hint)
+        .put("contextKey", contextKey)
 
     companion object {
         fun read(o: JSONObject) = Turn(o.getString("key"), o.getString("thread"), Scene.valueOf(o.getString("scene")),
-            o.getLong("at"), o.getString("text"), Stage.valueOf(o.getString("stage")), o.getString("answer"), o.getString("hint"))
+            o.getLong("at"), o.getString("text"), Stage.valueOf(o.getString("stage")), o.getString("answer"),
+            o.getString("hint"), o.text("contextKey"))
     }
 }
 
@@ -94,8 +97,11 @@ internal class Ledger(
         val account = fingerprint("bot", config.account.appId)
         val saved = storage.read()
         val loaded = saved?.takeIf { it.account == account } ?: Book(account)
-        val fixed = if (!config.rules.history) emptyList() else loaded.turns.map {
-            if (it.stage != Stage.PENDING) it else it.copy(stage = Stage.UNCERTAIN,
+        // Attach the prior prompt to legacy turns once, before the first persona switch.
+        val contextKey = config.model.contextKey
+        val fixed = if (!config.rules.history) emptyList() else loaded.turns.map { previous ->
+            val item = if (previous.contextKey.isEmpty()) previous.copy(contextKey = contextKey) else previous
+            if (item.stage != Stage.PENDING) item else item.copy(stage = Stage.UNCERTAIN,
                 hint = "上次运行在回复过程中结束。为防重复，未自动重发。")
         }
         val restored = loaded.copy(turns = fixed, stats = loaded.stats.today(now()))
@@ -129,7 +135,7 @@ internal class Ledger(
         val accepted = reason.isEmpty()
         val item = Turn(key, msg.threadKey(config.account.appId), msg.scene, time,
             if (config.rules.history) msg.text.ifEmpty { "（未附文字）" }.limit(1800) else "",
-            if (accepted) Stage.PENDING else Stage.SKIPPED, hint = reason)
+            if (accepted) Stage.PENDING else Stage.SKIPPED, hint = reason, contextKey = config.model.contextKey)
         val stats = old.stats.today(time)
         val nextStats = stats.copy(incoming = stats.incoming + 1, lastReceived = time, lastEvent = time,
             issues = stats.issues + (if (accepted) 0 else 1), note = reason)
@@ -144,7 +150,8 @@ internal class Ledger(
     fun context(turn: Turn): List<Exchange> {
         val oldest = now() - 30L * 60 * 1000
         return book.turns.asSequence().filter {
-            it.thread == turn.thread && it.stage == Stage.SENT && it.at >= oldest && it.at <= turn.at
+            it.thread == turn.thread && it.contextKey == turn.contextKey &&
+                it.stage == Stage.SENT && it.at >= oldest && it.at <= turn.at
         }.take(5).map { Exchange(it.text, it.answer) }.toList().reversed()
     }
 
@@ -160,7 +167,7 @@ internal class Ledger(
             lastSent = if (sent) time else stats.lastSent, lastEvent = time, note = hint)
         val turns = old.turns.map {
             if (it.key != turn.key || it.stage != Stage.PENDING) it
-            else it.copy(stage = stage, answer = reply, hint = hint)
+            else it.copy(stage = stage, answer = reply, hint = hint, contextKey = turn.contextKey)
         }
         commit(old.copy(stats = updated, turns = turns))
     }

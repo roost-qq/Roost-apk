@@ -65,6 +65,10 @@ class LabApp : RoostApp() {
                 } else {
                     val chat = body!!.getJSONArray("messages")
                     val last = chat.getJSONObject(chat.length() - 1).getString("content")
+                    val first = chat.getJSONObject(0)
+                    if (first.text("role") == "system" && first.text("content").startsWith("你是个靠谱的助手。")) {
+                        Log.i(TAG, "verified helper prompt")
+                    }
                     val text = when {
                         last.contains("OK") -> "OK"
                         last.contains("公园") -> "可以去湖边的小径散步。出门前记得带上水和一件薄外套。"
@@ -81,6 +85,15 @@ class LabApp : RoostApp() {
                 check(group == id.startsWith("g-"))
                 check(body.getInt("msg_seq") == 1 && body.getInt("msg_type") == 0 && body.text("content").isNotBlank())
                 check(request.header("Authorization") == "QQBot lab-only")
+                val answer = body.getString("content")
+                val feature = when {
+                    id.startsWith("d-echo-") -> if (answer == "演练回声") "echo" else "failed"
+                    id.startsWith("g-dice-") -> if (" / 6" in answer && "最高" in answer) "dice" else "failed"
+                    id.startsWith("d-tools-") -> if (answer.endsWith("字数：3")) "tools" else "failed"
+                    id.startsWith("g-notes-") -> if ("roost" in answer.lowercase()) "knowledge" else "failed"
+                    else -> null
+                }
+                if (feature != null) Log.i(TAG, "plugin reply " + feature)
                 Log.i(TAG, "receipt " + (if (group) "group " else "direct ") + id)
                 data.put("id", "r-$id")
             }
@@ -92,10 +105,11 @@ class LabApp : RoostApp() {
 
     override fun sockets(calls: Calls): WebSocket.Factory = object : WebSocket.Factory {
         override fun newWebSocket(request: Request, listener: WebSocketListener): WebSocket =
-            LocalSocket(request, listener, generation.incrementAndGet())
+            LocalSocket(request, listener, generation.incrementAndGet(), plugins.state.enabled)
     }
 
-    private class LocalSocket(private val req: Request, private val listener: WebSocketListener, private val seq: Int) : WebSocket {
+    private class LocalSocket(private val req: Request, private val listener: WebSocketListener,
+                              private val seq: Int, private val enabled: Set<Plugin>) : WebSocket {
         private val queue = Handler(Looper.getMainLooper())
         private val id = SystemClock.elapsedRealtime().toString()
         @Volatile private var stopped = false
@@ -156,7 +170,19 @@ class LabApp : RoostApp() {
                     dispatch("RESUMED", previous, JSONObject(), 150)
                     dispatch("C2C_MESSAGE_CREATE", previous + 1, message(false, "next-$original", "那我先出发啦。"), 900)
                     dispatch("GROUP_AT_MESSAGE_CREATE", previous + 2, message(true, "background-$original", "收到集合通知了。"), 16000)
-                    longRun(previous + 2)
+                    var last = previous + 2
+                    fun example(plugin: Plugin, group: Boolean, label: String, text: String) {
+                        if (plugin !in enabled) return
+                        val type = if (group) "GROUP_AT_MESSAGE_CREATE" else "C2C_MESSAGE_CREATE"
+                        val data = message(group, "$label-$original", text)
+                        dispatch(type, ++last, data, 16500L + (last - previous) * 380L)
+                        dispatch(type, ++last, data, 16500L + (last - previous) * 380L)
+                    }
+                    example(Plugin.ECHO, false, "echo", "/echo 演练回声")
+                    example(Plugin.DICE, true, "dice", "<@1234> /roll 6")
+                    example(Plugin.TOOLS, false, "tools", "/字数 早上好")
+                    example(Plugin.KNOWLEDGE, true, "notes", "<@1234> /查 roost")
+                    longRun(last)
                 }
             }
             return true

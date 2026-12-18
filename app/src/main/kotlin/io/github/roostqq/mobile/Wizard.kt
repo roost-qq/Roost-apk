@@ -31,8 +31,10 @@ internal class Draft(config: Config?, var step: Int = 0) {
 
     fun switchTo(provider: Provider) {
         models[model.provider] = model
-        model = models[provider] ?: Model(provider = provider,
-            id = if (provider == Provider.DEEPSEEK) FLASH else "", prompt = model.prompt)
+        val previous = model
+        model = (models[provider] ?: Model(provider = provider,
+            id = if (provider == Provider.DEEPSEEK) FLASH else ""))
+            .copy(prompt = previous.prompt, persona = previous.persona)
     }
     fun forgetBinding() { bind?.destroy(); bind = null; expires = 0L; qrMisses = 0 }
     fun destroy() { forgetBinding(); models.clear(); account = Account(); verified = null; model = Model() }
@@ -309,9 +311,16 @@ private fun MainActivity.modelForm(d: Draft) = with(ui) {
                 }, onFailure = { e -> ensureVisible(status.notice(e.hint("暂时读不到模型列表，可手动填写模型 ID。"), 1)) })
             }
         })
-        if (!d.promptOpen) {
-            form.rule()
-            form.link("编辑角色设定", 1) { d.promptOpen = true; draw(keep = true) }
+        form.rule()
+        form.option(R.drawable.ic_personas, "人设库", "当前 · " + d.model.personaLabel) { openPersonas() }
+        if (d.model.persona != null) {
+            form.link("切回" + d.model.manualLabel, 0) {
+                d.model = d.model.copy(persona = null)
+                d.promptOpen = d.model.prompt != PROMPT
+                draw(keep = true)
+            }
+        } else if (!d.promptOpen) {
+            form.link("编辑角色设定", 0) { d.promptOpen = true; draw(keep = true) }
         } else {
             form.field("角色设定", "告诉模型如何扮演你的机器人", d.model.prompt, multi = true, top = 6, max = 3000) {
                 d.model = d.model.copy(prompt = it)
@@ -347,6 +356,9 @@ private fun MainActivity.modelForm(d: Draft) = with(ui) {
 private fun MainActivity.rulesForm(d: Draft) = with(ui) {
     body.label(if (d.editing) "回复规则" else "准备后台运行", 25, ink, true, top = 2)
     body.label("QQ " + d.account.appId.masked() + "  ·  " + d.model.label, 14, sub, top = 7)
+    if (d.model.provider != Provider.FIXED && d.model.persona != null) {
+        body.label("人设 · " + d.model.personaLabel, 14, accent, true, top = 6)
+    }
     val form = body.card(padding = 16)
     form.label("接收范围", 16, accent, true)
     form.switchRow("私聊", "好友发消息时自动回复", d.rules.privateChat) { d.rules = d.rules.copy(privateChat = it) }
@@ -398,8 +410,9 @@ private fun MainActivity.storeDraft(d: Draft, start: Boolean) {
     try { updated.validate() } catch (p: Problem) { toast(p.hint); return }
     val previous = app.config
     val running = app.link.running
-    val dataRemoved = previous != null && (previous.account.appId != d.account.appId ||
-        previous.rules.history && !d.rules.history) && app.ledger.book.turns.isNotEmpty()
+    val changedBot = previous != null && previous.account.appId != d.account.appId
+    val dataRemoved = changedBot || (previous?.rules?.history == true && !d.rules.history &&
+        (app.ledger.book.turns.isNotEmpty() || app.plugins.state.bindings.isNotEmpty() || app.plugins.state.scores.isNotEmpty()))
     fun commit() {
         if (app.busy) return
         app.save(updated, resume = running) { ok ->
@@ -412,7 +425,8 @@ private fun MainActivity.storeDraft(d: Draft, start: Boolean) {
     }
     if (dataRemoved || running) {
         val message = listOfNotNull(
-            if (dataRemoved) "修改会清除之前保存的本机会话和上下文。" else null,
+            if (changedBot) "更换机器人会清空本机会话并重置所有插件，包含知识库、战绩和专属人设绑定。"
+            else if (dataRemoved) "关闭本机会话会清空之前的会话、上下文、战绩和专属人设绑定。" else null,
             if (running) "保存后会重新连接 QQ，正在处理的回复可能中断。" else null,
         ).joinToString("\n")
         ask("保存这些修改？", message, "确认保存") { commit() }

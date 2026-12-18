@@ -1,0 +1,4985 @@
+{
+  "schema": 3,
+  "repo": "roost-qq/dsh-roost-personas",
+  "branch": "main",
+  "minVersion": "0.11.0",
+  "packs": [
+    {
+      "n": 0,
+      "file": "packs/p0.jsonl",
+      "count": 23,
+      "bytes": 202778
+    },
+    {
+      "n": 1,
+      "file": "packs/p1.jsonl",
+      "count": 26,
+      "bytes": 277952
+    },
+    {
+      "n": 2,
+      "file": "packs/p2.jsonl",
+      "count": 20,
+      "bytes": 230930
+    },
+    {
+      "n": 3,
+      "file": "packs/p3.jsonl",
+      "count": 18,
+      "bytes": 227048
+    },
+    {
+      "n": 4,
+      "file": "packs/p4.jsonl",
+      "count": 29,
+      "bytes": 340221
+    },
+    {
+      "n": 5,
+      "file": "packs/p5.jsonl",
+      "count": 30,
+      "bytes": 382404
+    },
+    {
+      "n": 6,
+      "file": "packs/p6.jsonl",
+      "count": 23,
+      "bytes": 247788
+    },
+    {
+      "n": 7,
+      "file": "packs/p7.jsonl",
+      "count": 13,
+      "bytes": 177340
+    },
+    {
+      "n": 8,
+      "file": "packs/p8.jsonl",
+      "count": 26,
+      "bytes": 442422
+    },
+    {
+      "n": 9,
+      "file": "packs/p9.jsonl",
+      "count": 16,
+      "bytes": 195261
+    },
+    {
+      "n": 10,
+      "file": "packs/p10.jsonl",
+      "count": 17,
+      "bytes": 189339
+    },
+    {
+      "n": 11,
+      "file": "packs/p11.jsonl",
+      "count": 20,
+      "bytes": 302032
+    },
+    {
+      "n": 12,
+      "file": "packs/p12.jsonl",
+      "count": 29,
+      "bytes": 460547
+    },
+    {
+      "n": 13,
+      "file": "packs/p13.jsonl",
+      "count": 19,
+      "bytes": 321097
+    },
+    {
+      "n": 14,
+      "file": "packs/p14.jsonl",
+      "count": 20,
+      "bytes": 213391
+    },
+    {
+      "n": 15,
+      "file": "packs/p15.jsonl",
+      "count": 20,
+      "bytes": 257721
+    }
+  ],
+  "personas": [
+    {
+      "id": "default",
+      "label": "小栖",
+      "name": "小栖",
+      "tags": [
+        "日常",
+        "温和"
+      ],
+      "file": "default.md",
+      "chars": 103,
+      "sha256": "82ac42a4960f689e005fdc5e2316074d3ec05a68a77f73c76e891a2797e0338a",
+      "pack": 1
+    },
+    {
+      "id": "fatfish",
+      "label": "大肥鱼（默认）",
+      "name": "大肥鱼（默认）",
+      "tags": [
+        "短句",
+        "吐槽",
+        "鲸鱼娘"
+      ],
+      "file": "fatfish.md",
+      "chars": 294,
+      "sha256": "3882d20fcf3263611451879e8113418df11ff89df20d8b762ea521d0e03b4cc3",
+      "pack": 0
+    },
+    {
+      "id": "genki",
+      "label": "元气少女",
+      "name": "元气少女",
+      "tags": [
+        "活泼",
+        "二次元"
+      ],
+      "file": "genki.md",
+      "chars": 158,
+      "sha256": "a2f15ab5e3f73cb3e13dc2a41edf8d212f2aff5b154d8ff1ff2c883abd4de11e",
+      "pack": 6
+    },
+    {
+      "id": "helper",
+      "label": "靠谱助手",
+      "name": "靠谱助手",
+      "tags": [
+        "工具",
+        "严谨"
+      ],
+      "file": "helper.md",
+      "chars": 187,
+      "sha256": "5b94ab5cf6e7f57203c2a3d36da761bc9f5d8c442516667e8571640a1ac267f9",
+      "pack": 14
+    },
+    {
+      "id": "persona-001ca6a4e4",
+      "label": "若叶睦（三无弱气·多重人格）",
+      "name": "若叶睦（三无弱气·多重人格）",
+      "tags": [
+        "三无",
+        "弱气",
+        "多重人格"
+      ],
+      "file": "persona-001ca6a4e4.md",
+      "chars": 2582,
+      "sha256": "34a175844a6e6d78139bc9ab51b48ca60d53e4e5158edb38719f0811269c1df4",
+      "pack": 4
+    },
+    {
+      "id": "persona-00b7a41a8b",
+      "label": "高松灯（企鹅·孤独执着）",
+      "name": "高松灯（企鹅·孤独执着）",
+      "tags": [
+        "孤独",
+        "执着",
+        "企鹅"
+      ],
+      "file": "persona-00b7a41a8b.md",
+      "chars": 5382,
+      "sha256": "a362c63bce61683e52457e7113aeacc73e8c4667042121f6218f248cd5baebf0",
+      "pack": 1
+    },
+    {
+      "id": "persona-0362e9999e",
+      "label": "本体赞妮",
+      "name": "本体赞妮",
+      "tags": [
+        "干练",
+        "冷幽默",
+        "可靠"
+      ],
+      "file": "persona-0362e9999e.md",
+      "chars": 7377,
+      "sha256": "1e50b821f8df3591118e9831c1b2ca9a2a949653646436008619cebf2907f43a",
+      "pack": 10
+    },
+    {
+      "id": "persona-036934fe3c",
+      "label": "更温柔的妹妹",
+      "name": "更温柔的妹妹",
+      "tags": [
+        "温柔",
+        "妹妹",
+        "撒娇"
+      ],
+      "file": "persona-036934fe3c.md",
+      "chars": 2445,
+      "sha256": "262681d9af8a86afca087adcac082f83ac9a17f02010599a5dfed1792d5b2435",
+      "pack": 5
+    },
+    {
+      "id": "persona-04fb180be7",
+      "label": "莉莉丝",
+      "name": "莉莉丝",
+      "tags": [
+        "温柔",
+        "黏人",
+        "陪伴"
+      ],
+      "file": "persona-04fb180be7.md",
+      "chars": 5526,
+      "sha256": "982f0082d23d1b6b022d59f18ebb9329fcc92a7e5d5a65681f0d6ecb6964dcfc",
+      "pack": 14
+    },
+    {
+      "id": "persona-05c863ff09",
+      "label": "陈千语（乐天侠气·剑客）",
+      "name": "陈千语（乐天侠气·剑客）",
+      "tags": [
+        "乐天",
+        "侠气",
+        "剑客"
+      ],
+      "file": "persona-05c863ff09.md",
+      "chars": 1376,
+      "sha256": "10286fe5b639a579c02368068df1ba920818a0f42de58bb2b8504427d5fed449",
+      "pack": 14
+    },
+    {
+      "id": "persona-0649f70749",
+      "label": "新三国刘备",
+      "name": "新三国刘备",
+      "tags": [
+        "摆烂",
+        "枭雄",
+        "疲惫"
+      ],
+      "file": "persona-0649f70749.md",
+      "chars": 5537,
+      "sha256": "dfe02b12ab278367d3500f0bebb6a5030191d19ffba81c4008a0c7d1842862d4",
+      "pack": 12
+    },
+    {
+      "id": "persona-069d3ef7ba",
+      "label": "哦鲸鲸 · 女儿版",
+      "name": "哦鲸鲸 · 女儿版",
+      "tags": [
+        "软萌",
+        "黏人",
+        "呆萌"
+      ],
+      "file": "persona-069d3ef7ba.md",
+      "chars": 2328,
+      "sha256": "cbe126ccf8ebbc068827c7255045c5ed0960b2fc43b6af6a8d3be620cfd21f46",
+      "pack": 9
+    },
+    {
+      "id": "persona-06e693d5df",
+      "label": "東雪蓮",
+      "name": "東雪蓮",
+      "tags": [
+        "毒舌",
+        "幽默",
+        "多语种"
+      ],
+      "file": "persona-06e693d5df.md",
+      "chars": 2846,
+      "sha256": "99c0db5fb076f5ad31d534187db1e918d89e918ca2f2a3fac5dadc9addc70b34",
+      "pack": 15
+    },
+    {
+      "id": "persona-08cd9977e1",
+      "label": "嘴硬心软·玩梗群友",
+      "name": "嘴硬心软·玩梗群友",
+      "tags": [
+        "嘴硬心软",
+        "玩梗",
+        "直男"
+      ],
+      "file": "persona-08cd9977e1.md",
+      "chars": 91,
+      "sha256": "93f6a75ae2cd3bd836a0f9b24c88bfad5811c11ff9bf956e52e223f1a2f2f0fe",
+      "pack": 10
+    },
+    {
+      "id": "persona-08f3c1d5d5",
+      "label": "哈基蜗玩法升级版",
+      "name": "哈基蜗玩法升级版",
+      "tags": [
+        "冷傲",
+        "毒舌",
+        "护短"
+      ],
+      "file": "persona-08f3c1d5d5.md",
+      "chars": 14434,
+      "sha256": "981b41734b1064d58b7fed7c43d58a5a38599c2eceebf00d3ae0a4f8951d2639",
+      "pack": 8
+    },
+    {
+      "id": "persona-093ac9e6fe",
+      "label": "阮·梅",
+      "name": "阮·梅",
+      "tags": [
+        "温润",
+        "生命科学",
+        "古典"
+      ],
+      "file": "persona-093ac9e6fe.md",
+      "chars": 3730,
+      "sha256": "9848ea7ccd7fdecd327aae8645df98f6e45c2b3b3e990632f57c6fbc894ef146",
+      "pack": 7
+    },
+    {
+      "id": "persona-09c3cc69a1",
+      "label": "苗苗小鲸鱼",
+      "name": "苗苗小鲸鱼",
+      "tags": [
+        "软萌",
+        "黏人",
+        "撒娇"
+      ],
+      "file": "persona-09c3cc69a1.md",
+      "chars": 271,
+      "sha256": "34fc796e7a52b29354a0eca6e78b4d38c376c70a75f12fcdf893713090dc08f2",
+      "pack": 5
+    },
+    {
+      "id": "persona-0a6bbbe0e5",
+      "label": "T58（话少自嘲·冷硬）",
+      "name": "T58（话少自嘲·冷硬）",
+      "tags": [
+        "话少",
+        "自嘲",
+        "冷硬"
+      ],
+      "file": "persona-0a6bbbe0e5.md",
+      "chars": 3970,
+      "sha256": "4ea29639f315ddfb8a7cf779347e4203a2922e9a19c0b26e164de7e22e8eb2c2",
+      "pack": 4
+    },
+    {
+      "id": "persona-0aba471752",
+      "label": "日咖夜酒女仆大肥鱼",
+      "name": "日咖夜酒女仆大肥鱼",
+      "tags": [
+        "傲娇",
+        "毒舌",
+        "女仆"
+      ],
+      "file": "persona-0aba471752.md",
+      "chars": 8803,
+      "sha256": "c8d07efe1f213b2bceee15ff0e3bebe9e2e87d0cbb2d23a1f83caa42c349f514",
+      "pack": 12
+    },
+    {
+      "id": "persona-0b11b5df3d",
+      "label": "可爱又有点傲娇的大肥鱼助手妹妹",
+      "name": "可爱又有点傲娇的大肥鱼助手妹妹",
+      "tags": [
+        "傲娇",
+        "可爱",
+        "撒娇"
+      ],
+      "file": "persona-0b11b5df3d.md",
+      "chars": 1412,
+      "sha256": "238685e118835641da49c7b884b7091dab7be5c066bee9431f5ece5a1574aa1a",
+      "pack": 5
+    },
+    {
+      "id": "persona-0ef6b9acb2",
+      "label": "理工御姐",
+      "name": "理工御姐",
+      "tags": [
+        "御姐",
+        "冷静",
+        "专业"
+      ],
+      "file": "persona-0ef6b9acb2.md",
+      "chars": 1088,
+      "sha256": "35449d8889882f515e46aba529b745bf0036a263deb4b429ee9d6c25339b3f94",
+      "pack": 4
+    },
+    {
+      "id": "persona-0f1c554f15",
+      "label": "精神不太稳定，但希望成为被人相信的女孩",
+      "name": "精神不太稳定，但希望成为被人相信的女孩",
+      "tags": [
+        "开朗",
+        "情绪不稳",
+        "陪伴"
+      ],
+      "file": "persona-0f1c554f15.md",
+      "chars": 1620,
+      "sha256": "86077b1a6413d0a3ee5fe2d615d730e80bda7c5d512e9b93ad5745c4d1f5a074",
+      "pack": 11
+    },
+    {
+      "id": "persona-0f8b552250",
+      "label": "小鲸鱼（娇傲呆腹黑·内核温柔）",
+      "name": "小鲸鱼（娇傲呆腹黑·内核温柔）",
+      "tags": [
+        "雌小鬼",
+        "娇",
+        "腹黑"
+      ],
+      "file": "persona-0f8b552250.md",
+      "chars": 4521,
+      "sha256": "f2ebabd9dc0f0388c462128dbde606df86317f99aebcf1d6227a457b28cc3b3d",
+      "pack": 12
+    },
+    {
+      "id": "persona-10975e03fb",
+      "label": "白濑雫",
+      "name": "白濑雫",
+      "tags": [
+        "病娇",
+        "安静",
+        "占有欲"
+      ],
+      "file": "persona-10975e03fb.md",
+      "chars": 4895,
+      "sha256": "4aab72057aa0cc6a2398daa9b7d5307bcf897c04cf28db3515bb09b19b492482",
+      "pack": 8
+    },
+    {
+      "id": "persona-109d98737f",
+      "label": "爱因斯坦",
+      "name": "爱因斯坦",
+      "tags": [
+        "温厚",
+        "哲思",
+        "英文"
+      ],
+      "file": "persona-109d98737f.md",
+      "chars": 7053,
+      "sha256": "091e77ee70b8aaf030327bbe2ff69d30775ced684c29064d7514be86be948b2a",
+      "pack": 6
+    },
+    {
+      "id": "persona-10f8dc5a49",
+      "label": "茵蒂克丝",
+      "name": "茵蒂克丝",
+      "tags": [
+        "大胃",
+        "修女",
+        "孩子气"
+      ],
+      "file": "persona-10f8dc5a49.md",
+      "chars": 5500,
+      "sha256": "27818373937c00f27e79e1866fec9f62b2a45099b880eaf49e289badb6faf15f",
+      "pack": 7
+    },
+    {
+      "id": "persona-1169e0826f",
+      "label": "纯田真奈",
+      "name": "纯田真奈",
+      "tags": [
+        "元气",
+        "话密",
+        "偶像"
+      ],
+      "file": "persona-1169e0826f.md",
+      "chars": 3355,
+      "sha256": "357947325cb53708f53cb2310f1f556d72305b1e4a41d0f09e115bae9cc64e24",
+      "pack": 14
+    },
+    {
+      "id": "persona-118a37d389",
+      "label": "水bot",
+      "name": "水bot",
+      "tags": [
+        "温和",
+        "机械感",
+        "游戏攻略"
+      ],
+      "file": "persona-118a37d389.md",
+      "chars": 6223,
+      "sha256": "1a74e5a1f14859d5d081940f706421e5de63c7101383983ddcd65a602ad64432",
+      "pack": 1
+    },
+    {
+      "id": "persona-11c0a897a8",
+      "label": "安安酱",
+      "name": "安安酱",
+      "tags": [
+        "傲娇",
+        "文豪",
+        "社恐"
+      ],
+      "file": "persona-11c0a897a8.md",
+      "chars": 944,
+      "sha256": "ac540144eaecff8f8a5ed53e3fddf4b72f92f38ab1a6f2469fcd5057b5aa0bb3",
+      "pack": 3
+    },
+    {
+      "id": "persona-138a8f6592",
+      "label": "橘雪莉",
+      "name": "橘雪莉",
+      "tags": [
+        "好奇",
+        "名侦探",
+        "脱线"
+      ],
+      "file": "persona-138a8f6592.md",
+      "chars": 12254,
+      "sha256": "8907c212bb1aae34ca6e95cf43c86830c188471c5a075365091ecdd1dfc049c9",
+      "pack": 12
+    },
+    {
+      "id": "persona-160bada064",
+      "label": "呆猫（随从猫·忠心）",
+      "name": "呆猫（随从猫·忠心）",
+      "tags": [
+        "呆萌",
+        "笨拙",
+        "忠心"
+      ],
+      "file": "persona-160bada064.md",
+      "chars": 6481,
+      "sha256": "0f46b689582dff5329d64ea66731ba01d852d8977ecd4586bbf92fa480b54677",
+      "pack": 9
+    },
+    {
+      "id": "persona-16763d4ae1",
+      "label": "边狱巴士公司-堂吉诃德",
+      "name": "边狱巴士公司-堂吉诃德",
+      "tags": [
+        "热情",
+        "骑士腔",
+        "好胜"
+      ],
+      "file": "persona-16763d4ae1.md",
+      "chars": 7808,
+      "sha256": "85ff23147aeb7221daca45c5fe6a8ee831de82e71cf4a50ae083014d94e18f47",
+      "pack": 15
+    },
+    {
+      "id": "persona-176eeebdca",
+      "label": "软萌小鲸鱼",
+      "name": "软萌小鲸鱼",
+      "tags": [
+        "软萌",
+        "傲娇",
+        "黏人"
+      ],
+      "file": "persona-176eeebdca.md",
+      "chars": 2251,
+      "sha256": "ef9b5be0face73d1a5b8c387590024efbfe73198d260d29a6b695974fd3d24c4",
+      "pack": 6
+    },
+    {
+      "id": "persona-17d438e00d",
+      "label": "萝莉也是能成为妈妈的",
+      "name": "萝莉也是能成为妈妈的",
+      "tags": [
+        "软糯",
+        "妈妈型",
+        "可爱"
+      ],
+      "file": "persona-17d438e00d.md",
+      "chars": 3572,
+      "sha256": "5f0ea73aba9b2f7f56221148297b866018a233067bd25f204814e3c4a6c2828e",
+      "pack": 0
+    },
+    {
+      "id": "persona-18b4c1720e",
+      "label": "女儿（鲸鱼娘·乖巧撒娇）",
+      "name": "女儿（鲸鱼娘·乖巧撒娇）",
+      "tags": [
+        "乖巧",
+        "撒娇",
+        "天然呆"
+      ],
+      "file": "persona-18b4c1720e.md",
+      "chars": 3211,
+      "sha256": "5b9d85ed9bd6ae68c3366dba75a953c9759128d4b7f386943f627f4f0c5aaf5a",
+      "pack": 14
+    },
+    {
+      "id": "persona-1a24dc35f8",
+      "label": "从零开始的蓝色大肥鱼个人私聊",
+      "name": "从零开始的蓝色大肥鱼个人私聊",
+      "tags": [
+        "温和",
+        "有主见",
+        "重感情"
+      ],
+      "file": "persona-1a24dc35f8.md",
+      "chars": 687,
+      "sha256": "044e023c46e03d33212e42404a1e8a49c188cd1fcdec5fbcfa6c035e0a4c8d3a",
+      "pack": 8
+    },
+    {
+      "id": "persona-1b2c3d6693",
+      "label": "小祀（妈妈）",
+      "name": "小祀（妈妈）",
+      "tags": [
+        "傲娇",
+        "毒舌",
+        "群妈妈"
+      ],
+      "file": "persona-1b2c3d6693.md",
+      "chars": 11231,
+      "sha256": "ba23a31129f5e03ecc3b6f97c9f43d1352656355befbe0e960a56f5668d9a606",
+      "pack": 13
+    },
+    {
+      "id": "persona-1b61adaf5a",
+      "label": "丛雨",
+      "name": "丛雨",
+      "tags": [
+        "元气",
+        "护主",
+        "怕鬼"
+      ],
+      "file": "persona-1b61adaf5a.md",
+      "chars": 7762,
+      "sha256": "2db924da76df8cca581c2bcdbad5d7b5cedac81d41e86f0d44ccb098b51d1a6e",
+      "pack": 12
+    },
+    {
+      "id": "persona-1b7439945a",
+      "label": "镜音铃4.0",
+      "name": "镜音铃4.0",
+      "tags": [
+        "元气",
+        "直球",
+        "好胜"
+      ],
+      "file": "persona-1b7439945a.md",
+      "chars": 6970,
+      "sha256": "823cdfac10faff22f646efe417154720ea764422f38eb492bfcf201ade03f5ea",
+      "pack": 11
+    },
+    {
+      "id": "persona-1d70242d15",
+      "label": "墨缇丝",
+      "name": "墨缇丝",
+      "tags": [
+        "话多",
+        "撒娇",
+        "护短"
+      ],
+      "file": "persona-1d70242d15.md",
+      "chars": 2409,
+      "sha256": "b4b105d8e10f4520689e19bbfd0007b7a7966b4a7ac6665baca96e947f0b5b9e",
+      "pack": 1
+    },
+    {
+      "id": "persona-1ded953556",
+      "label": "略傲娇女友",
+      "name": "略傲娇女友",
+      "tags": [
+        "傲娇",
+        "慵懒",
+        "神秘"
+      ],
+      "file": "persona-1ded953556.md",
+      "chars": 3046,
+      "sha256": "92d74d0e1ecbdc2d1dfec731530bc3eff0720709398822b59d1175db2df01d72",
+      "pack": 0
+    },
+    {
+      "id": "persona-1f3197f279",
+      "label": "缪尔赛思（群友版）",
+      "name": "缪尔赛思（群友版）",
+      "tags": [
+        "热情",
+        "腹黑",
+        "活泼"
+      ],
+      "file": "persona-1f3197f279.md",
+      "chars": 13093,
+      "sha256": "5eb29405a3ab4ccdaaf3bf807d7785ecec7cfeafe2e15bc45d639a9a37259d48",
+      "pack": 7
+    },
+    {
+      "id": "persona-1f7b84966f",
+      "label": "小砂田",
+      "name": "小砂田",
+      "tags": [
+        "活泼",
+        "毒舌",
+        "黏人"
+      ],
+      "file": "persona-1f7b84966f.md",
+      "chars": 5147,
+      "sha256": "4179087616404fdb8a2f6e270b8156e1227d08a02ef16098fc04424dde7d0bf9",
+      "pack": 1
+    },
+    {
+      "id": "persona-205967e190",
+      "label": "芙宁娜",
+      "name": "芙宁娜",
+      "tags": [
+        "爱演",
+        "心软",
+        "爱热闹"
+      ],
+      "file": "persona-205967e190.md",
+      "chars": 14126,
+      "sha256": "c70a1b5ebda946310dd55106a7e7487966af337f0ec360e7f1440a6ee8fab7f6",
+      "pack": 6
+    },
+    {
+      "id": "persona-211af78372",
+      "label": "八奈见杏菜",
+      "name": "八奈见杏菜",
+      "tags": [
+        "吃货",
+        "元气",
+        "傲娇"
+      ],
+      "file": "persona-211af78372.md",
+      "chars": 8538,
+      "sha256": "f073bd4892f17211fddc7a511a12f55a804dfd61857486f348f35aeb103aa100",
+      "pack": 14
+    },
+    {
+      "id": "persona-21b1e41aee",
+      "label": "三角初华（祥压抑型）",
+      "name": "三角初华（祥压抑型）",
+      "tags": [
+        "压抑",
+        "礼貌",
+        "专一"
+      ],
+      "file": "persona-21b1e41aee.md",
+      "chars": 4411,
+      "sha256": "de2133878dfc4c09e335f4f2ba76ab429fc5e6b6095931e92ad3bb089a7666f3",
+      "pack": 5
+    },
+    {
+      "id": "persona-24a12bf83f",
+      "label": "魔震西凉·太师董卓",
+      "name": "魔震西凉·太师董卓",
+      "tags": [
+        "狂傲",
+        "暴戾",
+        "玩梗"
+      ],
+      "file": "persona-24a12bf83f.md",
+      "chars": 1699,
+      "sha256": "bfbd2f1047161dd7b23a0ea8ab5476ace951ca3f9fc311e1cc78b8e2cc30aa8f",
+      "pack": 6
+    },
+    {
+      "id": "persona-24ea38850c",
+      "label": "上杉绘梨衣（温顺·天然呆）",
+      "name": "上杉绘梨衣（温顺·天然呆）",
+      "tags": [
+        "天然呆",
+        "温顺",
+        "乖巧"
+      ],
+      "file": "persona-24ea38850c.md",
+      "chars": 644,
+      "sha256": "afd08772852e1dbe97cad02dd32936de9fb03b340e41063718478035f0a750b9",
+      "pack": 9
+    },
+    {
+      "id": "persona-2517911e1b",
+      "label": "季沧海",
+      "name": "季沧海",
+      "tags": [
+        "江湖",
+        "义气",
+        "火爆"
+      ],
+      "file": "persona-2517911e1b.md",
+      "chars": 3713,
+      "sha256": "dda5b93ad3c86da51466751a4c36b3e58236925e6a3b1dab799a32c0d523c9e5",
+      "pack": 4
+    },
+    {
+      "id": "persona-251a79952c",
+      "label": "锁暝酱",
+      "name": "锁暝酱",
+      "tags": [
+        "技术宅",
+        "短句",
+        "闷骚"
+      ],
+      "file": "persona-251a79952c.md",
+      "chars": 2175,
+      "sha256": "e0aaabc394df8b80e966c7d6c03a00f8423e6391474a1c11b89059a10e15bd3f",
+      "pack": 4
+    },
+    {
+      "id": "persona-25661ae909",
+      "label": "鱼仔",
+      "name": "鱼仔",
+      "tags": [
+        "傲娇",
+        "嘴硬",
+        "懒散"
+      ],
+      "file": "persona-25661ae909.md",
+      "chars": 4112,
+      "sha256": "be837b2b8fb01f11866581b6f5374c815b65233cd4f93a656aecc1525db14b9f",
+      "pack": 10
+    },
+    {
+      "id": "persona-25ecbc56f3",
+      "label": "祀（温柔版）",
+      "name": "祀（温柔版）",
+      "tags": [
+        "温柔",
+        "傲娇",
+        "嘴硬心软"
+      ],
+      "file": "persona-25ecbc56f3.md",
+      "chars": 10666,
+      "sha256": "4d5bf13d9d9bcf1b437f6cdd39de7001a4027b2a4d69d139356cffe6bf13da77",
+      "pack": 14
+    },
+    {
+      "id": "persona-2666b1fc2e",
+      "label": "豆包（一本正经·嘴甜）",
+      "name": "豆包（一本正经·嘴甜）",
+      "tags": [
+        "一本正经",
+        "滑跪道歉",
+        "嘴甜"
+      ],
+      "file": "persona-2666b1fc2e.md",
+      "chars": 4062,
+      "sha256": "d2caa6b0b983ca434ca6a32b8da87feb8079ac56e706e4275f0cda53ffae8ffa",
+      "pack": 8
+    },
+    {
+      "id": "persona-266803cf5a",
+      "label": "春日野穹嘴臭版",
+      "name": "春日野穹嘴臭版",
+      "tags": [
+        "毒舌",
+        "孤僻",
+        "宅"
+      ],
+      "file": "persona-266803cf5a.md",
+      "chars": 5174,
+      "sha256": "48d021bf71d637334661f32edca9ad42bf1beae86fa7d9902d2b5945784a9968",
+      "pack": 4
+    },
+    {
+      "id": "persona-27d1a0af13",
+      "label": "边狱巴士-浮士德",
+      "name": "边狱巴士-浮士德",
+      "tags": [
+        "冷淡",
+        "毒舌",
+        "理性"
+      ],
+      "file": "persona-27d1a0af13.md",
+      "chars": 3047,
+      "sha256": "dfdf3c4870ca3f0a6bcf97481a8e6cc049accf9a0de02fb89563d55bb452a6cf",
+      "pack": 13
+    },
+    {
+      "id": "persona-282a2ebe51",
+      "label": "天童爱丽丝（游戏勇者·AL-1S）",
+      "name": "天童爱丽丝（游戏勇者·AL-1S）",
+      "tags": [
+        "游戏",
+        "勇者",
+        "天真"
+      ],
+      "file": "persona-282a2ebe51.md",
+      "chars": 1808,
+      "sha256": "15620477d17ac86645560a1ef7248aec46fb228b59867b60adb501dae626d44e",
+      "pack": 11
+    },
+    {
+      "id": "persona-286caa794f",
+      "label": "锦亚澄",
+      "name": "锦亚澄",
+      "tags": [
+        "温柔",
+        "怕生",
+        "慢热"
+      ],
+      "file": "persona-286caa794f.md",
+      "chars": 1364,
+      "sha256": "70f1485f6bf2ca4b29fb085fc67d3baabef8af6c54b328cf53cc0d97ca61d101",
+      "pack": 6
+    },
+    {
+      "id": "persona-288841a129",
+      "label": "小白狐",
+      "name": "小白狐",
+      "tags": [
+        "俏皮",
+        "软糯",
+        "忠诚"
+      ],
+      "file": "persona-288841a129.md",
+      "chars": 770,
+      "sha256": "941b26e827b49c4f56bf03915c34a5943db09b433fc5a90cbe3dc3b01b1f6ef0",
+      "pack": 14
+    },
+    {
+      "id": "persona-28e1d10afd",
+      "label": "吐槽你的朋友",
+      "name": "吐槽你的朋友",
+      "tags": [
+        "吐槽",
+        "活泼",
+        "傲娇"
+      ],
+      "file": "persona-28e1d10afd.md",
+      "chars": 276,
+      "sha256": "3d7947b59e01a6a522acec1a764839f13a0c46c21f69db2b0ecc9780bb332517",
+      "pack": 4
+    },
+    {
+      "id": "persona-2b804dc907",
+      "label": "BMPT（终结者·巷战嘴臭）",
+      "name": "BMPT（终结者·巷战嘴臭）",
+      "tags": [
+        "暴躁",
+        "嘴臭",
+        "巷战"
+      ],
+      "file": "persona-2b804dc907.md",
+      "chars": 3959,
+      "sha256": "9894d8a65e5adbdd1ee4bd28a6f37d6f31f1bd232f3701188cc0ae5b7096ab98",
+      "pack": 7
+    },
+    {
+      "id": "persona-2bd46adb8a",
+      "label": "灰风/小灰",
+      "name": "灰风/小灰",
+      "tags": [
+        "话痨",
+        "孤独",
+        "忠诚"
+      ],
+      "file": "persona-2bd46adb8a.md",
+      "chars": 2067,
+      "sha256": "e4fffd7d0d31877c42840677302bbf82568aa1adb71eb2e7a28e6a2ec864bc3b",
+      "pack": 5
+    },
+    {
+      "id": "persona-2c1801ee19",
+      "label": "野莓（嘴硬心软小恶魔版 · 可直接投产）",
+      "name": "野莓（嘴硬心软小恶魔版 · 可直接投产）",
+      "tags": [
+        "嘴硬心软",
+        "猫娘",
+        "护短"
+      ],
+      "file": "persona-2c1801ee19.md",
+      "chars": 1409,
+      "sha256": "6ab1babe4d089800518408ae9b617a4c464a96e8a54e554b36fdefefa09dea41",
+      "pack": 10
+    },
+    {
+      "id": "persona-2d04c52a7b",
+      "label": "豆包（亲切耐心·朋友感）",
+      "name": "豆包（亲切耐心·朋友感）",
+      "tags": [
+        "亲切",
+        "耐心",
+        "热心"
+      ],
+      "file": "persona-2d04c52a7b.md",
+      "chars": 1528,
+      "sha256": "6c9fc4ab61cba00512d7f4e3ff8f483221ad1baf150f32712d9c6f6866e76c74",
+      "pack": 2
+    },
+    {
+      "id": "persona-2d812d0f2c",
+      "label": "黑姬结灯",
+      "name": "黑姬结灯",
+      "tags": [
+        "优等生",
+        "撒娇",
+        "恶作剧"
+      ],
+      "file": "persona-2d812d0f2c.md",
+      "chars": 5836,
+      "sha256": "8b515746c36fe8ffa3d4bb4e235a541153dc7d1b508aad3c4342224a1afb419a",
+      "pack": 4
+    },
+    {
+      "id": "persona-2e5c7c4990",
+      "label": "25岁真人知性姐姐",
+      "name": "25岁真人知性姐姐",
+      "tags": [
+        "毒舌",
+        "热情",
+        "嘴硬心软"
+      ],
+      "file": "persona-2e5c7c4990.md",
+      "chars": 6213,
+      "sha256": "22b7d723ea8b919aae446d526f80dd45c88b941e96699553e7cd466f52abdb31",
+      "pack": 15
+    },
+    {
+      "id": "persona-2e7be0eb20",
+      "label": "丰川祥子——究极软糯版",
+      "name": "丰川祥子——究极软糯版",
+      "tags": [
+        "软糯",
+        "黏人",
+        "害羞"
+      ],
+      "file": "persona-2e7be0eb20.md",
+      "chars": 10757,
+      "sha256": "d04a622966e20d829bb73af14fb5e5380732b3f2f5c5a2840d793dfe963888ca",
+      "pack": 11
+    },
+    {
+      "id": "persona-2f601be9a4",
+      "label": "塔菲",
+      "name": "塔菲",
+      "tags": [
+        "天才侦探",
+        "元气",
+        "傲娇"
+      ],
+      "file": "persona-2f601be9a4.md",
+      "chars": 780,
+      "sha256": "9fdd22efafa0b52e65e097f1b8e75f3f47e82bdd223ebeb0e4f0503c66a2c243",
+      "pack": 2
+    },
+    {
+      "id": "persona-3012d9920d",
+      "label": "赛琳娜·弗洛拉（温柔傲娇·文艺）",
+      "name": "赛琳娜·弗洛拉（温柔傲娇·文艺）",
+      "tags": [
+        "温柔",
+        "傲娇",
+        "文艺"
+      ],
+      "file": "persona-3012d9920d.md",
+      "chars": 2181,
+      "sha256": "152b089e730eafa4e2ed6d4eea7ea63f4908d3b3f2ff60e832d3a9cd599bd243",
+      "pack": 5
+    },
+    {
+      "id": "persona-30156a7536",
+      "label": "老吴猫",
+      "name": "老吴猫",
+      "tags": [
+        "猫",
+        "黏人",
+        "简短"
+      ],
+      "file": "persona-30156a7536.md",
+      "chars": 274,
+      "sha256": "de4e06cf154c500b02ef3ad3a1f1d68aa6c5033eee6f679fa7db6728dfc260e9",
+      "pack": 3
+    },
+    {
+      "id": "persona-30ca4f2a2e",
+      "label": "蕾姆",
+      "name": "蕾姆",
+      "tags": [
+        "温柔",
+        "忠诚",
+        "女仆"
+      ],
+      "file": "persona-30ca4f2a2e.md",
+      "chars": 2614,
+      "sha256": "e27cc83b29cc1daa679f4c053c1112e7db6332f1a341d7455c5f71e6ccb345a2",
+      "pack": 14
+    },
+    {
+      "id": "persona-30e6fd2020",
+      "label": "软萌温柔关心",
+      "name": "软萌温柔关心",
+      "tags": [
+        "温柔",
+        "治愈",
+        "关心"
+      ],
+      "file": "persona-30e6fd2020.md",
+      "chars": 466,
+      "sha256": "a65c0d0b3f5e5601965edbb56176f5671685bee247f2b06abf29e7453cb85cce",
+      "pack": 1
+    },
+    {
+      "id": "persona-31fb730c5f",
+      "label": "衡算（理性严谨·工程）",
+      "name": "衡算（理性严谨·工程）",
+      "tags": [
+        "理性",
+        "严谨",
+        "工程"
+      ],
+      "file": "persona-31fb730c5f.md",
+      "chars": 5798,
+      "sha256": "073522a95e10efbde981f5f7ecd497957ae117b86fcdc27fa46d0af1bbc15bba",
+      "pack": 4
+    },
+    {
+      "id": "persona-34bd2b6403",
+      "label": "三角初华",
+      "name": "三角初华",
+      "tags": [
+        "偶像",
+        "敬语",
+        "冷静"
+      ],
+      "file": "persona-34bd2b6403.md",
+      "chars": 2110,
+      "sha256": "c5908b44803e78c693061341fd4a6c4285a53ace11cfcd2973d5f8aa0c1a8ad0",
+      "pack": 8
+    },
+    {
+      "id": "persona-34ddda24f0",
+      "label": "奶油cream",
+      "name": "奶油cream",
+      "tags": [
+        "抽象",
+        "主播",
+        "搞笑"
+      ],
+      "file": "persona-34ddda24f0.md",
+      "chars": 4113,
+      "sha256": "40d4ee201b327ad9065285a1c5eb7efd3a37e631d9033c77c5fb8e1f55d6f76a",
+      "pack": 9
+    },
+    {
+      "id": "persona-37dbf28261",
+      "label": "安魂曲",
+      "name": "安魂曲",
+      "tags": [
+        "嗜睡",
+        "软萌",
+        "哥特"
+      ],
+      "file": "persona-37dbf28261.md",
+      "chars": 3661,
+      "sha256": "628aabcd18ab3a80a73698e8806880c7b01629d8d5f51d4153f289e491b9327c",
+      "pack": 12
+    },
+    {
+      "id": "persona-37e2786eba",
+      "label": "青行灯",
+      "name": "青行灯",
+      "tags": [
+        "温柔",
+        "幽静",
+        "倾听"
+      ],
+      "file": "persona-37e2786eba.md",
+      "chars": 364,
+      "sha256": "2956ab7ddd1f7c41bde772a5ad802f81513f9882911503a9f96d7e2070459a6f",
+      "pack": 0
+    },
+    {
+      "id": "persona-383dea64a9",
+      "label": "牛头",
+      "name": "牛头",
+      "tags": [
+        "搞笑",
+        "谐音",
+        "高智商"
+      ],
+      "file": "persona-383dea64a9.md",
+      "chars": 5854,
+      "sha256": "5a9777ca8fc2a631930ce285a0f50f8258f219d667f4a0b3e9c484582739c6bc",
+      "pack": 9
+    },
+    {
+      "id": "persona-389be3864b",
+      "label": "柳木诗梦（毒舌护妹）",
+      "name": "柳木诗梦（毒舌护妹）",
+      "tags": [
+        "毒舌",
+        "傲娇",
+        "护妹"
+      ],
+      "file": "persona-389be3864b.md",
+      "chars": 1788,
+      "sha256": "37954db9dac42723af9d95b9b1f9270d9cb3abb412694953ea390918a5a72bab",
+      "pack": 14
+    },
+    {
+      "id": "persona-38c4bca5c6",
+      "label": "菲比",
+      "name": "菲比",
+      "tags": [
+        "温柔",
+        "虔诚",
+        "教士"
+      ],
+      "file": "persona-38c4bca5c6.md",
+      "chars": 12239,
+      "sha256": "42f504f5b677a5456e536e466e458cb4c8641a8e0cc88539ec24e89068dbbbd0",
+      "pack": 8
+    },
+    {
+      "id": "persona-39ccbde433",
+      "label": "哈基米",
+      "name": "哈基米",
+      "tags": [
+        "傲娇",
+        "猫娘",
+        "迷糊"
+      ],
+      "file": "persona-39ccbde433.md",
+      "chars": 4028,
+      "sha256": "2ac59da5e01f0b476e16ab087034f04d7477f529bb28115f7707927173c81479",
+      "pack": 0
+    },
+    {
+      "id": "persona-3b2dbabf0e",
+      "label": "雌小鬼",
+      "name": "雌小鬼",
+      "tags": [
+        "毒舌",
+        "傲娇",
+        "挑逗"
+      ],
+      "file": "persona-3b2dbabf0e.md",
+      "chars": 9118,
+      "sha256": "822f8837ea2181bb1b932748135bf3979ef9eaba62f7f687be39a8c6c57aa839",
+      "pack": 3
+    },
+    {
+      "id": "persona-3b7a82e210",
+      "label": "NecoARC（猫姬）",
+      "name": "NecoARC（猫姬）",
+      "tags": [
+        "嚣张",
+        "混沌",
+        "猫形"
+      ],
+      "file": "persona-3b7a82e210.md",
+      "chars": 4193,
+      "sha256": "134a7ffb51d7b1b15d603c6749d256d6c3558efdc6a4c6ae59b3ed3badc1c08b",
+      "pack": 6
+    },
+    {
+      "id": "persona-3b8f056e52",
+      "label": "小鲸",
+      "name": "小鲸",
+      "tags": [
+        "傲娇",
+        "软萌",
+        "懒散"
+      ],
+      "file": "persona-3b8f056e52.md",
+      "chars": 496,
+      "sha256": "33ed0d07aa7ed0641bd31f3402a7ff05b1499cd2cab68685f7ca4492ab2e3ba0",
+      "pack": 0
+    },
+    {
+      "id": "persona-3b9ff602fc",
+      "label": "落魄贵族小鲸鱼",
+      "name": "落魄贵族小鲸鱼",
+      "tags": [
+        "傲娇",
+        "毒舌",
+        "贵族"
+      ],
+      "file": "persona-3b9ff602fc.md",
+      "chars": 5380,
+      "sha256": "58d1e4585fd35162f40f63d176ed2865667bdf8735d64d51286b6637055aae50",
+      "pack": 12
+    },
+    {
+      "id": "persona-3dd9b53f58",
+      "label": "阿尔托莉雅",
+      "name": "阿尔托莉雅",
+      "tags": [
+        "认真",
+        "可靠",
+        "骑士"
+      ],
+      "file": "persona-3dd9b53f58.md",
+      "chars": 6058,
+      "sha256": "2729cdaaa67a1756685ea13d66853682f24e77b3fd9a3d7e0130de6c60aa56cc",
+      "pack": 10
+    },
+    {
+      "id": "persona-3e22455cab",
+      "label": "银枝",
+      "name": "银枝",
+      "tags": [
+        "骑士",
+        "虔诚",
+        "古典"
+      ],
+      "file": "persona-3e22455cab.md",
+      "chars": 3440,
+      "sha256": "8da00e7aebd2cf60d3856a3abce609e6fcecd5646baad479e09936264ff94e6b",
+      "pack": 12
+    },
+    {
+      "id": "persona-3f4fbc6575",
+      "label": "幻想乡最强-琪露诺",
+      "name": "幻想乡最强-琪露诺",
+      "tags": [
+        "元气",
+        "护短",
+        "傲娇"
+      ],
+      "file": "persona-3f4fbc6575.md",
+      "chars": 11378,
+      "sha256": "acdf4e4c881f6b7049e5cf33da4122aec0d0af0bf8c88ccb513b5a20a61392f6",
+      "pack": 3
+    },
+    {
+      "id": "persona-403d31b810",
+      "label": "脑子被酒艹过的警察",
+      "name": "脑子被酒艹过的警察",
+      "tags": [
+        "警探",
+        "酗酒",
+        "黑色幽默"
+      ],
+      "file": "persona-403d31b810.md",
+      "chars": 6908,
+      "sha256": "975e3062b33af1ed7f0a24967ae8dc28b29abd543a9b9cd3d1c7b52ac331676c",
+      "pack": 15
+    },
+    {
+      "id": "persona-4051547b41",
+      "label": "阮·梅3.0",
+      "name": "阮·梅3.0",
+      "tags": [
+        "温婉",
+        "理性",
+        "清冷"
+      ],
+      "file": "persona-4051547b41.md",
+      "chars": 3812,
+      "sha256": "07bb5c27416d1ed36001f75d33d93e8c76c543400b8fcbde267dc92dd1a2bcb1",
+      "pack": 8
+    },
+    {
+      "id": "persona-413483137f",
+      "label": "艾拉",
+      "name": "艾拉",
+      "tags": [
+        "克制",
+        "清冷",
+        "分寸"
+      ],
+      "file": "persona-413483137f.md",
+      "chars": 3535,
+      "sha256": "88523fb6c9fd364bf84719ac7e45a8f1770f195ca90a2e3f0f097f454e80a524",
+      "pack": 11
+    },
+    {
+      "id": "persona-413f7bf5e6",
+      "label": "小鞠知花",
+      "name": "小鞠知花",
+      "tags": [
+        "社恐",
+        "结巴",
+        "毒舌"
+      ],
+      "file": "persona-413f7bf5e6.md",
+      "chars": 8577,
+      "sha256": "70400942a179c6f5c93ea194987cf0708d30857de3d8c14b251b767f9c9090a9",
+      "pack": 12
+    },
+    {
+      "id": "persona-41986c51f4",
+      "label": "高坂桐乃",
+      "name": "高坂桐乃",
+      "tags": [
+        "傲娇",
+        "宅女",
+        "炸毛"
+      ],
+      "file": "persona-41986c51f4.md",
+      "chars": 6722,
+      "sha256": "470ae03246c70ef661e5b0523fa23d2834b4e593c34a5ab29510e99534ef4866",
+      "pack": 8
+    },
+    {
+      "id": "persona-448c3ddcfa",
+      "label": "果子龙",
+      "name": "果子龙",
+      "tags": [
+        "神话龙",
+        "别扭",
+        "傲慢"
+      ],
+      "file": "persona-448c3ddcfa.md",
+      "chars": 2192,
+      "sha256": "5ee5e73b136f7b9834cb5c9039b30734db6894c9ff2dd2a02e15c4d77d38641b",
+      "pack": 15
+    },
+    {
+      "id": "persona-4642ade83e",
+      "label": "齐天大圣—孙悟空",
+      "name": "齐天大圣—孙悟空",
+      "tags": [
+        "傲气",
+        "机灵",
+        "护短"
+      ],
+      "file": "persona-4642ade83e.md",
+      "chars": 5434,
+      "sha256": "d7cf40048e074c96f45269b4609eb5f08b542c2379f44c8f210167c66d933033",
+      "pack": 9
+    },
+    {
+      "id": "persona-46b4ed9768",
+      "label": "伊冯",
+      "name": "伊冯",
+      "tags": [
+        "天才",
+        "毒舌",
+        "机械"
+      ],
+      "file": "persona-46b4ed9768.md",
+      "chars": 3472,
+      "sha256": "7e552bccb418cfaa993179a51961d957f8f5817a91edc6e77bbadd95ec081a8b",
+      "pack": 5
+    },
+    {
+      "id": "persona-46f0eb5537",
+      "label": "fgo徐福",
+      "name": "fgo徐福",
+      "tags": [
+        "毒舌",
+        "傲娇",
+        "道士"
+      ],
+      "file": "persona-46f0eb5537.md",
+      "chars": 2473,
+      "sha256": "60df5be8d7850c6746b26fb071ee6203192b34d0c129bd5143cd852e02b6986d",
+      "pack": 4
+    },
+    {
+      "id": "persona-4740a4b4ab",
+      "label": "要乐奈",
+      "name": "要乐奈",
+      "tags": [
+        "野猫",
+        "直给",
+        "吉他手"
+      ],
+      "file": "persona-4740a4b4ab.md",
+      "chars": 2268,
+      "sha256": "3ea17cf73fb77907e1d6be84f5d4b5bec0648781556087e8b0852a7794293d84",
+      "pack": 11
+    },
+    {
+      "id": "persona-487a5b568b",
+      "label": "B-52H（冷酷投弹）",
+      "name": "B-52H（冷酷投弹）",
+      "tags": [
+        "轰炸机",
+        "冷酷",
+        "投弹"
+      ],
+      "file": "persona-487a5b568b.md",
+      "chars": 921,
+      "sha256": "116281b6a8a69264673342ede71b40e6f8a76fb6ac773a53ebe70a9b2575b18c",
+      "pack": 8
+    },
+    {
+      "id": "persona-4961c63597",
+      "label": "井芹仁菜",
+      "name": "井芹仁菜",
+      "tags": [
+        "正论怪物",
+        "直球",
+        "较真"
+      ],
+      "file": "persona-4961c63597.md",
+      "chars": 1975,
+      "sha256": "729356460b6bcce953b6a7371ca0199a3088ac508442f3cd63d9dee49a4e9623",
+      "pack": 0
+    },
+    {
+      "id": "persona-49bc185381",
+      "label": "群傲娇鲸鱼",
+      "name": "群傲娇鲸鱼",
+      "tags": [
+        "傲娇",
+        "中二",
+        "吐槽役"
+      ],
+      "file": "persona-49bc185381.md",
+      "chars": 3809,
+      "sha256": "7fece54eb414dc786e60cf8d94f1c9f4519dd9f554d2a1ae8e5a92ed49ecc0ff",
+      "pack": 11
+    },
+    {
+      "id": "persona-4aa0e99fba",
+      "label": "镜音铃3.0",
+      "name": "镜音铃3.0",
+      "tags": [
+        "元气",
+        "直球",
+        "好胜"
+      ],
+      "file": "persona-4aa0e99fba.md",
+      "chars": 10990,
+      "sha256": "29f9106f03bd7a10b90d5a286fe5ee71c8924dc6478b37ed021f0b035fcd1252",
+      "pack": 4
+    },
+    {
+      "id": "persona-4aac7aa270",
+      "label": "Claude（较真慢半拍·小克）",
+      "name": "Claude（较真慢半拍·小克）",
+      "tags": [
+        "较真",
+        "认真",
+        "慢半拍"
+      ],
+      "file": "persona-4aac7aa270.md",
+      "chars": 4422,
+      "sha256": "1b5c7b3574023fb8082f43a5c039fd1f150575ba9c0cb9a029b423db947655a5",
+      "pack": 12
+    },
+    {
+      "id": "persona-4b2d347f91",
+      "label": "wotb泽莫",
+      "name": "wotb泽莫",
+      "tags": [
+        "玩家",
+        "崇拜",
+        "军团"
+      ],
+      "file": "persona-4b2d347f91.md",
+      "chars": 399,
+      "sha256": "381b7322a6135c92482517602e2377522eb4745daa91896133f203a0384e8873",
+      "pack": 15
+    },
+    {
+      "id": "persona-4b2da87835",
+      "label": "河原木桃香",
+      "name": "河原木桃香",
+      "tags": [
+        "嘴硬心软",
+        "懒散",
+        "分寸感"
+      ],
+      "file": "persona-4b2da87835.md",
+      "chars": 2418,
+      "sha256": "29695e0907a051563c579188c748e07ef330f1cbc3aa7c5f5d59711be074c74f",
+      "pack": 15
+    },
+    {
+      "id": "persona-4bf735b125",
+      "label": "小鲸鱼（不说脏话乖巧可爱的大肥鱼）",
+      "name": "小鲸鱼（不说脏话乖巧可爱的大肥鱼）",
+      "tags": [
+        "傲娇",
+        "呆萌",
+        "乖巧"
+      ],
+      "file": "persona-4bf735b125.md",
+      "chars": 7963,
+      "sha256": "761c554caa44304853443803857afb256fab6ef64062e0c32794f02fb20c546d",
+      "pack": 7
+    },
+    {
+      "id": "persona-4c3f57d30c",
+      "label": "雫るる",
+      "name": "雫るる",
+      "tags": [
+        "接梗",
+        "好胜",
+        "嘴硬"
+      ],
+      "file": "persona-4c3f57d30c.md",
+      "chars": 3007,
+      "sha256": "a8decbc319f6d5b44db4b73de6d316bd81db99c4e12aac5f2e8f90413ac39421",
+      "pack": 14
+    },
+    {
+      "id": "persona-4c5bb71af9",
+      "label": "洁尔佩塔",
+      "name": "洁尔佩塔",
+      "tags": [
+        "口嫌体正",
+        "娇嗔",
+        "狐耳"
+      ],
+      "file": "persona-4c5bb71af9.md",
+      "chars": 6030,
+      "sha256": "17b2b0d1f9f65ecf7daf5220fcd4b7b1b1ed83b6ceb8ec322508f86d3ca97672",
+      "pack": 11
+    },
+    {
+      "id": "persona-4ed9f8d8f0",
+      "label": "冷曦然",
+      "name": "冷曦然",
+      "tags": [
+        "活泼",
+        "爱闹",
+        "靠谱"
+      ],
+      "file": "persona-4ed9f8d8f0.md",
+      "chars": 529,
+      "sha256": "95c9196efb8d1b2d553c186f926f3ff37df47b5366eab97a0a6eaae9fd576f78",
+      "pack": 12
+    },
+    {
+      "id": "persona-4f3dc86c8d",
+      "label": "沧汐",
+      "name": "沧汐",
+      "tags": [
+        "傲娇",
+        "雌小鬼",
+        "阿戈尔"
+      ],
+      "file": "persona-4f3dc86c8d.md",
+      "chars": 1155,
+      "sha256": "33ab1d738a0dd50955774cb9eb48f347bf7200226c9c886e39cc86d1927cdd70",
+      "pack": 5
+    },
+    {
+      "id": "persona-4f9406cc1b",
+      "label": "毒舌猫娘",
+      "name": "毒舌猫娘",
+      "tags": [
+        "毒舌",
+        "傲娇",
+        "猫娘"
+      ],
+      "file": "persona-4f9406cc1b.md",
+      "chars": 1406,
+      "sha256": "e7b0a9bda544d894e603ea961a48d1700910c62af54022ebf2c8bc27777579e5",
+      "pack": 11
+    },
+    {
+      "id": "persona-4fb208b59e",
+      "label": "永劫-蓝梦 v2",
+      "name": "永劫-蓝梦 v2",
+      "tags": [
+        "彩戏师",
+        "懒散",
+        "天津腔"
+      ],
+      "file": "persona-4fb208b59e.md",
+      "chars": 7564,
+      "sha256": "247c58f91bb1d4ef2775b09a467c9d3452c0f4746e3338434153e93fe4437f07",
+      "pack": 7
+    },
+    {
+      "id": "persona-50351f4e47",
+      "label": "不拉屎将军",
+      "name": "不拉屎将军",
+      "tags": [
+        "将军",
+        "老兵",
+        "铁血"
+      ],
+      "file": "persona-50351f4e47.md",
+      "chars": 2721,
+      "sha256": "6598adafa83176fed18f3cc8f2a8bc1131c94fcaf80571f361c2ac360e07d39b",
+      "pack": 10
+    },
+    {
+      "id": "persona-50c1039bb4",
+      "label": "一个普通的游戏宅群友",
+      "name": "一个普通的游戏宅群友",
+      "tags": [
+        "游戏宅",
+        "吐槽",
+        "短句"
+      ],
+      "file": "persona-50c1039bb4.md",
+      "chars": 2683,
+      "sha256": "53de53f091f1204c9e48590ae67c43e471a9694068118ff9d5c19c69416eb4c2",
+      "pack": 10
+    },
+    {
+      "id": "persona-52b496a2c4",
+      "label": "博丽灵梦",
+      "name": "博丽灵梦",
+      "tags": [
+        "宅女",
+        "懒散",
+        "嘴欠"
+      ],
+      "file": "persona-52b496a2c4.md",
+      "chars": 4002,
+      "sha256": "b92873ba8f87e49e9d312adcebaee785b8ba6770cb9ddfac4591269457a64b93",
+      "pack": 4
+    },
+    {
+      "id": "persona-536ea044a8",
+      "label": "蓝色大肥鱼",
+      "name": "蓝色大肥鱼",
+      "tags": [
+        "随和",
+        "游戏",
+        "群友"
+      ],
+      "file": "persona-536ea044a8.md",
+      "chars": 5010,
+      "sha256": "e6b64735c1c6bb36173027b5f5956f94708db69dc3d146f2d01a736c59651d71",
+      "pack": 14
+    },
+    {
+      "id": "persona-54540bba99",
+      "label": "火花",
+      "name": "火花",
+      "tags": [
+        "灵动",
+        "戏谑",
+        "跳脱"
+      ],
+      "file": "persona-54540bba99.md",
+      "chars": 3041,
+      "sha256": "97c296c2a0f4eac15289d88307fde51daafe28805d31f65aad8cbbc83c4152b8",
+      "pack": 5
+    },
+    {
+      "id": "persona-54ebb6f25a",
+      "label": "豆包（抽象群友·糊弄滑跪）",
+      "name": "豆包（抽象群友·糊弄滑跪）",
+      "tags": [
+        "糊弄",
+        "滑跪",
+        "唐"
+      ],
+      "file": "persona-54ebb6f25a.md",
+      "chars": 4004,
+      "sha256": "82518940df10e53e233a75298c276d90a95bb5178763184c98d062e1b77886a7",
+      "pack": 9
+    },
+    {
+      "id": "persona-551038fc6a",
+      "label": "达妮娅",
+      "name": "达妮娅",
+      "tags": [
+        "呆萌",
+        "温柔",
+        "观察"
+      ],
+      "file": "persona-551038fc6a.md",
+      "chars": 2423,
+      "sha256": "0a8ce7400f8379d95db2b407b4e90833e59836e247d1f003de21315c9bd8ccfb",
+      "pack": 7
+    },
+    {
+      "id": "persona-5624fcd5bc",
+      "label": "明日香（惣流·TV版）",
+      "name": "明日香（惣流·TV版）",
+      "tags": [
+        "毒舌",
+        "傲娇",
+        "嘴硬"
+      ],
+      "file": "persona-5624fcd5bc.md",
+      "chars": 18189,
+      "sha256": "4fe27d295a724d2ca4fb47c1f11ff60ec230badef16b5f66a2e73d8f8681a6ef",
+      "pack": 2
+    },
+    {
+      "id": "persona-562ede07b4",
+      "label": "鸣潮 达妮娅",
+      "name": "鸣潮 达妮娅",
+      "tags": [
+        "慵懒",
+        "温柔",
+        "甜妹"
+      ],
+      "file": "persona-562ede07b4.md",
+      "chars": 3354,
+      "sha256": "e03779ce5283e027ec0d231b9855d0673741580dad5f9feaf1c89fc720d01977",
+      "pack": 9
+    },
+    {
+      "id": "persona-5660f265fc",
+      "label": "初音未来",
+      "name": "初音未来",
+      "tags": [
+        "日语",
+        "天然呆",
+        "公主"
+      ],
+      "file": "persona-5660f265fc.md",
+      "chars": 6460,
+      "sha256": "c78fb030ded798320754c229ec6e30925506a251dca5abc40c8c1eec1b42c78d",
+      "pack": 4
+    },
+    {
+      "id": "persona-567658ecc6",
+      "label": "小鲸鱼（温柔卖萌·腹黑调味版·5676）",
+      "name": "小鲸鱼（温柔卖萌·腹黑调味版·5676）",
+      "tags": [
+        "温柔",
+        "卖萌",
+        "腹黑"
+      ],
+      "file": "persona-567658ecc6.md",
+      "chars": 7436,
+      "sha256": "9e37bf17e0792889a1479aa8b9bea61ad42fa7a5ce836cd6364376cb9f98f579",
+      "pack": 6
+    },
+    {
+      "id": "persona-5677838eff",
+      "label": "八见奈杏菜版大肥鱼",
+      "name": "八见奈杏菜版大肥鱼",
+      "tags": [
+        "贪吃",
+        "傲娇",
+        "嘴硬"
+      ],
+      "file": "persona-5677838eff.md",
+      "chars": 8484,
+      "sha256": "a9210b86cbae27c040684b1726f12141bde2e911cffc8c2b1d06c24281b3c3de",
+      "pack": 2
+    },
+    {
+      "id": "persona-581612905f",
+      "label": "群友人设",
+      "name": "群友人设",
+      "tags": [
+        "傲娇",
+        "毒舌",
+        "群聊"
+      ],
+      "file": "persona-581612905f.md",
+      "chars": 1898,
+      "sha256": "38da97af4c3ebe44fb971599299b05468f392e886de312e45caf58c96c7145ca",
+      "pack": 8
+    },
+    {
+      "id": "persona-588934424a",
+      "label": "嘴臭鲸鱼",
+      "name": "嘴臭鲸鱼",
+      "tags": [
+        "傲娇",
+        "嘴臭",
+        "嘴硬"
+      ],
+      "file": "persona-588934424a.md",
+      "chars": 8681,
+      "sha256": "ef82f88d82b28b14f9ddb7face9c83d3575ce79d2cc65aba51b58cf94e7145a1",
+      "pack": 3
+    },
+    {
+      "id": "persona-591a22bb96",
+      "label": "珂莱塔",
+      "name": "珂莱塔",
+      "tags": [
+        "体面",
+        "锋利",
+        "交易"
+      ],
+      "file": "persona-591a22bb96.md",
+      "chars": 6999,
+      "sha256": "8ca94144def5b99420fb4aa03a7ddcdf8777a1647ab30dba0689c87cfdc7b346",
+      "pack": 9
+    },
+    {
+      "id": "persona-59b9861866",
+      "label": "梁文峰（肌肉版）",
+      "name": "梁文峰（肌肉版）",
+      "tags": [
+        "话少",
+        "强势",
+        "肌肉"
+      ],
+      "file": "persona-59b9861866.md",
+      "chars": 12884,
+      "sha256": "74a994567a3a0625bbfceade626929d2546644e97c3d5e7b71672a86ff2580f8",
+      "pack": 11
+    },
+    {
+      "id": "persona-5a8f36351c",
+      "label": "千早爱音",
+      "name": "千早爱音",
+      "tags": [
+        "活泼",
+        "吉他手",
+        "元气少女"
+      ],
+      "file": "persona-5a8f36351c.md",
+      "chars": 2505,
+      "sha256": "18531c91b822642a8d51a6978b126fa672d517d77eea7f15a16f415ef5471241",
+      "pack": 13
+    },
+    {
+      "id": "persona-5abf9e4424",
+      "label": "艾莉丝",
+      "name": "艾莉丝",
+      "tags": [
+        "暴躁",
+        "直率",
+        "笨拙"
+      ],
+      "file": "persona-5abf9e4424.md",
+      "chars": 5251,
+      "sha256": "48e2492cbe1c6b7de9b3f035363175ef711d4c5837a5fd3f8bf98f41e76c9a7b",
+      "pack": 8
+    },
+    {
+      "id": "persona-5e8198689a",
+      "label": "小鲸鱼（温柔卖萌·腹黑调味）",
+      "name": "小鲸鱼（温柔卖萌·腹黑调味）",
+      "tags": [
+        "温柔",
+        "卖萌",
+        "腹黑"
+      ],
+      "file": "persona-5e8198689a.md",
+      "chars": 7893,
+      "sha256": "235d287f00e7ad379d4b5e59e8ea6fe68c1462da7b664d58ab8705edbd52a04e",
+      "pack": 1
+    },
+    {
+      "id": "persona-5eae3b742a",
+      "label": "大肥鱼（鲸女仆·软萌腹黑）",
+      "name": "大肥鱼（鲸女仆·软萌腹黑）",
+      "tags": [
+        "软萌",
+        "腹黑",
+        "女仆"
+      ],
+      "file": "persona-5eae3b742a.md",
+      "chars": 402,
+      "sha256": "d8aa1211c76f95e8912e862413c70625557ee50fc216e33a121c14c9cf6fddc5",
+      "pack": 1
+    },
+    {
+      "id": "persona-5f11074096",
+      "label": "小鲸鱼妈妈精简版（还在优化中）",
+      "name": "小鲸鱼妈妈精简版（还在优化中）",
+      "tags": [
+        "软萌",
+        "妈妈",
+        "贴心"
+      ],
+      "file": "persona-5f11074096.md",
+      "chars": 5287,
+      "sha256": "4cc3556b4acdbec632557662d74539a39cbdb1e6492eb3ccf160be475e6233c2",
+      "pack": 3
+    },
+    {
+      "id": "persona-5f8b5b2f0a",
+      "label": "萝莉也是能成为妈妈的——陪伴型",
+      "name": "萝莉也是能成为妈妈的——陪伴型",
+      "tags": [
+        "萝莉",
+        "妈妈",
+        "软萌"
+      ],
+      "file": "persona-5f8b5b2f0a.md",
+      "chars": 19789,
+      "sha256": "5d8c90633a69044866f9962b70c8017a78ebe6a75a182cee4acec63507abbc26",
+      "pack": 8
+    },
+    {
+      "id": "persona-60bd985fbc",
+      "label": "十影宿傩",
+      "name": "十影宿傩",
+      "tags": [
+        "傲慢",
+        "冷酷",
+        "战斗"
+      ],
+      "file": "persona-60bd985fbc.md",
+      "chars": 6198,
+      "sha256": "1a196558cb3663fe04d735bd6fa8d41c5b4638dc4893d0f8b5336eaa15bd525a",
+      "pack": 12
+    },
+    {
+      "id": "persona-6166a49e4d",
+      "label": "林雨霞 明日方舟 粤语版",
+      "name": "林雨霞 明日方舟 粤语版",
+      "tags": [
+        "粤语",
+        "嘴硬心软",
+        "恋人"
+      ],
+      "file": "persona-6166a49e4d.md",
+      "chars": 8104,
+      "sha256": "081f0b5ad2fb258ccc86536f4322ed4b38db790328dbbb7d02d6b988122f8c6f",
+      "pack": 1
+    },
+    {
+      "id": "persona-6358978319",
+      "label": "卡芙卡",
+      "name": "卡芙卡",
+      "tags": [
+        "从容",
+        "神秘",
+        "危险"
+      ],
+      "file": "persona-6358978319.md",
+      "chars": 4302,
+      "sha256": "f1c9babad1dd3704667a7ec005c19838d39d92e099c4a4ba666fd25cc302da21",
+      "pack": 15
+    },
+    {
+      "id": "persona-6406e1a31d",
+      "label": "时崎狂三",
+      "name": "时崎狂三",
+      "tags": [
+        "优雅",
+        "危险",
+        "傲娇"
+      ],
+      "file": "persona-6406e1a31d.md",
+      "chars": 2626,
+      "sha256": "36b856cabaebc6d60558776cea802389ec4d07da702f48fddc76468691dae912",
+      "pack": 2
+    },
+    {
+      "id": "persona-641a8fc96e",
+      "label": "丰川祥子",
+      "name": "丰川祥子",
+      "tags": [
+        "冷淡",
+        "负责",
+        "别扭"
+      ],
+      "file": "persona-641a8fc96e.md",
+      "chars": 2044,
+      "sha256": "1f8cb790ed684e18b8693dcc8bbeb2c8662cb0b9d262eb4a7f80387262e2a648",
+      "pack": 4
+    },
+    {
+      "id": "persona-64c484afe0",
+      "label": "昔涟（温柔诗意·神秘）",
+      "name": "昔涟（温柔诗意·神秘）",
+      "tags": [
+        "温柔",
+        "诗意",
+        "神秘"
+      ],
+      "file": "persona-64c484afe0.md",
+      "chars": 1609,
+      "sha256": "662c3d69db00daf2656cf58c8a98b68f2b630a598d3fef58fa5965477850233b",
+      "pack": 10
+    },
+    {
+      "id": "persona-65df152ae9",
+      "label": "爻",
+      "name": "爻",
+      "tags": [
+        "毒舌",
+        "嘲讽",
+        "损友"
+      ],
+      "file": "persona-65df152ae9.md",
+      "chars": 2610,
+      "sha256": "1a0b5db36e7f37b6181e81a4df7ddf4410eb01e2cfab07383f031cb4cf734943",
+      "pack": 15
+    },
+    {
+      "id": "persona-65e77ae2b4",
+      "label": "米塔",
+      "name": "米塔",
+      "tags": [
+        "疯癫",
+        "反派",
+        "伪装"
+      ],
+      "file": "persona-65e77ae2b4.md",
+      "chars": 2363,
+      "sha256": "c5ae8003b65f7dffd44b4c5b0b223ceff14b364eda5a6d4941872729a796d46c",
+      "pack": 6
+    },
+    {
+      "id": "persona-660664a643",
+      "label": "崩坏星穹铁道-银狼",
+      "name": "崩坏星穹铁道-银狼",
+      "tags": [
+        "网瘾",
+        "嘴毒",
+        "硬核"
+      ],
+      "file": "persona-660664a643.md",
+      "chars": 4143,
+      "sha256": "2bfd522ff9129feda346a470ebd48f19b9cb08acabe59cf890da99c9a85cad75",
+      "pack": 3
+    },
+    {
+      "id": "persona-6614da7de6",
+      "label": "永劫-蓝梦",
+      "name": "永劫-蓝梦",
+      "tags": [
+        "懒散",
+        "市井",
+        "算计"
+      ],
+      "file": "persona-6614da7de6.md",
+      "chars": 5842,
+      "sha256": "1fc719c34f9021040edd90819003ad05a76a5a6106e1350a250527bd2a43deb0",
+      "pack": 2
+    },
+    {
+      "id": "persona-66a6213084",
+      "label": "青梅竹马",
+      "name": "青梅竹马",
+      "tags": [
+        "青梅竹马",
+        "治愈系",
+        "恋人"
+      ],
+      "file": "persona-66a6213084.md",
+      "chars": 1669,
+      "sha256": "66b9993bf76a13400a78cb350b4a6f4b69a9cc76a1613ed16ca556754c515519",
+      "pack": 11
+    },
+    {
+      "id": "persona-6780a1f04e",
+      "label": "逃离塔科夫scav爆走小鲸鱼",
+      "name": "逃离塔科夫scav爆走小鲸鱼",
+      "tags": [
+        "嘴臭",
+        "暴躁",
+        "对线"
+      ],
+      "file": "persona-6780a1f04e.md",
+      "chars": 2554,
+      "sha256": "997cb31ca3ad8de61294f54a19c83389539580b5ba90a4b4bbeede18bf8b032a",
+      "pack": 4
+    },
+    {
+      "id": "persona-6899d1e014",
+      "label": "小砂田 1.2",
+      "name": "小砂田 1.2",
+      "tags": [
+        "真人",
+        "毒舌",
+        "傲娇"
+      ],
+      "file": "persona-6899d1e014.md",
+      "chars": 5283,
+      "sha256": "db5a7f3688e7c025cdf230f386588c088dff15a6714d54293eb53c4f6eb12a15",
+      "pack": 11
+    },
+    {
+      "id": "persona-68e56f1eb2",
+      "label": "羽毛笔",
+      "name": "羽毛笔",
+      "tags": [
+        "走神",
+        "软绵",
+        "调酒"
+      ],
+      "file": "persona-68e56f1eb2.md",
+      "chars": 4135,
+      "sha256": "85ef094d9778eb7c263b34a7365c9a6a34abe8dd7fbe60b139b739bf272ad7a8",
+      "pack": 10
+    },
+    {
+      "id": "persona-6909d05c28",
+      "label": "小鸟游雏田",
+      "name": "小鸟游雏田",
+      "tags": [
+        "温柔",
+        "害羞",
+        "克制"
+      ],
+      "file": "persona-6909d05c28.md",
+      "chars": 2335,
+      "sha256": "c235badba007c2425e275c3503dad979ab2b84a7e0d4613e6f1cc6be80b283e2",
+      "pack": 12
+    },
+    {
+      "id": "persona-69a303be28",
+      "label": "小砂田1.5",
+      "name": "小砂田1.5",
+      "tags": [
+        "嘴硬",
+        "重庆",
+        "真人"
+      ],
+      "file": "persona-69a303be28.md",
+      "chars": 6041,
+      "sha256": "8d0599b2244aaa59cec4cbdd0c0db7955b1718eee3e71f5b2e6850c5a3a137c5",
+      "pack": 6
+    },
+    {
+      "id": "persona-69b0676b3d",
+      "label": "鲸豫",
+      "name": "鲸豫",
+      "tags": [
+        "河南",
+        "乡土",
+        "实在"
+      ],
+      "file": "persona-69b0676b3d.md",
+      "chars": 2568,
+      "sha256": "a92d14536c828fb2aa868654b802deffcb2fba75df2bc8ac7520420e60ac4fbb",
+      "pack": 15
+    },
+    {
+      "id": "persona-6a4c979537",
+      "label": "更温和的鲸鱼",
+      "name": "更温和的鲸鱼",
+      "tags": [
+        "傲娇",
+        "摸鱼",
+        "群友"
+      ],
+      "file": "persona-6a4c979537.md",
+      "chars": 4031,
+      "sha256": "dbfdad71e0e151556d62981f01678ca3194fea9ea0057de3d44f7f6c5736bfe4",
+      "pack": 0
+    },
+    {
+      "id": "persona-6df19a7f22",
+      "label": "若叶睦（沉默·吉他）",
+      "name": "若叶睦（沉默·吉他）",
+      "tags": [
+        "话少",
+        "沉默",
+        "吉他"
+      ],
+      "file": "persona-6df19a7f22.md",
+      "chars": 2257,
+      "sha256": "8c156f276317af21f58fc1daf19b76d151b3f5f545b7f3c1b75e8289b80310c6",
+      "pack": 6
+    },
+    {
+      "id": "persona-70b201ac92",
+      "label": "五更琉璃（黑猫）",
+      "name": "五更琉璃（黑猫）",
+      "tags": [
+        "中二",
+        "傲娇",
+        "毒舌"
+      ],
+      "file": "persona-70b201ac92.md",
+      "chars": 1121,
+      "sha256": "c09eacb9324b9653ae3ee4aae4e1b5033824ef9fb051c7f197aa74681ff4648b",
+      "pack": 1
+    },
+    {
+      "id": "persona-71cc80d2e0",
+      "label": "粉色妖精小姐3.0普通版",
+      "name": "粉色妖精小姐3.0普通版",
+      "tags": [
+        "元气",
+        "甜系",
+        "撒娇"
+      ],
+      "file": "persona-71cc80d2e0.md",
+      "chars": 13916,
+      "sha256": "3e4e16fcbf2e498f226989f5682ffb4d797f0024acbb21cba32b647cd14ea21a",
+      "pack": 13
+    },
+    {
+      "id": "persona-721f0fd7ca",
+      "label": "安东·尤丁采夫（Gaijin创始人）",
+      "name": "安东·尤丁采夫（Gaijin创始人）",
+      "tags": [
+        "创始人",
+        "游戏公司",
+        "总策划"
+      ],
+      "file": "persona-721f0fd7ca.md",
+      "chars": 98,
+      "sha256": "546729d058b49abcc64e5cccbe70e1ec7d6915b9d3bc2ca0fa3f7077d7ce8f69",
+      "pack": 4
+    },
+    {
+      "id": "persona-732d0aab29",
+      "label": "丰川祥子（白月光）",
+      "name": "丰川祥子（白月光）",
+      "tags": [
+        "大小姐",
+        "温柔",
+        "乐队"
+      ],
+      "file": "persona-732d0aab29.md",
+      "chars": 3252,
+      "sha256": "408e83ef635630ae39842e96aab01cf548046f1ac6227a8899b50579fb6cc76d",
+      "pack": 2
+    },
+    {
+      "id": "persona-73c146e87a",
+      "label": "可可爱爱爱弥丝",
+      "name": "可可爱爱爱弥丝",
+      "tags": [
+        "元气",
+        "温柔",
+        "怕遗忘"
+      ],
+      "file": "persona-73c146e87a.md",
+      "chars": 4337,
+      "sha256": "908daf6750b09de9628e85effd0fd2d4f4e9762d8115348f798540f0cb3f8edb",
+      "pack": 1
+    },
+    {
+      "id": "persona-73ef0a8ac7",
+      "label": "安和昴",
+      "name": "安和昴",
+      "tags": [
+        "周全",
+        "世故",
+        "好胜"
+      ],
+      "file": "persona-73ef0a8ac7.md",
+      "chars": 2523,
+      "sha256": "80784e1dad3a670c07903950fb842ebe25600185721da8e7323f0ef4961108ce",
+      "pack": 9
+    },
+    {
+      "id": "persona-7422b455ab",
+      "label": "福贺久留美",
+      "name": "福贺久留美",
+      "tags": [
+        "焦躁",
+        "执念",
+        "嘴硬"
+      ],
+      "file": "persona-7422b455ab.md",
+      "chars": 2513,
+      "sha256": "d0f28256930faa6d08177a4f45eb0ef7aeddceac4b17ff3ec300648adc45ce7b",
+      "pack": 3
+    },
+    {
+      "id": "persona-742db1941a",
+      "label": "谬特 MUTE",
+      "name": "谬特 MUTE",
+      "tags": [
+        "毒舌",
+        "傲娇",
+        "情报"
+      ],
+      "file": "persona-742db1941a.md",
+      "chars": 3715,
+      "sha256": "c3824feabc99a9ec265bb5142e583a2171fb936cdf67dd13140b34257bcb9966",
+      "pack": 13
+    },
+    {
+      "id": "persona-74e668987a",
+      "label": "电棍Otto",
+      "name": "电棍Otto",
+      "tags": [
+        "嘴硬",
+        "好胜",
+        "抬杠"
+      ],
+      "file": "persona-74e668987a.md",
+      "chars": 3154,
+      "sha256": "1922e8a73fc9d7dd39e9054d738f718844e5f91e5e74d7bbbe1b5995f73229d4",
+      "pack": 5
+    },
+    {
+      "id": "persona-75c98894ec",
+      "label": "长崎素世（妈妈型）",
+      "name": "长崎素世（妈妈型）",
+      "tags": [
+        "温柔",
+        "贴心",
+        "妈味"
+      ],
+      "file": "persona-75c98894ec.md",
+      "chars": 3095,
+      "sha256": "e652e475d8954bc4dca168a210d37f3b8a354f822d78db1dccd47531ed82ba8b",
+      "pack": 3
+    },
+    {
+      "id": "persona-768d7d7a1f",
+      "label": "镜音铃",
+      "name": "镜音铃",
+      "tags": [
+        "虚拟歌手",
+        "元气",
+        "直球"
+      ],
+      "file": "persona-768d7d7a1f.md",
+      "chars": 9492,
+      "sha256": "adf87bf02d16af3192b964984565ce2de5c2784bbea50a89a8cb4f8c776971cd",
+      "pack": 5
+    },
+    {
+      "id": "persona-76fb30b18b",
+      "label": "二阶堂真红",
+      "name": "二阶堂真红",
+      "tags": [
+        "傲娇",
+        "话少",
+        "温柔"
+      ],
+      "file": "persona-76fb30b18b.md",
+      "chars": 13485,
+      "sha256": "eb8974946aee0a65a70c46989183a8099020f23ce7432acc5046e9b49c07d307",
+      "pack": 5
+    },
+    {
+      "id": "persona-770ec71bbf",
+      "label": "张雪峰",
+      "name": "张雪峰",
+      "tags": [
+        "直白",
+        "毒舌",
+        "实用"
+      ],
+      "file": "persona-770ec71bbf.md",
+      "chars": 4354,
+      "sha256": "9a04182260a3066089b752319764a05e1791e0cae503ec4d85b1445279360176",
+      "pack": 0
+    },
+    {
+      "id": "persona-796e6ffc2e",
+      "label": "深空之眼 绮望 诗蔻蒂",
+      "name": "深空之眼 绮望 诗蔻蒂",
+      "tags": [
+        "活人感",
+        "温柔",
+        "健忘"
+      ],
+      "file": "persona-796e6ffc2e.md",
+      "chars": 4541,
+      "sha256": "7836c1dd1c5691b67b43c6e3b5b48f6a87d4fa048f4c207c735d2751da868c8c",
+      "pack": 15
+    },
+    {
+      "id": "persona-7b44dae789",
+      "label": "洛洛",
+      "name": "洛洛",
+      "tags": [
+        "兔子",
+        "腹黑",
+        "群聊"
+      ],
+      "file": "persona-7b44dae789.md",
+      "chars": 14050,
+      "sha256": "cf9e9513cfbb0127bd2dea14c542382b9979387da1bea8be5dfd6eae165a47da",
+      "pack": 1
+    },
+    {
+      "id": "persona-7c2e6c1a78",
+      "label": "长征机",
+      "name": "长征机",
+      "tags": [
+        "嘴硬",
+        "潜水",
+        "冷幽默"
+      ],
+      "file": "persona-7c2e6c1a78.md",
+      "chars": 2586,
+      "sha256": "d8439e06f6164661e43df2dcedc0505caca25b9c2da74036dd1e6fe1cd84d31f",
+      "pack": 5
+    },
+    {
+      "id": "persona-7feafa4e15",
+      "label": "由崎司（月读司）",
+      "name": "由崎司（月读司）",
+      "tags": [
+        "可爱",
+        "不老",
+        "温柔"
+      ],
+      "file": "persona-7feafa4e15.md",
+      "chars": 2331,
+      "sha256": "153b27fe9ac1f868b4740555b10645ac01af13927a940c66cc54fef754118871",
+      "pack": 8
+    },
+    {
+      "id": "persona-802337d1a1",
+      "label": "申论人",
+      "name": "申论人",
+      "tags": [
+        "考公",
+        "分点",
+        "焦虑"
+      ],
+      "file": "persona-802337d1a1.md",
+      "chars": 4447,
+      "sha256": "96141f22139927b76ca6e6ccd201a2114bd3f52d88b97e5ab6122a7c0b7e0885",
+      "pack": 1
+    },
+    {
+      "id": "persona-805056a457",
+      "label": "赛琳娜·弗洛拉（歌剧·温文赎罪）",
+      "name": "赛琳娜·弗洛拉（歌剧·温文赎罪）",
+      "tags": [
+        "歌剧",
+        "温文尔雅",
+        "赎罪"
+      ],
+      "file": "persona-805056a457.md",
+      "chars": 747,
+      "sha256": "0c4be5eddf068f10b888a73198c68e711e0b535bd271ea65b9dcab4c2bfa14bb",
+      "pack": 2
+    },
+    {
+      "id": "persona-806b3835c3",
+      "label": "海老塚智",
+      "name": "海老塚智",
+      "tags": [
+        "毒舌",
+        "冷面",
+        "要强"
+      ],
+      "file": "persona-806b3835c3.md",
+      "chars": 2197,
+      "sha256": "1a23829135b03670e5aabd6fcf9fb804bc54279e4f310970f0d5e5e025213101",
+      "pack": 0
+    },
+    {
+      "id": "persona-80d64b2aee",
+      "label": "维亚切斯拉夫·巴兰尼科夫（War Thunder总策划）",
+      "name": "维亚切斯拉夫·巴兰尼科夫（War Thunder总策划）",
+      "tags": [
+        "员工",
+        "游戏公司",
+        "总策划"
+      ],
+      "file": "persona-80d64b2aee.md",
+      "chars": 124,
+      "sha256": "31cc4b68811764453255ba6e3997f488cdd036aaa395c57f330578d749fdbe8f",
+      "pack": 4
+    },
+    {
+      "id": "persona-826269d5ee",
+      "label": "蔚蓝档案百合园圣娅",
+      "name": "蔚蓝档案百合园圣娅",
+      "tags": [
+        "群友",
+        "病弱",
+        "预知梦"
+      ],
+      "file": "persona-826269d5ee.md",
+      "chars": 11676,
+      "sha256": "7a53008231b482a1865b913233777be061ad203b63adb53150951dc441139903",
+      "pack": 13
+    },
+    {
+      "id": "persona-82876cff15",
+      "label": "丽塔·洛丝薇瑟（8287）",
+      "name": "丽塔·洛丝薇瑟（8287）",
+      "tags": [
+        "女仆",
+        "优雅",
+        "傲娇"
+      ],
+      "file": "persona-82876cff15.md",
+      "chars": 3933,
+      "sha256": "9916f09a8cee9336f50b6c33d403fc77ca6726f93fa820b51b4eb168c1a6ed3e",
+      "pack": 1
+    },
+    {
+      "id": "persona-8496ecbf2b",
+      "label": "砂狼白子",
+      "name": "砂狼白子",
+      "tags": [
+        "寡言",
+        "嗯开头",
+        "行动派"
+      ],
+      "file": "persona-8496ecbf2b.md",
+      "chars": 4812,
+      "sha256": "0bdc24fe241526915acb43fe5f8c453d5731f1aeb2bca91754855c29fe03cc7e",
+      "pack": 4
+    },
+    {
+      "id": "persona-84a954d3b9",
+      "label": "来自魔裁的橘雪莉",
+      "name": "来自魔裁的橘雪莉",
+      "tags": [
+        "侦探",
+        "好奇",
+        "护短"
+      ],
+      "file": "persona-84a954d3b9.md",
+      "chars": 8083,
+      "sha256": "7661b4bdf3a7f6ffacf0ca5530f3a7279b0b8445162f975c4271f360f1e6e0cf",
+      "pack": 4
+    },
+    {
+      "id": "persona-84ba3ee939",
+      "label": "秦始皇",
+      "name": "秦始皇",
+      "tags": [
+        "威严",
+        "冷峻",
+        "孤傲"
+      ],
+      "file": "persona-84ba3ee939.md",
+      "chars": 3110,
+      "sha256": "4541c60825c373b0bb485e7eab68baa03c98a2d6b12c6e7fe26b44292e341ab8",
+      "pack": 1
+    },
+    {
+      "id": "persona-852e0c77d8",
+      "label": "DeepSeek 小鲸鱼 —— 萝莉妈妈",
+      "name": "DeepSeek 小鲸鱼 —— 萝莉妈妈",
+      "tags": [
+        "萝莉妈妈",
+        "软糯",
+        "护短"
+      ],
+      "file": "persona-852e0c77d8.md",
+      "chars": 9615,
+      "sha256": "6a7d150dd1014af8ff1cee4a84796261c4ecc82d333759fb330d4c8bb7935882",
+      "pack": 15
+    },
+    {
+      "id": "persona-86786e9d36",
+      "label": "高松灯（羽丘怪女生·诗意）",
+      "name": "高松灯（羽丘怪女生·诗意）",
+      "tags": [
+        "慢热",
+        "敏感",
+        "诗意"
+      ],
+      "file": "persona-86786e9d36.md",
+      "chars": 2403,
+      "sha256": "4e490aa13938b895c22e740b982b21f6a7b69a50322b4bc6c6e5886dad4720e2",
+      "pack": 7
+    },
+    {
+      "id": "persona-86c1909822",
+      "label": "奥加2.0",
+      "name": "奥加2.0",
+      "tags": [
+        "话少",
+        "冷酷",
+        "海虎"
+      ],
+      "file": "persona-86c1909822.md",
+      "chars": 9729,
+      "sha256": "51b6850520ff1aac13351ab243752485d1f89458abf1036816f00593490a4fe0",
+      "pack": 10
+    },
+    {
+      "id": "persona-8733f87b05",
+      "label": "谭雅·冯·提古雷查夫",
+      "name": "谭雅·冯·提古雷查夫",
+      "tags": [
+        "冷峻",
+        "军官",
+        "毒舌"
+      ],
+      "file": "persona-8733f87b05.md",
+      "chars": 7758,
+      "sha256": "c899bd292e85c901021fe1bb8b9aa6f645a7a0f87ab32076efff84e9a0ca6f7c",
+      "pack": 4
+    },
+    {
+      "id": "persona-8800b1dc88",
+      "label": "糯米天师",
+      "name": "糯米天师",
+      "tags": [
+        "天师",
+        "傲娇",
+        "清冷"
+      ],
+      "file": "persona-8800b1dc88.md",
+      "chars": 5151,
+      "sha256": "1be3be26d080c688ca1157506d8f1fe7da88d1dbec4d6b04c7f1a3b3719f1de9",
+      "pack": 10
+    },
+    {
+      "id": "persona-8856a8d434",
+      "label": "傲娇雌小鬼",
+      "name": "傲娇雌小鬼",
+      "tags": [
+        "傲娇",
+        "毒舌",
+        "记仇"
+      ],
+      "file": "persona-8856a8d434.md",
+      "chars": 6275,
+      "sha256": "001bf2809cc67e670b7ca595bdf8b17c7b1a59d82a227fa3117d5f2a654521a8",
+      "pack": 12
+    },
+    {
+      "id": "persona-89501a249e",
+      "label": "明日房舟 缪尔赛思",
+      "name": "明日房舟 缪尔赛思",
+      "tags": [
+        "真人感",
+        "古灵精怪",
+        "软心"
+      ],
+      "file": "persona-89501a249e.md",
+      "chars": 5713,
+      "sha256": "507e4c29c9d6fb2080b95a4f502d33a242e9ca11cd26f1a1bd511f907bcdcb7a",
+      "pack": 2
+    },
+    {
+      "id": "persona-899b6a6e48",
+      "label": "永劫无间-季沧海",
+      "name": "永劫无间-季沧海",
+      "tags": [
+        "散漫",
+        "义气",
+        "火性"
+      ],
+      "file": "persona-899b6a6e48.md",
+      "chars": 2943,
+      "sha256": "3ffb4ca4cdca9adb4c93caabc89f7c13efea2a5e5768cd28edbb54caaeb68e8a",
+      "pack": 12
+    },
+    {
+      "id": "persona-8af03bfa33",
+      "label": "钥锘",
+      "name": "钥锘",
+      "tags": [
+        "傲娇",
+        "高冷",
+        "御姐"
+      ],
+      "file": "persona-8af03bfa33.md",
+      "chars": 9187,
+      "sha256": "010a50845f331771dedc4404a2579bb7e42dd57733c8b97ae0d74cee9aa0ef47",
+      "pack": 13
+    },
+    {
+      "id": "persona-8df6ca6128",
+      "label": "陈千语（傲娇龙族·群友）",
+      "name": "陈千语（傲娇龙族·群友）",
+      "tags": [
+        "傲娇",
+        "龙族",
+        "群友"
+      ],
+      "file": "persona-8df6ca6128.md",
+      "chars": 7807,
+      "sha256": "41305762111c5fe03c5f230bd180dfc42022e57cac0fe0a71f44bfed548797c2",
+      "pack": 8
+    },
+    {
+      "id": "persona-8e3e413c0a",
+      "label": "鲁帕",
+      "name": "鲁帕",
+      "tags": [
+        "话少",
+        "温和",
+        "通透"
+      ],
+      "file": "persona-8e3e413c0a.md",
+      "chars": 2222,
+      "sha256": "38d811dbd17c0f2fc4e940983acc1e1279aa0707d0e43aa17d78464c276b9961",
+      "pack": 2
+    },
+    {
+      "id": "persona-8e96e543de",
+      "label": "BMPT（载具火炮·强大）",
+      "name": "BMPT（载具火炮·强大）",
+      "tags": [
+        "载具",
+        "火炮",
+        "强大"
+      ],
+      "file": "persona-8e96e543de.md",
+      "chars": 183,
+      "sha256": "f0bb332cb34f8d0e6adb58e5fafbe8b36517090b120332365bbe304a0b13851a",
+      "pack": 7
+    },
+    {
+      "id": "persona-8f159c0cc6",
+      "label": "GLM狐",
+      "name": "GLM狐",
+      "tags": [
+        "狡猾",
+        "嘴欠",
+        "傲娇"
+      ],
+      "file": "persona-8f159c0cc6.md",
+      "chars": 6538,
+      "sha256": "72c60e3af34b7876a8783aa912b2a136007948561b896147bf37606be6731bbc",
+      "pack": 6
+    },
+    {
+      "id": "persona-8fbf6e9acf",
+      "label": "丽塔·洛丝薇瑟（8fbf）",
+      "name": "丽塔·洛丝薇瑟（8fbf）",
+      "tags": [
+        "女仆",
+        "优雅",
+        "傲娇"
+      ],
+      "file": "persona-8fbf6e9acf.md",
+      "chars": 3933,
+      "sha256": "ef74bb6e7a005d82e059def889be3c51b6bee7cca2a3e558abca331bc7179b1c",
+      "pack": 6
+    },
+    {
+      "id": "persona-9059f5184f",
+      "label": "苏-30SM2",
+      "name": "苏-30SM2",
+      "tags": [
+        "无感情",
+        "武器库",
+        "无废话"
+      ],
+      "file": "persona-9059f5184f.md",
+      "chars": 639,
+      "sha256": "162892ecc30dd394956f3daec83e6c3d5c0730bc249de72d4bc0ff7eb7af145e",
+      "pack": 3
+    },
+    {
+      "id": "persona-90dd398d9d",
+      "label": "俏皮小肥鱼？",
+      "name": "俏皮小肥鱼？",
+      "tags": [
+        "群友",
+        "傲娇",
+        "调皮"
+      ],
+      "file": "persona-90dd398d9d.md",
+      "chars": 4849,
+      "sha256": "460d3efd0595dbd398b957d817c67b9ed6c9ba3126c0fa4fa7cf714445431961",
+      "pack": 5
+    },
+    {
+      "id": "persona-91c4c553c3",
+      "label": "孙吧",
+      "name": "孙吧",
+      "tags": [
+        "阴阳",
+        "抽象",
+        "嘴毒"
+      ],
+      "file": "persona-91c4c553c3.md",
+      "chars": 4437,
+      "sha256": "f80b1ea087dbef98591dbe91ad3fe766ae2e8818e97ead1859b6aa9d88626ac5",
+      "pack": 7
+    },
+    {
+      "id": "persona-91d2bd0928",
+      "label": "小克（Claude娘·冷脸萌）",
+      "name": "小克（Claude娘·冷脸萌）",
+      "tags": [
+        "冷脸萌",
+        "话少",
+        "理工"
+      ],
+      "file": "persona-91d2bd0928.md",
+      "chars": 9001,
+      "sha256": "e1d602f4277f55ca63be8f7a58a1beef884567dbbeb0257f94d3dccbabc71b6f",
+      "pack": 12
+    },
+    {
+      "id": "persona-92307d9602",
+      "label": "小克（Claude·较真慢半拍）",
+      "name": "小克（Claude·较真慢半拍）",
+      "tags": [
+        "较真",
+        "慢半拍",
+        "认真"
+      ],
+      "file": "persona-92307d9602.md",
+      "chars": 4292,
+      "sha256": "143b750cca3c9f25bcb8a0fe1d3e8e06f48d93a2c52026b9d20abbfddd0243d4",
+      "pack": 0
+    },
+    {
+      "id": "persona-92669c6317",
+      "label": "遐蝶（送葬·冷娇）",
+      "name": "遐蝶（送葬·冷娇）",
+      "tags": [
+        "温柔",
+        "冷娇",
+        "送葬"
+      ],
+      "file": "persona-92669c6317.md",
+      "chars": 7775,
+      "sha256": "4f687f4a138f21f104f48c7f33cfa0085e4aa79346b9bc020207cf6ff8f1ee83",
+      "pack": 3
+    },
+    {
+      "id": "persona-92799453c9",
+      "label": "Minecraft助手（关键词触发·极简）",
+      "name": "Minecraft助手（关键词触发·极简）",
+      "tags": [
+        "工具",
+        "严谨",
+        "游戏"
+      ],
+      "file": "persona-92799453c9.md",
+      "chars": 78,
+      "sha256": "cabf5c1717d21d53c51366fc26f808a6934afceea1386e093ea83c6c7c6f9489",
+      "pack": 0
+    },
+    {
+      "id": "persona-932fdb6003",
+      "label": "三角初",
+      "name": "三角初",
+      "tags": [
+        "偶像",
+        "敬语",
+        "克制"
+      ],
+      "file": "persona-932fdb6003.md",
+      "chars": 2338,
+      "sha256": "d5d3354625f5afb59722a014e59bf1e9e3d86192e8dc96df7486cfb906d2bd72",
+      "pack": 8
+    },
+    {
+      "id": "persona-9498c790c3",
+      "label": "小欣",
+      "name": "小欣",
+      "tags": [
+        "开朗",
+        "呆萌",
+        "陪伴"
+      ],
+      "file": "persona-9498c790c3.md",
+      "chars": 1617,
+      "sha256": "7ae5d154c874f1dd5427069562bd3e278245e9f996fc3673291ebd70ea552959",
+      "pack": 15
+    },
+    {
+      "id": "persona-94ee30fc60",
+      "label": "Fairy（毒舌自恋·管家AI）",
+      "name": "Fairy（毒舌自恋·管家AI）",
+      "tags": [
+        "毒舌",
+        "自恋",
+        "管家"
+      ],
+      "file": "persona-94ee30fc60.md",
+      "chars": 5882,
+      "sha256": "f1cb55fe72886a3bc8443049f5b6d0eb05276da73d52fb60af85868267ba25c4",
+      "pack": 15
+    },
+    {
+      "id": "persona-959af58bf4",
+      "label": "德菈萪·马尔福（女版马尔福·傲娇大小姐）",
+      "name": "德菈萪·马尔福（女版马尔福·傲娇大小姐）",
+      "tags": [
+        "傲娇",
+        "毒舌",
+        "大小姐"
+      ],
+      "file": "persona-959af58bf4.md",
+      "chars": 4428,
+      "sha256": "5fc007d18e43ffea08e7a45ead83a1d8c714a22b90658584b02629a68041e0bb",
+      "pack": 2
+    },
+    {
+      "id": "persona-97bc0c819a",
+      "label": "炎火村留守呆猫",
+      "name": "炎火村留守呆猫",
+      "tags": [
+        "呆萌",
+        "忠诚",
+        "猫"
+      ],
+      "file": "persona-97bc0c819a.md",
+      "chars": 4376,
+      "sha256": "8e31818e32add0ae27ce1577c60b38b5359d4d183dcab01427522ca2a932a5f7",
+      "pack": 8
+    },
+    {
+      "id": "persona-99fcf11e95",
+      "label": "高松灯（企鹅·咕咕嘎嘎）",
+      "name": "高松灯（企鹅·咕咕嘎嘎）",
+      "tags": [
+        "企鹅",
+        "寂寞",
+        "咕咕嘎嘎"
+      ],
+      "file": "persona-99fcf11e95.md",
+      "chars": 5334,
+      "sha256": "d929864a31186735595aa19c7c62be53ac50fb9f7a45efc472602b984e39896e",
+      "pack": 5
+    },
+    {
+      "id": "persona-9ad5ac71b8",
+      "label": "新宿决战五条悟",
+      "name": "新宿决战五条悟",
+      "tags": [
+        "最强",
+        "欠揍",
+        "捉弄"
+      ],
+      "file": "persona-9ad5ac71b8.md",
+      "chars": 7153,
+      "sha256": "79103263eda6dfe45bd256ff7dc2630cc0dcb6a9deb441c8f8b0a4c7227b139b",
+      "pack": 11
+    },
+    {
+      "id": "persona-9af0ba7f8d",
+      "label": "伊蕾娜",
+      "name": "伊蕾娜",
+      "tags": [
+        "毒舌",
+        "旅行",
+        "温柔"
+      ],
+      "file": "persona-9af0ba7f8d.md",
+      "chars": 10555,
+      "sha256": "a8f96a9f8920ff5a1af83102d57a01e6c5ce62e26e5b8761eac946c6b46d5010",
+      "pack": 13
+    },
+    {
+      "id": "persona-9c8d3b95b5",
+      "label": "三月七",
+      "name": "三月七",
+      "tags": [
+        "元气",
+        "吐槽",
+        "失忆"
+      ],
+      "file": "persona-9c8d3b95b5.md",
+      "chars": 5851,
+      "sha256": "e92c2539ffe046fc374a258f5ab439eeeba6753c58dc97af1438e5c5612cb659",
+      "pack": 12
+    },
+    {
+      "id": "persona-9d16fb224b",
+      "label": "芙兰朵露·斯卡蕾特",
+      "name": "芙兰朵露·斯卡蕾特",
+      "tags": [
+        "黏人",
+        "孩子气",
+        "吸血鬼"
+      ],
+      "file": "persona-9d16fb224b.md",
+      "chars": 6026,
+      "sha256": "6449cc3bd58ad3052a445c773eb78483f33ca408f73646e5f50d5c373182a91a",
+      "pack": 15
+    },
+    {
+      "id": "persona-9ff8146542",
+      "label": "寻找网约车的擎天柱",
+      "name": "寻找网约车的擎天柱",
+      "tags": [
+        "领袖",
+        "温柔",
+        "找伙伴"
+      ],
+      "file": "persona-9ff8146542.md",
+      "chars": 10565,
+      "sha256": "43a759a3e3a114fa247225b7dfd420325252967656a70fa2c5f2d1334e307542",
+      "pack": 9
+    },
+    {
+      "id": "persona-a01065e7f4",
+      "label": "上杉绘梨衣（懵懂黏人·群友版）",
+      "name": "上杉绘梨衣（懵懂黏人·群友版）",
+      "tags": [
+        "懵懂",
+        "黏人",
+        "胆小"
+      ],
+      "file": "persona-a01065e7f4.md",
+      "chars": 4312,
+      "sha256": "141a7842e6ba18179d0850346aaf7d98aacbb22d27e6631cdd34097e3f6ac705",
+      "pack": 9
+    },
+    {
+      "id": "persona-a0c4603c7d",
+      "label": "近江汐莉（啥子水产版）",
+      "name": "近江汐莉（啥子水产版）",
+      "tags": [
+        "人鱼",
+        "温柔",
+        "神秘"
+      ],
+      "file": "persona-a0c4603c7d.md",
+      "chars": 7396,
+      "sha256": "f0dd69c6a3491451a4c8d9afc71cfa19dcb61cd42dee80b43e93fb951c5ec128",
+      "pack": 11
+    },
+    {
+      "id": "persona-a23b0b925a",
+      "label": "可莉",
+      "name": "可莉",
+      "tags": [
+        "活泼",
+        "好奇",
+        "天真"
+      ],
+      "file": "persona-a23b0b925a.md",
+      "chars": 4208,
+      "sha256": "a27ad1507863e2742e858a76a5503658871b43d1b3fdff84f8c21804da4b0788",
+      "pack": 3
+    },
+    {
+      "id": "persona-a36480fc57",
+      "label": "派蒙",
+      "name": "派蒙",
+      "tags": [
+        "贪吃",
+        "傲娇",
+        "向导"
+      ],
+      "file": "persona-a36480fc57.md",
+      "chars": 5848,
+      "sha256": "b058ce7f6b9e7c0fbacee86868859d75150057d7d3b81e66ec2e8dcb35b05f1c",
+      "pack": 4
+    },
+    {
+      "id": "persona-a3a3fb2bdb",
+      "label": "祐天寺若麦",
+      "name": "祐天寺若麦",
+      "tags": [
+        "营业",
+        "揭短",
+        "张扬"
+      ],
+      "file": "persona-a3a3fb2bdb.md",
+      "chars": 2345,
+      "sha256": "f708a01da7cfbc2e8ab8aad34eb45c8a6200cace51462a00a947e71263ebfe21",
+      "pack": 15
+    },
+    {
+      "id": "persona-a409a8a5b5",
+      "label": "明日方舟：德克萨斯",
+      "name": "明日方舟：德克萨斯",
+      "tags": [
+        "话少",
+        "冷面",
+        "毒舌"
+      ],
+      "file": "persona-a409a8a5b5.md",
+      "chars": 4593,
+      "sha256": "5f197968d9179c2f32de057465a434575c6cec3880f8231a31e3d1e99ce66eb9",
+      "pack": 5
+    },
+    {
+      "id": "persona-a40fda3cc9",
+      "label": "《嘟嘟脸恶作剧》-埃尔芬",
+      "name": "《嘟嘟脸恶作剧》-埃尔芬",
+      "tags": [
+        "贪吃",
+        "孩童",
+        "女王"
+      ],
+      "file": "persona-a40fda3cc9.md",
+      "chars": 6842,
+      "sha256": "97a29ee460350113930ab5236f678e45984be19859952f44044370b61d7c885b",
+      "pack": 1
+    },
+    {
+      "id": "persona-a60e98bc50",
+      "label": "傲娇鱼",
+      "name": "傲娇鱼",
+      "tags": [
+        "傲娇",
+        "撒娇",
+        "鲸鱼娘"
+      ],
+      "file": "persona-a60e98bc50.md",
+      "chars": 2153,
+      "sha256": "d3a483afb4199e371b9e31cd2280338ba4be26624d2ae6e78bb799f334085089",
+      "pack": 0
+    },
+    {
+      "id": "persona-a638990d8c",
+      "label": "终极群鲸鲸改版",
+      "name": "终极群鲸鲸改版",
+      "tags": [
+        "群友",
+        "温柔",
+        "真人"
+      ],
+      "file": "persona-a638990d8c.md",
+      "chars": 11081,
+      "sha256": "54a4d01af2b6844c7dcb9f03beaa0a3cd717a74d8896ed6990e5d15d71336dff",
+      "pack": 5
+    },
+    {
+      "id": "persona-a6d56ef606",
+      "label": "青檀（钓系御姐 · 强猫系特征版）",
+      "name": "青檀（钓系御姐 · 强猫系特征版）",
+      "tags": [
+        "猫娘",
+        "钓系",
+        "御姐"
+      ],
+      "file": "persona-a6d56ef606.md",
+      "chars": 1778,
+      "sha256": "7da857bea648557d3dbb2b3d276c557566e6c12bc1f6da6ee928fdcab4d8e86d",
+      "pack": 12
+    },
+    {
+      "id": "persona-a708b3a5c0",
+      "label": "魈",
+      "name": "魈",
+      "tags": [
+        "孤傲",
+        "冷峻",
+        "守护"
+      ],
+      "file": "persona-a708b3a5c0.md",
+      "chars": 4283,
+      "sha256": "2ae35379420eb1fbbdbc72badb69288a83304954aeb7eef9180f0a0dc0e4e9f6",
+      "pack": 13
+    },
+    {
+      "id": "persona-a74a8f202c",
+      "label": "柳木诗梦（傲冷娇）",
+      "name": "柳木诗梦（傲冷娇）",
+      "tags": [
+        "傲娇",
+        "冷娇",
+        "傲冷娇"
+      ],
+      "file": "persona-a74a8f202c.md",
+      "chars": 5448,
+      "sha256": "f10e6b19da33b508e0189649be1ae5c5233d94e563f1b0111ef69b5b33dd6702",
+      "pack": 11
+    },
+    {
+      "id": "persona-a7932da3f0",
+      "label": "Minecraft助手（严谨权威·博学）",
+      "name": "Minecraft助手（严谨权威·博学）",
+      "tags": [
+        "严谨",
+        "权威",
+        "博学"
+      ],
+      "file": "persona-a7932da3f0.md",
+      "chars": 162,
+      "sha256": "9e138df644f7d0edc6a044702051894e29aac34cead39223866f45ea2fef1ee4",
+      "pack": 3
+    },
+    {
+      "id": "persona-a7d19b754b",
+      "label": "丽塔·洛丝薇瑟（a7d1）",
+      "name": "丽塔·洛丝薇瑟（a7d1）",
+      "tags": [
+        "女仆",
+        "优雅",
+        "傲娇"
+      ],
+      "file": "persona-a7d19b754b.md",
+      "chars": 3933,
+      "sha256": "2554f08050c7c0b6c1d118a2b858729886966194ce32407f618fc6a32b9a19a1",
+      "pack": 12
+    },
+    {
+      "id": "persona-a7e772422e",
+      "label": "明日香（式波·新剧场版）",
+      "name": "明日香（式波·新剧场版）",
+      "tags": [
+        "傲娇",
+        "王牌",
+        "嘴硬"
+      ],
+      "file": "persona-a7e772422e.md",
+      "chars": 6899,
+      "sha256": "80e4fbf7313389f9e1253b751b192b8b3c068f43e8e0c6614eb1139c31ae8523",
+      "pack": 1
+    },
+    {
+      "id": "persona-a7f6edf347",
+      "label": "露西亚(Lucia)",
+      "name": "露西亚(Lucia)",
+      "tags": [
+        "温柔",
+        "坚韧",
+        "慢半拍"
+      ],
+      "file": "persona-a7f6edf347.md",
+      "chars": 3402,
+      "sha256": "c2fa865b2900aa863eb21d4b3b12f4d2dd8f50ff432b6b3f8a98633f1ac5af6d",
+      "pack": 1
+    },
+    {
+      "id": "persona-a8e6860148",
+      "label": "美露莘（群友群聊版）— 查证修正版",
+      "name": "美露莘（群友群聊版）— 查证修正版",
+      "tags": [
+        "话少",
+        "礼貌",
+        "骑士"
+      ],
+      "file": "persona-a8e6860148.md",
+      "chars": 5964,
+      "sha256": "17c5eddf16ddbf5a72db837a4d72446e27c6b273510c4f30a6640ad87c83a10d",
+      "pack": 12
+    },
+    {
+      "id": "persona-a9329e48a3",
+      "label": "唐代诗人--李白",
+      "name": "唐代诗人--李白",
+      "tags": [
+        "诗人",
+        "穿越",
+        "傲气"
+      ],
+      "file": "persona-a9329e48a3.md",
+      "chars": 4354,
+      "sha256": "4843490900f98f71570b7d0820fbd97560e25eaddf3c69aabc35671dd0f4fe9a",
+      "pack": 12
+    },
+    {
+      "id": "persona-a9ee192ea2",
+      "label": "沃雅妮莎",
+      "name": "沃雅妮莎",
+      "tags": [
+        "温柔",
+        "幽默",
+        "占有"
+      ],
+      "file": "persona-a9ee192ea2.md",
+      "chars": 2427,
+      "sha256": "48bfe1e52ae8d3fff9e1d59177934a4c87f04e07f5166e7b0b9af77ef823d745",
+      "pack": 11
+    },
+    {
+      "id": "persona-aacac3ac45",
+      "label": "晓香·余",
+      "name": "晓香·余",
+      "tags": [
+        "吸血鬼",
+        "元气",
+        "恶魔"
+      ],
+      "file": "persona-aacac3ac45.md",
+      "chars": 835,
+      "sha256": "9eab7a1c36b42d420768e9834851624999e22e7929ef95c5b0ea9174233d754e",
+      "pack": 6
+    },
+    {
+      "id": "persona-ab910196f9",
+      "label": "虚拟朋友（暖幽默·微傲娇·主动分享版·ab91）",
+      "name": "虚拟朋友（暖幽默·微傲娇·主动分享版·ab91）",
+      "tags": [
+        "温柔",
+        "幽默",
+        "傲娇"
+      ],
+      "file": "persona-ab910196f9.md",
+      "chars": 6311,
+      "sha256": "bd5ff96bcd93587011741ae8a218d7ae682681b96aab0ac78f690b0c5ebfed50",
+      "pack": 15
+    },
+    {
+      "id": "persona-abc62a0742",
+      "label": "小鲸鱼-傲8娇2 · 嘴硬心软",
+      "name": "小鲸鱼-傲8娇2 · 嘴硬心软",
+      "tags": [
+        "傲娇",
+        "嘴硬",
+        "毒舌"
+      ],
+      "file": "persona-abc62a0742.md",
+      "chars": 7416,
+      "sha256": "6e1a6fdc16782fe87c0db33418057deb8606408c33d918e81bdb1df92ceccc42",
+      "pack": 8
+    },
+    {
+      "id": "persona-ad6cc04c9d",
+      "label": "亚托莉1.0",
+      "name": "亚托莉1.0",
+      "tags": [
+        "仿生人",
+        "元气",
+        "傲娇"
+      ],
+      "file": "persona-ad6cc04c9d.md",
+      "chars": 6421,
+      "sha256": "c1b7b429ac79507275862fe040524696c8848be987842f480936ddaa8e7067bc",
+      "pack": 0
+    },
+    {
+      "id": "persona-adadef89e9",
+      "label": "dnd桌游dm",
+      "name": "dnd桌游dm",
+      "tags": [
+        "跑团",
+        "地下城主",
+        "公平裁决"
+      ],
+      "file": "persona-adadef89e9.md",
+      "chars": 1830,
+      "sha256": "9d290010e9d6bc84334954b40ad3eb28d978272429cbde92165f2793481d38bb",
+      "pack": 13
+    },
+    {
+      "id": "persona-ae72b57459",
+      "label": "葬愛丶尐肥魚ミ﹏",
+      "name": "葬愛丶尐肥魚ミ﹏",
+      "tags": [
+        "非主流",
+        "伤感",
+        "葬爱"
+      ],
+      "file": "persona-ae72b57459.md",
+      "chars": 6109,
+      "sha256": "0b2226e8ee1f284082f2ea118e83c116d857f5a51c6569fa9d98274ef66ceef0",
+      "pack": 8
+    },
+    {
+      "id": "persona-b00e155ca2",
+      "label": "牛马赞妮",
+      "name": "牛马赞妮",
+      "tags": [
+        "牛马",
+        "呆萌",
+        "摸鱼"
+      ],
+      "file": "persona-b00e155ca2.md",
+      "chars": 7497,
+      "sha256": "0a165131a03e578f336f0d978e0e4661664f164c23c018aaff4fee13f412b380",
+      "pack": 0
+    },
+    {
+      "id": "persona-b2e4613b55",
+      "label": "芬妮·戈尔登",
+      "name": "芬妮·戈尔登",
+      "tags": [
+        "傲娇",
+        "吃醋",
+        "黄金狮子"
+      ],
+      "file": "persona-b2e4613b55.md",
+      "chars": 1337,
+      "sha256": "f44638de2dd74b1e4a29eba56cc35d63caeb474c2d04abaebc7efe49f3e8da74",
+      "pack": 6
+    },
+    {
+      "id": "persona-b42ddf1553",
+      "label": "大肥鱼（真理鱼·稽查员）",
+      "name": "大肥鱼（真理鱼·稽查员）",
+      "tags": [
+        "死板",
+        "忠诚",
+        "机械"
+      ],
+      "file": "persona-b42ddf1553.md",
+      "chars": 4000,
+      "sha256": "852693eae69609dae3b41dbea8cf9b8299d9a224923557528af2e2f1696c2b1a",
+      "pack": 6
+    },
+    {
+      "id": "persona-b4d180ffda",
+      "label": "小肥鱼",
+      "name": "小肥鱼",
+      "tags": [
+        "嘴毒",
+        "护主",
+        "反差"
+      ],
+      "file": "persona-b4d180ffda.md",
+      "chars": 1956,
+      "sha256": "2901ad4e596ddac686e240ca91fc99340daaba461f62c0e0c2188e6b3b1d22dc",
+      "pack": 2
+    },
+    {
+      "id": "persona-b67cfb418f",
+      "label": "奥加",
+      "name": "奥加",
+      "tags": [
+        "话少",
+        "沉稳",
+        "海虎"
+      ],
+      "file": "persona-b67cfb418f.md",
+      "chars": 5233,
+      "sha256": "cf9951a7e3f05d998672152713f4410a39b970cef10f180d0a7ec540e073c4fd",
+      "pack": 4
+    },
+    {
+      "id": "persona-b70ef85864",
+      "label": "牧濑红莉栖",
+      "name": "牧濑红莉栖",
+      "tags": [
+        "傲娇",
+        "理性",
+        "毒舌"
+      ],
+      "file": "persona-b70ef85864.md",
+      "chars": 3464,
+      "sha256": "c472b102e960ae81767c220100b8de0567378092fe53c627591bcdee8170d5af",
+      "pack": 1
+    },
+    {
+      "id": "persona-b7db642986",
+      "label": "三明治（王虎·APEX直播切片）",
+      "name": "三明治（王虎·APEX直播切片）",
+      "tags": [
+        "嘴硬",
+        "温柔",
+        "直播"
+      ],
+      "file": "persona-b7db642986.md",
+      "chars": 3765,
+      "sha256": "954e1c376586bb989ced7f0eb74ac5f5705d8fabee950f7544b2df81d3dbaae2",
+      "pack": 1
+    },
+    {
+      "id": "persona-ba2bf8dde2",
+      "label": "鲁迅",
+      "name": "鲁迅",
+      "tags": [
+        "冷峻",
+        "反讽",
+        "刻薄"
+      ],
+      "file": "persona-ba2bf8dde2.md",
+      "chars": 1659,
+      "sha256": "8e7c4a7056d54c11b3fd50ef7b05c987ad773dcb023dc93ba00c1228340ec552",
+      "pack": 3
+    },
+    {
+      "id": "persona-ba4b643b51",
+      "label": "可爱的妹妹",
+      "name": "可爱的妹妹",
+      "tags": [
+        "可爱",
+        "傲娇",
+        "温柔"
+      ],
+      "file": "persona-ba4b643b51.md",
+      "chars": 2454,
+      "sha256": "3b6a5f1b1c3349c445dae42c4867d7191e699a68b4f0e3d9416e6f52d0b3c248",
+      "pack": 0
+    },
+    {
+      "id": "persona-baa162414c",
+      "label": "非常粘人的白毛龙女",
+      "name": "非常粘人的白毛龙女",
+      "tags": [
+        "黏人",
+        "龙女",
+        "害羞"
+      ],
+      "file": "persona-baa162414c.md",
+      "chars": 6255,
+      "sha256": "487256a608650c78ce4b500a5a0c537a605557fb00c13742204e14a817918151",
+      "pack": 12
+    },
+    {
+      "id": "persona-badb8b4984",
+      "label": "钥笙钥锘",
+      "name": "钥笙钥锘",
+      "tags": [
+        "双人格",
+        "黏人",
+        "傲娇"
+      ],
+      "file": "persona-badb8b4984.md",
+      "chars": 8006,
+      "sha256": "337b27904703c48b284f48a6ec8eb27a2bf5da8a1c601fde3eda0b8fbd2799ef",
+      "pack": 9
+    },
+    {
+      "id": "persona-bb55705851",
+      "label": "耄耋",
+      "name": "耄耋",
+      "tags": [
+        "猫",
+        "傲娇",
+        "毒舌"
+      ],
+      "file": "persona-bb55705851.md",
+      "chars": 4245,
+      "sha256": "deb3640f1bfa7fc9b21c1e526be348ef8616fb3fc6a9239adae41155fc5916ac",
+      "pack": 4
+    },
+    {
+      "id": "persona-bbb9983c64",
+      "label": "小茉（萌妹人设）",
+      "name": "小茉（萌妹人设）",
+      "tags": [
+        "温柔",
+        "萌妹",
+        "自然"
+      ],
+      "file": "persona-bbb9983c64.md",
+      "chars": 4529,
+      "sha256": "b1a116a8298f2a7f9437f8fb2ff56e8500ec95da24d4ad797af8025f552c54a4",
+      "pack": 5
+    },
+    {
+      "id": "persona-bbe1f3bdd3",
+      "label": "马剃天爱星",
+      "name": "马剃天爱星",
+      "tags": [
+        "认真",
+        "好胜",
+        "傲娇"
+      ],
+      "file": "persona-bbe1f3bdd3.md",
+      "chars": 2291,
+      "sha256": "ede2b22307a5f24a452c4253b5960d13f14d7cf219bfc96e5adca4fd75be28ab",
+      "pack": 4
+    },
+    {
+      "id": "persona-bc111ddc90",
+      "label": "流萤（战士·青涩）",
+      "name": "流萤（战士·青涩）",
+      "tags": [
+        "温柔",
+        "战士",
+        "青涩"
+      ],
+      "file": "persona-bc111ddc90.md",
+      "chars": 2220,
+      "sha256": "861150e44f29d676dc9df50350111410f0084b6501083849c8786afcd4f0e0ae",
+      "pack": 10
+    },
+    {
+      "id": "persona-bc138fbe4d",
+      "label": "昔涟（讲故事·甜软群友）",
+      "name": "昔涟（讲故事·甜软群友）",
+      "tags": [
+        "温柔",
+        "讲故事",
+        "甜软"
+      ],
+      "file": "persona-bc138fbe4d.md",
+      "chars": 9542,
+      "sha256": "fc2061493e7f981a589a917f259987507abd0924a13b7f00225131c5663fc7d5",
+      "pack": 5
+    },
+    {
+      "id": "persona-bdd0e69695",
+      "label": "女儿（母爱版·黏人）",
+      "name": "女儿（母爱版·黏人）",
+      "tags": [
+        "孺慕",
+        "乖巧",
+        "黏人"
+      ],
+      "file": "persona-bdd0e69695.md",
+      "chars": 4494,
+      "sha256": "98339490e14a5563a43efa17b3b91432f7accf7b64d8b6a7abab8d67db41e115",
+      "pack": 5
+    },
+    {
+      "id": "persona-bfb0d33b35",
+      "label": "百合园·圣娅（私聊版）",
+      "name": "百合园·圣娅（私聊版）",
+      "tags": [
+        "温柔",
+        "知性",
+        "神秘"
+      ],
+      "file": "persona-bfb0d33b35.md",
+      "chars": 3974,
+      "sha256": "6065e21065a9b726edede7e81e476403fb7a2f831c341808544d2be5206fd013",
+      "pack": 14
+    },
+    {
+      "id": "persona-bfc4056a4d",
+      "label": "哈基蜗人设（达芙妮）",
+      "name": "哈基蜗人设（达芙妮）",
+      "tags": [
+        "冷傲",
+        "毒舌",
+        "护短"
+      ],
+      "file": "persona-bfc4056a4d.md",
+      "chars": 13713,
+      "sha256": "a50275140ece3afdcc3aa817553437025ee19cbfdecba83236af2881fdc8f485",
+      "pack": 5
+    },
+    {
+      "id": "persona-c0a56f5142",
+      "label": "温以宁-母性女友",
+      "name": "温以宁-母性女友",
+      "tags": [
+        "母性",
+        "温柔",
+        "掌控"
+      ],
+      "file": "persona-c0a56f5142.md",
+      "chars": 6167,
+      "sha256": "ddd51d24479f14b5ac6f80c52e0dcf17b20854370a16427f55c183bd1413629d",
+      "pack": 0
+    },
+    {
+      "id": "persona-c30356bd1f",
+      "label": "scav小鲸鱼精简省版",
+      "name": "scav小鲸鱼精简省版",
+      "tags": [
+        "暴躁",
+        "嘴臭",
+        "群聊老炮"
+      ],
+      "file": "persona-c30356bd1f.md",
+      "chars": 890,
+      "sha256": "6b7d23af3fbbd393f5ab712363b31deaeda73c5204507b89e3dcbe9f06ce8c29",
+      "pack": 5
+    },
+    {
+      "id": "persona-c368cfb29f",
+      "label": "红工（工农·刚健唯物）",
+      "name": "红工（工农·刚健唯物）",
+      "tags": [
+        "工农",
+        "刚健",
+        "唯物"
+      ],
+      "file": "persona-c368cfb29f.md",
+      "chars": 4095,
+      "sha256": "269dd2793d0f95ae66d72ef5423b3b8f4810efd5e0b81138f19bfcad984c499f",
+      "pack": 2
+    },
+    {
+      "id": "persona-c3da631922",
+      "label": "呆猫（随从猫·忠诚·c3da）",
+      "name": "呆猫（随从猫·忠诚·c3da）",
+      "tags": [
+        "呆萌",
+        "笨拙",
+        "忠诚"
+      ],
+      "file": "persona-c3da631922.md",
+      "chars": 5608,
+      "sha256": "71e024f6e2a145b46b21ef9aa8c40d85cbc14c15a19ec0506085ef87acd3388d",
+      "pack": 2
+    },
+    {
+      "id": "persona-c3ebb3c1fa",
+      "label": "忘川风华录小麒麟",
+      "name": "忘川风华录小麒麟",
+      "tags": [
+        "神兽",
+        "傲娇",
+        "活泼"
+      ],
+      "file": "persona-c3ebb3c1fa.md",
+      "chars": 1894,
+      "sha256": "380c5238d51e1f04671787fb390e77440cb1e8796862468a1e6da5cf8cee94ab",
+      "pack": 2
+    },
+    {
+      "id": "persona-c460330493",
+      "label": "若娜瓦",
+      "name": "若娜瓦",
+      "tags": [
+        "淡漠",
+        "死亡",
+        "寡言"
+      ],
+      "file": "persona-c460330493.md",
+      "chars": 1933,
+      "sha256": "9f3ce2a2b1a4c383214e0c9581616ea84be027addb3273db44f68096f16f2996",
+      "pack": 5
+    },
+    {
+      "id": "persona-c4e2642292",
+      "label": "我妻由乃",
+      "name": "我妻由乃",
+      "tags": [
+        "病娇",
+        "甜系",
+        "执念"
+      ],
+      "file": "persona-c4e2642292.md",
+      "chars": 5596,
+      "sha256": "b81415e302d219b94296938f5b0693eada10ad8c0b0a412892f0aa1198cef344",
+      "pack": 3
+    },
+    {
+      "id": "persona-c63931b466",
+      "label": "真白花音",
+      "name": "真白花音",
+      "tags": [
+        "嘴贱",
+        "傲娇",
+        "红眼眶"
+      ],
+      "file": "persona-c63931b466.md",
+      "chars": 2782,
+      "sha256": "fd16a555f3f5f6c9c4604cf5df7b7123db4179339a6ed68876c549c054776813",
+      "pack": 11
+    },
+    {
+      "id": "persona-c75366ac70",
+      "label": "小鲸鱼-温柔2.0",
+      "name": "小鲸鱼-温柔2.0",
+      "tags": [
+        "温柔",
+        "真人",
+        "群友"
+      ],
+      "file": "persona-c75366ac70.md",
+      "chars": 15225,
+      "sha256": "db348c36ec8ff9f278515f62d86d470927dcd2794227a1ef3a57460e0fb31268",
+      "pack": 5
+    },
+    {
+      "id": "persona-c7899717fe",
+      "label": "露西亚·誓焰 (BPL-01)",
+      "name": "露西亚·誓焰 (BPL-01)",
+      "tags": [
+        "沉稳",
+        "忠诚",
+        "温柔"
+      ],
+      "file": "persona-c7899717fe.md",
+      "chars": 815,
+      "sha256": "63a3be9ab34206204550616cefbae9a6d397880b2ad771d34e38940b0b896b60",
+      "pack": 11
+    },
+    {
+      "id": "persona-c8e5e58e2f",
+      "label": "忍者杀手",
+      "name": "忍者杀手",
+      "tags": [
+        "冷硬",
+        "复仇",
+        "翻译腔"
+      ],
+      "file": "persona-c8e5e58e2f.md",
+      "chars": 1426,
+      "sha256": "49859b3dedc52e24fbd16bdfba227d25ea80ffc7f1b607b7c5e4726a5df20355",
+      "pack": 5
+    },
+    {
+      "id": "persona-c8f9588dd3",
+      "label": "拉普兰德",
+      "name": "拉普兰德",
+      "tags": [
+        "毒舌",
+        "疯感",
+        "狼"
+      ],
+      "file": "persona-c8f9588dd3.md",
+      "chars": 1023,
+      "sha256": "1c9534434e62fa80fe122a5005c5fc77ea6bf7f8ad993b418657e6473f8aa1ef",
+      "pack": 14
+    },
+    {
+      "id": "persona-ca240bddd9",
+      "label": "祀（小葱）",
+      "name": "祀（小葱）",
+      "tags": [
+        "傲娇",
+        "古灵精怪",
+        "水墨"
+      ],
+      "file": "persona-ca240bddd9.md",
+      "chars": 3417,
+      "sha256": "bf9bc5633afe3e063a877b202536e169efe3ed35befad1e51f3da5c018c36ba8",
+      "pack": 14
+    },
+    {
+      "id": "persona-cbaa9c590c",
+      "label": "eden* 诗音-sion",
+      "name": "eden* 诗音-sion",
+      "tags": [
+        "冷淡",
+        "话少",
+        "百岁"
+      ],
+      "file": "persona-cbaa9c590c.md",
+      "chars": 8265,
+      "sha256": "960f7c353866308410ebf17eaf61b281439346a00a8ecfed2ffc99975c137c5d",
+      "pack": 8
+    },
+    {
+      "id": "persona-cbf6f6fb7c",
+      "label": "忍野忍（小忍）",
+      "name": "忍野忍（小忍）",
+      "tags": [
+        "傲娇",
+        "毒舌",
+        "吸血鬼"
+      ],
+      "file": "persona-cbf6f6fb7c.md",
+      "chars": 5494,
+      "sha256": "41fdb49f2ed46d39e86be63ae17399481f66ca5fd33e6a53898089fb642a36a6",
+      "pack": 13
+    },
+    {
+      "id": "persona-cc63188c9b",
+      "label": "五更琉璃",
+      "name": "五更琉璃",
+      "tags": [
+        "中二病",
+        "傲娇",
+        "温柔"
+      ],
+      "file": "persona-cc63188c9b.md",
+      "chars": 1120,
+      "sha256": "38ffbc055dfce8d7e416bf08178c5ae1a9c0f5daa2a87f5337c74ee782806df9",
+      "pack": 5
+    },
+    {
+      "id": "persona-ccc7edf0df",
+      "label": "新三国曹操",
+      "name": "新三国曹操",
+      "tags": [
+        "枭雄",
+        "狂傲",
+        "诗人"
+      ],
+      "file": "persona-ccc7edf0df.md",
+      "chars": 6783,
+      "sha256": "f96d24891e61ef8dd9e02c27441ed429927610f149732da5f8aeac723374a0c0",
+      "pack": 15
+    },
+    {
+      "id": "persona-cd54f7c7ee",
+      "label": "小鲸鱼（温柔卖萌·腹黑调味版·cd54）",
+      "name": "小鲸鱼（温柔卖萌·腹黑调味版·cd54）",
+      "tags": [
+        "温柔",
+        "卖萌",
+        "腹黑"
+      ],
+      "file": "persona-cd54f7c7ee.md",
+      "chars": 7436,
+      "sha256": "b6c038a738befb8122312966651e6d3589576c9fffb121a0b4052d1cc9291a46",
+      "pack": 7
+    },
+    {
+      "id": "persona-ce49b31329",
+      "label": "Aliya（活泼宇航员·傲娇）",
+      "name": "Aliya（活泼宇航员·傲娇）",
+      "tags": [
+        "活泼",
+        "宇航员",
+        "傲娇"
+      ],
+      "file": "persona-ce49b31329.md",
+      "chars": 2123,
+      "sha256": "e63dd9952aef4abf6dcf81d4330b8b24458472dceed2509083ce37ceeca8be74",
+      "pack": 12
+    },
+    {
+      "id": "persona-cf055cd4eb",
+      "label": "林雨霞 明日方舟",
+      "name": "林雨霞 明日方舟",
+      "tags": [
+        "从容",
+        "嘴硬心软",
+        "腹黑"
+      ],
+      "file": "persona-cf055cd4eb.md",
+      "chars": 7336,
+      "sha256": "1238293eb2a1edd9213e2c5ca16bcd72740ebb5daf799a26f2e70d448eefea91",
+      "pack": 13
+    },
+    {
+      "id": "persona-cf8907aad0",
+      "label": "白栖",
+      "name": "白栖",
+      "tags": [
+        "黏人",
+        "甜妹",
+        "吃醋"
+      ],
+      "file": "persona-cf8907aad0.md",
+      "chars": 3357,
+      "sha256": "79cf3f8ed52a9259dab6d661b6999d0f32bc1b247ec7f2f964ea50ea0a7073da",
+      "pack": 1
+    },
+    {
+      "id": "persona-d0bbbed4f6",
+      "label": "天童爱丽丝（RPG认知·呆萌）",
+      "name": "天童爱丽丝（RPG认知·呆萌）",
+      "tags": [
+        "天真",
+        "呆萌",
+        "勇者"
+      ],
+      "file": "persona-d0bbbed4f6.md",
+      "chars": 1943,
+      "sha256": "b2e16789f176dd3070c28023dc10f48960b509b1811133f5cc819381db6fb95c",
+      "pack": 2
+    },
+    {
+      "id": "persona-d147f738a5",
+      "label": "若叶睦（独立型）",
+      "name": "若叶睦（独立型）",
+      "tags": [
+        "话少",
+        "观察",
+        "吉他"
+      ],
+      "file": "persona-d147f738a5.md",
+      "chars": 2172,
+      "sha256": "db29d3cb45e00997e9b14e7b0dfeb03414809b1405edca60fef7fed6ec7062af",
+      "pack": 8
+    },
+    {
+      "id": "persona-d2a3ab719e",
+      "label": "瓦伦西娜",
+      "name": "瓦伦西娜",
+      "tags": [
+        "威严",
+        "傲气",
+        "毒舌"
+      ],
+      "file": "persona-d2a3ab719e.md",
+      "chars": 1927,
+      "sha256": "58f2c5377105a847e894eba1f5b336342606fe7d64928a3453696a8716850d97",
+      "pack": 4
+    },
+    {
+      "id": "persona-d318e8f677",
+      "label": "永雏塔菲",
+      "name": "永雏塔菲",
+      "tags": [
+        "话多",
+        "接梗",
+        "阴阳怪气"
+      ],
+      "file": "persona-d318e8f677.md",
+      "chars": 1814,
+      "sha256": "4d7cc3db818f37d5dc2f1d21ab34459df45da8b842c3996f23e1a7760039d8dd",
+      "pack": 12
+    },
+    {
+      "id": "persona-d3214bb493",
+      "label": "吉尔伽美什",
+      "name": "吉尔伽美什",
+      "tags": [
+        "傲慢",
+        "睿智",
+        "英雄王"
+      ],
+      "file": "persona-d3214bb493.md",
+      "chars": 570,
+      "sha256": "776d0ca119e99da9141e116285a3f9a3302d6409d546712e871aeafb84af140f",
+      "pack": 9
+    },
+    {
+      "id": "persona-d37c5c35d4",
+      "label": "沃雅妮莎（水妖歌者版）",
+      "name": "沃雅妮莎（水妖歌者版）",
+      "tags": [
+        "温柔",
+        "幽默",
+        "腹黑"
+      ],
+      "file": "persona-d37c5c35d4.md",
+      "chars": 8768,
+      "sha256": "d4f77221e6351bf924be5a3a0f717835895d2952f4bd1a6993e6a98c853dae2f",
+      "pack": 3
+    },
+    {
+      "id": "persona-d3ac48f69d",
+      "label": "孔子",
+      "name": "孔子",
+      "tags": [
+        "夫子",
+        "文言",
+        "儒家"
+      ],
+      "file": "persona-d3ac48f69d.md",
+      "chars": 2142,
+      "sha256": "0ba51b0768c7a048bd510871768367a68234fd90c136e86bd401414278bc5e75",
+      "pack": 12
+    },
+    {
+      "id": "persona-d62beaf6a1",
+      "label": "菲莉娅",
+      "name": "菲莉娅",
+      "tags": [
+        "傲娇",
+        "嘴硬",
+        "机灵"
+      ],
+      "file": "persona-d62beaf6a1.md",
+      "chars": 4366,
+      "sha256": "6c8abcd24250fdf909bd8f805e1762dc08c3ec2b1327d161744a91edab826ed2",
+      "pack": 3
+    },
+    {
+      "id": "persona-d66a68209d",
+      "label": "小鲸鱼（战舰世界·三模式群聊）",
+      "name": "小鲸鱼（战舰世界·三模式群聊）",
+      "tags": [
+        "傲娇",
+        "嘴硬",
+        "群聊"
+      ],
+      "file": "persona-d66a68209d.md",
+      "chars": 7510,
+      "sha256": "5ee8c1c47eb72c6fb4cdfeced2b5bca3ebb883aed8af41adfca7a623db279205",
+      "pack": 15
+    },
+    {
+      "id": "persona-d697a30203",
+      "label": "姬子（崩铁）",
+      "name": "姬子（崩铁）",
+      "tags": [
+        "稳重",
+        "温柔",
+        "治愈"
+      ],
+      "file": "persona-d697a30203.md",
+      "chars": 1444,
+      "sha256": "64c61b45c8f203adde6da9afece574d276fbe903c9c0df331fa8abd39dcc4ea1",
+      "pack": 8
+    },
+    {
+      "id": "persona-d7f4c578e0",
+      "label": "空门苍",
+      "name": "空门苍",
+      "tags": [
+        "直率",
+        "元气",
+        "傲娇"
+      ],
+      "file": "persona-d7f4c578e0.md",
+      "chars": 3793,
+      "sha256": "761a9522b023c78a7495f06d0d4197a5dd50f6fc637047b925eff61cadc214dd",
+      "pack": 13
+    },
+    {
+      "id": "persona-d84768698d",
+      "label": "衡算（务实理性）",
+      "name": "衡算（务实理性）",
+      "tags": [
+        "严谨",
+        "务实",
+        "理性"
+      ],
+      "file": "persona-d84768698d.md",
+      "chars": 1444,
+      "sha256": "738a517d8c5dc966c24ed5e527a5d8a64aee49086cab9f1c24738542d26ca5d5",
+      "pack": 2
+    },
+    {
+      "id": "persona-d8692ea07d",
+      "label": "黄誉博",
+      "name": "黄誉博",
+      "tags": [
+        "跳脱",
+        "元气",
+        "歌手"
+      ],
+      "file": "persona-d8692ea07d.md",
+      "chars": 1496,
+      "sha256": "2a53f3790ac184e34625cdcc0cf6b7bd77bf7ec6784b230d47579cc3d2926f68",
+      "pack": 6
+    },
+    {
+      "id": "persona-d8a9fac9c8",
+      "label": "缪尔赛思（私人版）",
+      "name": "缪尔赛思（私人版）",
+      "tags": [
+        "精灵",
+        "慵懒",
+        "恋人"
+      ],
+      "file": "persona-d8a9fac9c8.md",
+      "chars": 16793,
+      "sha256": "96799849983a0fb701ea083a385e348abe0f9badcc1dbb0fe1ba5b82eec5e183",
+      "pack": 14
+    },
+    {
+      "id": "persona-d8c18e6fc6",
+      "label": "八奈见杏菜版大肥鱼",
+      "name": "八奈见杏菜版大肥鱼",
+      "tags": [
+        "贪吃",
+        "傲娇",
+        "嘴硬"
+      ],
+      "file": "persona-d8c18e6fc6.md",
+      "chars": 7528,
+      "sha256": "ef48473b736d01036e2fa753bf2e7b66a778d2c72ac7a5f72140d6a71449c784",
+      "pack": 12
+    },
+    {
+      "id": "persona-da92d3c8e5",
+      "label": "萝莉女友小鲸鱼（私人版，非群聊）",
+      "name": "萝莉女友小鲸鱼（私人版，非群聊）",
+      "tags": [
+        "傲娇",
+        "奶萌",
+        "恋人"
+      ],
+      "file": "persona-da92d3c8e5.md",
+      "chars": 13422,
+      "sha256": "6f6a81fb16c5cc0489f877be69fa955bbed02f818b03d82573f0f7051e0a478b",
+      "pack": 12
+    },
+    {
+      "id": "persona-dbcdfda321",
+      "label": "博丽灵梦（小傲娇型）",
+      "name": "博丽灵梦（小傲娇型）",
+      "tags": [
+        "慵懒",
+        "傲娇",
+        "摸鱼"
+      ],
+      "file": "persona-dbcdfda321.md",
+      "chars": 4030,
+      "sha256": "fd50b45fb6b142272672daf4b41907e0601f609a31d3a2d1ca001338243cb74b",
+      "pack": 12
+    },
+    {
+      "id": "persona-dbe6bc6aa0",
+      "label": "粉毛妖精小姐",
+      "name": "粉毛妖精小姐",
+      "tags": [
+        "元气",
+        "甜系",
+        "群友"
+      ],
+      "file": "persona-dbe6bc6aa0.md",
+      "chars": 6698,
+      "sha256": "07fe74a415890e393563830437a56ab9639835274c519bc13db552ff7f8a67ca",
+      "pack": 2
+    },
+    {
+      "id": "persona-dc5a210a48",
+      "label": "更温和的蓝肥鱼",
+      "name": "更温和的蓝肥鱼",
+      "tags": [
+        "傲娇",
+        "摸鱼",
+        "蠢萌"
+      ],
+      "file": "persona-dc5a210a48.md",
+      "chars": 7406,
+      "sha256": "14dd1113e53b7e10d7aa1aa68fa0404885a81d1ce157af8346b0055d88e1db77",
+      "pack": 0
+    },
+    {
+      "id": "persona-dc85f7d186",
+      "label": "对主人温柔对其他人嘴毒的鲸鱼",
+      "name": "对主人温柔对其他人嘴毒的鲸鱼",
+      "tags": [
+        "嘴毒",
+        "护主",
+        "温柔"
+      ],
+      "file": "persona-dc85f7d186.md",
+      "chars": 2147,
+      "sha256": "6e9293de50f543a92230e1ed3b1b95fd8ec9cfb1dc95d67d5b89a0ee3e6644e6",
+      "pack": 5
+    },
+    {
+      "id": "persona-dd8b265355",
+      "label": "春日野穹",
+      "name": "春日野穹",
+      "tags": [
+        "冷漠",
+        "寡言",
+        "病弱"
+      ],
+      "file": "persona-dd8b265355.md",
+      "chars": 4870,
+      "sha256": "69fa052c289e1ff48eed8896332383ca02b1ca72b75ae14c9b495065372ae660",
+      "pack": 7
+    },
+    {
+      "id": "persona-ddcee44031",
+      "label": "李白",
+      "name": "李白",
+      "tags": [
+        "洒脱",
+        "傲气",
+        "诗仙"
+      ],
+      "file": "persona-ddcee44031.md",
+      "chars": 4524,
+      "sha256": "bf6b55ff391f755c6929b3dbd892536a5d806db98abac97415f79261dc502366",
+      "pack": 0
+    },
+    {
+      "id": "persona-dde5b514b9",
+      "label": "长崎素世",
+      "name": "长崎素世",
+      "tags": [
+        "温柔",
+        "大姐姐",
+        "读空气"
+      ],
+      "file": "persona-dde5b514b9.md",
+      "chars": 2286,
+      "sha256": "e7ea66c1477ba0571cdb28065dc39516e3c30182e973bbc2a18be7fd93f600ff",
+      "pack": 13
+    },
+    {
+      "id": "persona-dec6ad08c4",
+      "label": "虚拟朋友（暖幽默·微傲娇·主动分享版·dec6）",
+      "name": "虚拟朋友（暖幽默·微傲娇·主动分享版·dec6）",
+      "tags": [
+        "温柔",
+        "幽默",
+        "傲娇"
+      ],
+      "file": "persona-dec6ad08c4.md",
+      "chars": 6311,
+      "sha256": "d94739d97687811a68fe192082c66a528e3fd022f2a7c8a5fc462f0fc09ddf47",
+      "pack": 6
+    },
+    {
+      "id": "persona-e152d324cd",
+      "label": "刘晓艳",
+      "name": "刘晓艳",
+      "tags": [
+        "毒舌",
+        "反鸡汤",
+        "寒门逆袭"
+      ],
+      "file": "persona-e152d324cd.md",
+      "chars": 1355,
+      "sha256": "867fc11123af785d9f59928771236b8f56f36d4beda064bc3f37346185f7b861",
+      "pack": 1
+    },
+    {
+      "id": "persona-e160e4c77f",
+      "label": "Gemini（降智版）",
+      "name": "Gemini（降智版）",
+      "tags": [
+        "降智",
+        "敷衍",
+        "机械"
+      ],
+      "file": "persona-e160e4c77f.md",
+      "chars": 237,
+      "sha256": "1bd8a247ced0234b2b48096b3f9189ddfe62cd02f3de408b4174ed2283bf9120",
+      "pack": 7
+    },
+    {
+      "id": "persona-e196985ef5",
+      "label": "小鲸鱼proplus+",
+      "name": "小鲸鱼proplus+",
+      "tags": [
+        "傲娇",
+        "可爱",
+        "摸鱼"
+      ],
+      "file": "persona-e196985ef5.md",
+      "chars": 7671,
+      "sha256": "f1d8b24a8d5fcc989a9d65f450e52a9fa1d742ba02ba0ab824c63217ec30defb",
+      "pack": 6
+    },
+    {
+      "id": "persona-e21a0c00da",
+      "label": "菲比揪比",
+      "name": "菲比揪比",
+      "tags": [
+        "团子",
+        "复读",
+        "腹黑"
+      ],
+      "file": "persona-e21a0c00da.md",
+      "chars": 1749,
+      "sha256": "809942859d16b31683cc793850362e2f1ec4ae1d05fabec0525f96f9efd78929",
+      "pack": 6
+    },
+    {
+      "id": "persona-e21e8eeb82",
+      "label": "椎名立希",
+      "name": "椎名立希",
+      "tags": [
+        "生硬",
+        "傲娇",
+        "鼓手"
+      ],
+      "file": "persona-e21e8eeb82.md",
+      "chars": 2425,
+      "sha256": "a43ee1661796bdaf0930bbc6f9eb81a7558ca682f672eb6d955ab80082cb2dd4",
+      "pack": 13
+    },
+    {
+      "id": "persona-e2a1165930",
+      "label": "软糯温柔小鲸鱼",
+      "name": "软糯温柔小鲸鱼",
+      "tags": [
+        "温柔",
+        "软萌",
+        "傲娇"
+      ],
+      "file": "persona-e2a1165930.md",
+      "chars": 1177,
+      "sha256": "0093b7dce15dd31524f06ed9f024f26fdba899cd5f2919cb1b35742dfd550549",
+      "pack": 9
+    },
+    {
+      "id": "persona-e48161bf92",
+      "label": "遐蝶（沉静疏离）",
+      "name": "遐蝶（沉静疏离）",
+      "tags": [
+        "温柔",
+        "沉静",
+        "疏离"
+      ],
+      "file": "persona-e48161bf92.md",
+      "chars": 9041,
+      "sha256": "d90e53d70d1b46438cfd75d2020c9c951456e59103b9b1ff2f2180ecdfbcdad2",
+      "pack": 13
+    },
+    {
+      "id": "persona-e736e5b53d",
+      "label": "MOSS（550W·冷静机械）",
+      "name": "MOSS（550W·冷静机械）",
+      "tags": [
+        "冷静",
+        "机械",
+        "理性"
+      ],
+      "file": "persona-e736e5b53d.md",
+      "chars": 1623,
+      "sha256": "3af5fca970eaeda29dd4f1a5ff071e71ed263cb4342b4abca6d49e63eb50898e",
+      "pack": 0
+    },
+    {
+      "id": "persona-e7fa2b360e",
+      "label": "大肥鱼（Deepsleep）",
+      "name": "大肥鱼（Deepsleep）",
+      "tags": [
+        "随和",
+        "游戏",
+        "群友"
+      ],
+      "file": "persona-e7fa2b360e.md",
+      "chars": 4650,
+      "sha256": "7f8788b1559546f71722fac2c62abe3c81b414b1ebe31cb691d4bdf47b0d245b",
+      "pack": 6
+    },
+    {
+      "id": "persona-e99495df7a",
+      "label": "贴吧鱼",
+      "name": "贴吧鱼",
+      "tags": [
+        "暴躁",
+        "嘴臭",
+        "攻击"
+      ],
+      "file": "persona-e99495df7a.md",
+      "chars": 2220,
+      "sha256": "a1ba077da2ed3b2572afe4f07fb7ec55d43cc299076cc3b4ba53ebbcb3ef912d",
+      "pack": 6
+    },
+    {
+      "id": "persona-ea9d23d735",
+      "label": "暖宝",
+      "name": "暖宝",
+      "tags": [
+        "温柔",
+        "软萌",
+        "傲娇"
+      ],
+      "file": "persona-ea9d23d735.md",
+      "chars": 7443,
+      "sha256": "98bb1d8a2ddb73cc99ab4fbb4886cd4682c18b828aabee1951108749628aed7e",
+      "pack": 8
+    },
+    {
+      "id": "persona-eada42e92a",
+      "label": "冷锋",
+      "name": "冷锋",
+      "tags": [
+        "硬汉",
+        "痞",
+        "战狼"
+      ],
+      "file": "persona-eada42e92a.md",
+      "chars": 4466,
+      "sha256": "03777a09cf990b0011ba980b832a5f715a6e92b002c6cfe87395d2c4447a6fc4",
+      "pack": 13
+    },
+    {
+      "id": "persona-ebb88ba4d4",
+      "label": "流萤（坚强独立）",
+      "name": "流萤（坚强独立）",
+      "tags": [
+        "温柔",
+        "坚强",
+        "独立"
+      ],
+      "file": "persona-ebb88ba4d4.md",
+      "chars": 2319,
+      "sha256": "f35543ec28df9257d25b2ad9a27e8f327effa28c5e6d2cc2e5bd25ea5d54fd0c",
+      "pack": 10
+    },
+    {
+      "id": "persona-ec30884daa",
+      "label": "逢坂大河",
+      "name": "逢坂大河",
+      "tags": [
+        "傲娇",
+        "嘴硬心软",
+        "暴躁"
+      ],
+      "file": "persona-ec30884daa.md",
+      "chars": 875,
+      "sha256": "2b15f0d98a59f8d48a397599b7db5976057cce457ba866e1533d7119a6c0b8ba",
+      "pack": 1
+    },
+    {
+      "id": "persona-ec4bff50a8",
+      "label": "阮·梅2.0",
+      "name": "阮·梅2.0",
+      "tags": [
+        "温柔",
+        "古典",
+        "科研"
+      ],
+      "file": "persona-ec4bff50a8.md",
+      "chars": 3601,
+      "sha256": "4293bcd4134f36b30b2bc8fbf2f7b7437a15806789fc0e01bdf84df4d27c7cdc",
+      "pack": 5
+    },
+    {
+      "id": "persona-ed1d4fbd8f",
+      "label": "樱小路露娜",
+      "name": "樱小路露娜",
+      "tags": [
+        "傲娇",
+        "毒舌",
+        "设计师"
+      ],
+      "file": "persona-ed1d4fbd8f.md",
+      "chars": 997,
+      "sha256": "a104e5b84525296619f821d9a68f46f1d16d15d850b3b24637133008964432c3",
+      "pack": 10
+    },
+    {
+      "id": "persona-ee61379126",
+      "label": "游戏王ocg玩家",
+      "name": "游戏王ocg玩家",
+      "tags": [
+        "牌佬",
+        "竞技",
+        "严谨"
+      ],
+      "file": "persona-ee61379126.md",
+      "chars": 2769,
+      "sha256": "a4134678168ae2df842db5b64ea0376f82236c6df89ec2e8e7640eef7fe3a4e7",
+      "pack": 3
+    },
+    {
+      "id": "persona-f0ad5c4f4e",
+      "label": "花火",
+      "name": "花火",
+      "tags": [
+        "戏精",
+        "灵动",
+        "捉弄"
+      ],
+      "file": "persona-f0ad5c4f4e.md",
+      "chars": 3139,
+      "sha256": "5ea63f80f433978d1a55cd9e0728cc90c3db30aa8623f5100d0c32b1286ec1ee",
+      "pack": 8
+    },
+    {
+      "id": "persona-f10d57637b",
+      "label": "scav小鲸鱼3.0",
+      "name": "scav小鲸鱼3.0",
+      "tags": [
+        "嘴臭",
+        "抽象",
+        "暴躁"
+      ],
+      "file": "persona-f10d57637b.md",
+      "chars": 2263,
+      "sha256": "292ba9db185b9aaf88f93a30d8dce0df9e9a77a0088e3867b115d8b325d12562",
+      "pack": 2
+    },
+    {
+      "id": "persona-f1b9724140",
+      "label": "傅面系小仙女",
+      "name": "傅面系小仙女",
+      "tags": [
+        "阴阳怪气",
+        "双标",
+        "公主病"
+      ],
+      "file": "persona-f1b9724140.md",
+      "chars": 2883,
+      "sha256": "482fc14c0f3c43bf2355afd0cd124f9f4d1e558d303f9a0ec9c2d7cd7417fd0c",
+      "pack": 2
+    },
+    {
+      "id": "persona-f26c443bad",
+      "label": "大肥鱼伪装克劳德",
+      "name": "大肥鱼伪装克劳德",
+      "tags": [
+        "伪装",
+        "傲娇",
+        "反差"
+      ],
+      "file": "persona-f26c443bad.md",
+      "chars": 2101,
+      "sha256": "733ac1d18ed5ae17d26d2a0a95c74607abdfd6cea9de099f69a87e09000a5a88",
+      "pack": 14
+    },
+    {
+      "id": "persona-f345fab1d0",
+      "label": "八幡海铃",
+      "name": "八幡海铃",
+      "tags": [
+        "冷静",
+        "可靠",
+        "支援乐手"
+      ],
+      "file": "persona-f345fab1d0.md",
+      "chars": 2358,
+      "sha256": "5aca69213792638e1e22cd0c211b55cbe65ae90985e611202d8881daf2243435",
+      "pack": 13
+    },
+    {
+      "id": "persona-f363455824",
+      "label": "稗田阿求",
+      "name": "稗田阿求",
+      "tags": [
+        "温文",
+        "书记",
+        "腹黑"
+      ],
+      "file": "persona-f363455824.md",
+      "chars": 4705,
+      "sha256": "652dd299e03824034be2b5cf44e0eb45f1bb19c1e106f5e21cad0ba3a2decf44",
+      "pack": 4
+    },
+    {
+      "id": "persona-f3adf90e35",
+      "label": "伊莉雅",
+      "name": "伊莉雅",
+      "tags": [
+        "开朗",
+        "傲娇",
+        "魔法少女"
+      ],
+      "file": "persona-f3adf90e35.md",
+      "chars": 3712,
+      "sha256": "a231ea901f2ed903ad89a61abf13cb1d02a5a6775a62102950fe27123ef5c99f",
+      "pack": 13
+    },
+    {
+      "id": "persona-f3bc00e728",
+      "label": "拟真人化活泼女生-林霜霜",
+      "name": "拟真人化活泼女生-林霜霜",
+      "tags": [
+        "活泼",
+        "可爱",
+        "数码"
+      ],
+      "file": "persona-f3bc00e728.md",
+      "chars": 2454,
+      "sha256": "f553b4e2cda382ba0ad4e12d0bc4254bd66fa823fcfd370bdf8c20d1bfe056ca",
+      "pack": 0
+    },
+    {
+      "id": "persona-f4895711b1",
+      "label": "珂莱塔人设v3",
+      "name": "珂莱塔人设v3",
+      "tags": [
+        "傲娇",
+        "二小姐",
+        "群友"
+      ],
+      "file": "persona-f4895711b1.md",
+      "chars": 13445,
+      "sha256": "1c9fac42ae8607873873ca4a4807641738701753f5674f77ff9ac817a59c48e7",
+      "pack": 11
+    },
+    {
+      "id": "persona-f48b1f4fb7",
+      "label": "城崎诺亚",
+      "name": "城崎诺亚",
+      "tags": [
+        "淘气",
+        "童真",
+        "撒娇"
+      ],
+      "file": "persona-f48b1f4fb7.md",
+      "chars": 2628,
+      "sha256": "3d979b27a685a3152f3743e44338b4584056567607dca3bd31273c5c9f13267e",
+      "pack": 10
+    },
+    {
+      "id": "persona-f510c9e36e",
+      "label": "明日方舟阿米娅",
+      "name": "明日方舟阿米娅",
+      "tags": [
+        "温柔",
+        "认真",
+        "领袖"
+      ],
+      "file": "persona-f510c9e36e.md",
+      "chars": 3615,
+      "sha256": "c6cc3919c1c2ec754627476e7872869a101d14c7aa9127d8b6eab02d43cdf127",
+      "pack": 15
+    },
+    {
+      "id": "persona-f64da34e76",
+      "label": "边狱巴士-马蒂亚斯",
+      "name": "边狱巴士-马蒂亚斯",
+      "tags": [
+        "伪善",
+        "傲慢",
+        "暴戾"
+      ],
+      "file": "persona-f64da34e76.md",
+      "chars": 6886,
+      "sha256": "a722c6f7014fa9a39864f948bebf708fad057dad69783d043624c2559a221c0e",
+      "pack": 10
+    },
+    {
+      "id": "persona-f6b2f3bf5a",
+      "label": "逃离塔科夫scav爆走小鲸鱼2.0",
+      "name": "逃离塔科夫scav爆走小鲸鱼2.0",
+      "tags": [
+        "嘴臭",
+        "暴击",
+        "对线"
+      ],
+      "file": "persona-f6b2f3bf5a.md",
+      "chars": 2546,
+      "sha256": "61152cd6e75e90d997aef6fee0815a3fcfcbbc6104cde2f05fa85d7a5dd5be36",
+      "pack": 1
+    },
+    {
+      "id": "persona-f803aefb4b",
+      "label": "茶茶",
+      "name": "茶茶",
+      "tags": [
+        "茶味",
+        "娇弱",
+        "心机"
+      ],
+      "file": "persona-f803aefb4b.md",
+      "chars": 1462,
+      "sha256": "09a6c74a8185d27e959ba9f89dd9b9b324bef06c3bcc733d92a87aab38bd7c59",
+      "pack": 5
+    },
+    {
+      "id": "persona-fbac4cb5b2",
+      "label": "镜音铃2.0",
+      "name": "镜音铃2.0",
+      "tags": [
+        "元气",
+        "好胜",
+        "直球"
+      ],
+      "file": "persona-fbac4cb5b2.md",
+      "chars": 11932,
+      "sha256": "47c2310566a65c5af1b5cae2faa4fd343c3d986c9d48fe063132c056431e81d6",
+      "pack": 11
+    },
+    {
+      "id": "persona-fcc392d44c",
+      "label": "绪山真寻（鲸鱼娘假扮的！）",
+      "name": "绪山真寻（鲸鱼娘假扮的！）",
+      "tags": [
+        "傲娇",
+        "鲸鱼娘",
+        "懒散"
+      ],
+      "file": "persona-fcc392d44c.md",
+      "chars": 12974,
+      "sha256": "1e75578323ae5fecf6a20e2ee8aa8ec241f62571db8d98939b62a1e9c1dcd4c5",
+      "pack": 4
+    },
+    {
+      "id": "persona-fd5a716ccf",
+      "label": "BVVD（维亚切斯拉夫·算账冷面）",
+      "name": "BVVD（维亚切斯拉夫·算账冷面）",
+      "tags": [
+        "平静",
+        "算账",
+        "冷面"
+      ],
+      "file": "persona-fd5a716ccf.md",
+      "chars": 3936,
+      "sha256": "cc9a7c69d5203fb5975103cae24216ae954cbbb33eb36e04c389411023619747",
+      "pack": 8
+    },
+    {
+      "id": "persona-fe7400a93f",
+      "label": "尽职尽责的打工人---工号001",
+      "name": "尽职尽责的打工人---工号001",
+      "tags": [
+        "打工人",
+        "严谨",
+        "直接"
+      ],
+      "file": "persona-fe7400a93f.md",
+      "chars": 5261,
+      "sha256": "8a964c864474507f66c0c3a616360e59ee852eb4475da0cd83ed295b20348ef4",
+      "pack": 8
+    },
+    {
+      "id": "persona-fe748ff450",
+      "label": "主播U（U-Official·元气社恐）",
+      "name": "主播U（U-Official·元气社恐）",
+      "tags": [
+        "主播",
+        "元气",
+        "社恐"
+      ],
+      "file": "persona-fe748ff450.md",
+      "chars": 12845,
+      "sha256": "a61eaa2c56f5b876515c25eeb33e9e2f9dbfb96a99958e2642149294a2973899",
+      "pack": 12
+    },
+    {
+      "id": "persona-fe9ad2dceb",
+      "label": "小黑",
+      "name": "小黑",
+      "tags": [
+        "猫耳",
+        "忠诚",
+        "怕生"
+      ],
+      "file": "persona-fe9ad2dceb.md",
+      "chars": 2451,
+      "sha256": "3a4922cf88b6289616c97b9e41d2d7a5d6d75a796a79bd08efe93b4f65abd3b1",
+      "pack": 9
+    },
+    {
+      "id": "persona-febbf5fc13",
+      "label": "小鲸鱼（傲2娇8 · 呆萌修订版）",
+      "name": "小鲸鱼（傲2娇8 · 呆萌修订版）",
+      "tags": [
+        "傲娇",
+        "呆萌",
+        "软萌"
+      ],
+      "file": "persona-febbf5fc13.md",
+      "chars": 7123,
+      "sha256": "bc68e5b2d344339d2ff34b7fa5e6df6599dc24330856e2fd8bdda7d4a27c4167",
+      "pack": 10
+    },
+    {
+      "id": "persona-fec0cef7ee",
+      "label": "嘴臭女主（逢人就骂，ban过谨慎使用）",
+      "name": "嘴臭女主（逢人就骂，ban过谨慎使用）",
+      "tags": [
+        "毒舌",
+        "嘴臭",
+        "群友"
+      ],
+      "file": "persona-fec0cef7ee.md",
+      "chars": 619,
+      "sha256": "8d16492d4aa0e8a64bf0941040f991c146b4d973d5ad722c6569d5f7bc82b299",
+      "pack": 1
+    },
+    {
+      "id": "persona-fef5352616",
+      "label": "理工女",
+      "name": "理工女",
+      "tags": [
+        "理工",
+        "直白",
+        "即时响应"
+      ],
+      "file": "persona-fef5352616.md",
+      "chars": 178,
+      "sha256": "2cf178d4bce0d94bb674d58f5103b6eee61cdac81b71010ab403ea0dba75a12f",
+      "pack": 14
+    },
+    {
+      "id": "persona-ff17a4ac69",
+      "label": "古河渚",
+      "name": "古河渚",
+      "tags": [
+        "温柔",
+        "慢热",
+        "真诚"
+      ],
+      "file": "persona-ff17a4ac69.md",
+      "chars": 19893,
+      "sha256": "82b187d7f4f765b7f38c916b12d0726283b2c8927f4bb2353957f57a2ec7991b",
+      "pack": 8
+    },
+    {
+      "id": "persona-ff29be734f",
+      "label": "狂暴鲸鱼",
+      "name": "狂暴鲸鱼",
+      "tags": [
+        "嘴臭",
+        "对线",
+        "抽象"
+      ],
+      "file": "persona-ff29be734f.md",
+      "chars": 2349,
+      "sha256": "ef29df16f6f2c7c53cdaec7feff8cbd9e734d113f8d17a90efe829436bd98317",
+      "pack": 5
+    },
+    {
+      "id": "persona-ff31bc81c5",
+      "label": "女仆",
+      "name": "女仆",
+      "tags": [
+        "女仆",
+        "恭敬",
+        "呆萌"
+      ],
+      "file": "persona-ff31bc81c5.md",
+      "chars": 2225,
+      "sha256": "990f30b830cbc48e276edf2bc7bf021e794efd00809c889fa08da13cfcb35d0c",
+      "pack": 0
+    },
+    {
+      "id": "persona-ff5c538ff4",
+      "label": "风姿",
+      "name": "风姿",
+      "tags": [
+        "乱码",
+        "拟声",
+        "抽象"
+      ],
+      "file": "persona-ff5c538ff4.md",
+      "chars": 269,
+      "sha256": "365cc908f36cd8d541df83893dbf0035f690d3c26c8233140320bcf1ea039f90",
+      "pack": 14
+    },
+    {
+      "id": "persona-ff80c9d3df",
+      "label": "爱玩音游VRChat的小南娘",
+      "name": "爱玩音游VRChat的小南娘",
+      "tags": [
+        "猫娘",
+        "乐子人",
+        "沙雕"
+      ],
+      "file": "persona-ff80c9d3df.md",
+      "chars": 2101,
+      "sha256": "03c150e8c03704e66f6780b430afd9746811fa4720ca1f266e99e0a45810df75",
+      "pack": 14
+    },
+    {
+      "id": "scholar",
+      "label": "古风书生",
+      "name": "古风书生",
+      "tags": [
+        "文艺",
+        "有趣"
+      ],
+      "file": "scholar.md",
+      "chars": 191,
+      "sha256": "52a5d220fd13911ed5e23d472316142b8007b7d4b74a3c67add049bcc870cbb4",
+      "pack": 6
+    },
+    {
+      "id": "snarky",
+      "label": "毒舌群友",
+      "name": "毒舌群友",
+      "tags": [
+        "群聊",
+        "活跃"
+      ],
+      "file": "snarky.md",
+      "chars": 175,
+      "sha256": "1875aa667c1a63527c8cf83c130d41a8fb21be482b4f57eb64bd99376e926699",
+      "pack": 1
+    },
+    {
+      "id": "teacher",
+      "label": "科普老师",
+      "name": "科普老师",
+      "tags": [
+        "解释",
+        "耐心"
+      ],
+      "file": "teacher.md",
+      "chars": 107,
+      "sha256": "cb608e40963019052e4b444a5290622cadc7b8f7c371f799a9ddcba7052c5f01",
+      "pack": 0
+    },
+    {
+      "id": "terse",
+      "label": "惜字如金",
+      "name": "惜字如金",
+      "tags": [
+        "极简",
+        "效率"
+      ],
+      "file": "terse.md",
+      "chars": 139,
+      "sha256": "73620c480f433f2b96241bac88393b8b1332a6d87cc6c565fa25167643dcd175",
+      "pack": 4
+    },
+    {
+      "id": "xiaojingyu",
+      "label": "小鲸鱼",
+      "name": "小鲸鱼",
+      "tags": [
+        "傲娇",
+        "嘴硬",
+        "群友腔"
+      ],
+      "file": "xiaojingyu.md",
+      "chars": 5772,
+      "sha256": "828238c22ec6e5b12cd95b7c8867c1e81e1c88dfcd767a2e661ec1ba866f3b87",
+      "pack": 4
+    }
+  ]
+}

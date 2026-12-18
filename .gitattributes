@@ -1,0 +1,5 @@
+# Preserve the verified upstream bytes when checking out on Windows.
+/app/src/main/res/raw/persona_*.json text eol=lf
+/app/src/main/assets/plugins/** text eol=lf
+/LICENSES/*.txt text eol=lf
+/scripts/plugins.sha256 text eol=lf

@@ -26,11 +26,13 @@ import android.widget.Toast
 import java.util.concurrent.Executors
 import java.util.concurrent.RejectedExecutionException
 
-internal enum class Page { HOME, CHATS, OPTIONS, THREAD, WIZARD, BACKGROUND, DIAGNOSTICS, PRIVACY }
+internal enum class Page { HOME, CHATS, PLUGINS, OPTIONS, THREAD, WIZARD, PERSONAS, PLUGIN_DETAIL, BACKGROUND, DIAGNOSTICS, PRIVACY }
 internal class Route {
     var page: Page? = null
     var from = Page.HOME
     var wizard: Draft? = null
+    var library: PersonaBrowser? = null
+    var editor: PluginEditor? = null
     var thread = ""
     var filter = 0
     var waitingForNotification = false
@@ -57,7 +59,7 @@ class MainActivity : Activity() {
     private var navCallback: Any? = null
     private val updated: () -> Unit = {
         if (started && (!drawn || app.readError || route.page in listOf(
-                Page.HOME, Page.CHATS, Page.OPTIONS, Page.THREAD, Page.DIAGNOSTICS
+                Page.HOME, Page.CHATS, Page.OPTIONS, Page.THREAD, Page.DIAGNOSTICS, Page.PLUGINS
             ))) draw(keep = drawn)
     }
 
@@ -104,8 +106,8 @@ class MainActivity : Activity() {
         started = true
         app.observe(updated)
         app.pulseObserver = heartbeatChanged
-        if (!drawn || route.page != Page.WIZARD || app.readError) draw(keep = drawn)
-        else resumeBinding()
+        if (!drawn || route.page !in listOf(Page.WIZARD, Page.PERSONAS) || app.readError) draw(keep = drawn)
+        else if (route.page == Page.WIZARD) resumeBinding()
     }
 
     override fun onResume() {
@@ -146,6 +148,14 @@ class MainActivity : Activity() {
     private fun navigateBack() {
         if (app.busy) return
         when (route.page) {
+            Page.PERSONAS -> {
+                val browser = route.library ?: return go(Page.OPTIONS)
+                if (browser.detail == null) leavePersonas() else {
+                    browser.detail = null
+                    browser.preview = null
+                    draw()
+                }
+            }
             Page.WIZARD -> {
                 val state = route.wizard ?: return go(Page.HOME)
                 if (state.step > 0 && !state.editing) {
@@ -155,14 +165,27 @@ class MainActivity : Activity() {
             }
             Page.THREAD -> go(route.from)
             Page.DIAGNOSTICS, Page.PRIVACY, Page.BACKGROUND -> go(route.from)
-            Page.CHATS, Page.OPTIONS -> go(Page.HOME)
+            Page.PLUGIN_DETAIL -> {
+                val editor = route.editor
+                fun leave() {
+                    go(Page.PLUGINS)
+                    val parent = scroll
+                    parent.post { if (scroll === parent) parent.scrollTo(0, editor?.parentY ?: 0) }
+                }
+                if (editor?.plugin == Plugin.KNOWLEDGE && editor.notes.trim() != app.plugins.state.notes)
+                    ask("放弃未保存的修改？", "已保存的资料会保留。", "放弃修改") { leave() }
+                else leave()
+            }
+            Page.CHATS, Page.PLUGINS, Page.OPTIONS -> go(Page.HOME)
             else -> moveTaskToBack(true)
         }
     }
 
     internal fun go(next: Page) {
         hideKeyboard()
-        if (route.page == Page.WIZARD && next != Page.WIZARD) {
+        if (next != Page.PERSONAS) route.library = null
+        if (next != Page.PLUGIN_DETAIL && next != Page.PERSONAS) route.editor = null
+        if (next != Page.WIZARD && next != Page.PERSONAS) {
             route.wizard?.destroy()
             route.wizard = null
         }
@@ -170,6 +193,25 @@ class MainActivity : Activity() {
             route.from = route.page?.takeIf { it in listOf(Page.HOME, Page.CHATS, Page.OPTIONS) } ?: Page.HOME
         route.page = next
         draw()
+    }
+
+    internal fun openPlugin(plugin: Plugin) {
+        route.editor = PluginEditor(plugin, scroll.scrollY, if (plugin == Plugin.KNOWLEDGE) app.plugins.state.notes else "")
+        go(Page.PLUGIN_DETAIL)
+    }
+
+    internal fun openPersonas() {
+        val from = route.page ?: return
+        if (from !in listOf(Page.WIZARD, Page.OPTIONS, Page.PLUGIN_DETAIL) || app.busy) return
+        route.library = PersonaBrowser(from, scroll.scrollY)
+        go(Page.PERSONAS)
+    }
+
+    internal fun leavePersonas() {
+        val library = route.library ?: return
+        go(library.from)
+        val parent = scroll
+        parent.post { if (scroll === parent) parent.scrollTo(0, library.parentY) }
     }
 
     internal fun configure(step: Int = 0) {
@@ -206,6 +248,7 @@ class MainActivity : Activity() {
         if (route.page == null) route.page = if (app.config == null) Page.WIZARD else Page.HOME
         val page = route.page!!
         protect(page == Page.WIZARD || page == Page.THREAD || page == Page.CHATS ||
+            page == Page.PLUGIN_DETAIL || (page == Page.PERSONAS && route.editor != null) ||
             (page == Page.HOME && app.ledger.book.turns.isNotEmpty()))
         if (page == Page.WIZARD && route.wizard == null) route.wizard = Draft(app.config)
         with(ui) {
@@ -229,7 +272,7 @@ class MainActivity : Activity() {
                 body.link("重置本机数据", color = danger) { confirmErase(true) }
                 return
             }
-            val topLevel = page in listOf(Page.HOME, Page.CHATS, Page.OPTIONS)
+            val topLevel = page in listOf(Page.HOME, Page.CHATS, Page.PLUGINS, Page.OPTIONS)
             val bar = header.row(height = if (bigType) WRAP_CONTENT else if (compact) 54 else 61)
             bar.setPadding(dp(if (topLevel) pad else 5), dp(4), dp(if (topLevel) pad else 8), dp(4))
             if (!topLevel) bar.iconButton(R.drawable.ic_back, "返回") { navigateBack() }
@@ -241,8 +284,11 @@ class MainActivity : Activity() {
             }
             val title = when (page) {
                 Page.WIZARD -> if (route.wizard?.editing == true) "修改配置" else "配置向导"
+                Page.PERSONAS -> if (route.library?.detail == null) "人设库" else "人设预览"
                 Page.HOME -> "Roost"
                 Page.CHATS -> "会话"
+                Page.PLUGINS -> "插件"
+                Page.PLUGIN_DETAIL -> route.editor?.plugin?.title ?: "插件详情"
                 Page.OPTIONS -> "设置"
                 Page.THREAD -> "会话详情"
                 Page.BACKGROUND -> "后台运行"
@@ -276,10 +322,13 @@ class MainActivity : Activity() {
                     if (app.ledger.book.turns.isNotEmpty()) bar.link("清空", 0, sub) { confirmErase(false) }
                     chats()
                 }
+                Page.PLUGINS -> showPlugins(bar)
+                Page.PLUGIN_DETAIL -> route.editor?.let { showPlugin(it) }
                 Page.OPTIONS -> options()
                 Page.THREAD -> thread()
                 Page.DIAGNOSTICS -> diagnostics()
                 Page.PRIVACY -> privacy()
+                Page.PERSONAS -> showPersonas(frame, scroll, bar, maxWidth)
                 Page.BACKGROUND -> backgroundHelp()
             }
             if (topLevel) {
@@ -289,6 +338,7 @@ class MainActivity : Activity() {
                     pad(6, 5)
                 }
                 listOf(Triple(Page.HOME, "工作台", R.drawable.ic_home), Triple(Page.CHATS, "会话", R.drawable.ic_chats),
+                    Triple(Page.PLUGINS, "插件", R.drawable.ic_plugins),
                     Triple(Page.OPTIONS, "设置", R.drawable.ic_settings)).forEach { (id, name, icon) ->
                     val on = page == id
                     tabs.col(weight = 1f).apply {
@@ -376,8 +426,8 @@ class MainActivity : Activity() {
 
     internal fun confirmErase(all: Boolean) {
         ask(if (all) "重置 Roost？" else "清空本机会话？",
-            if (all) "将停止运行并删除本机的 QQ 凭据、模型设置和会话。无法恢复。"
-            else "将清除所有会话、上下文和今日统计。QQ 里的原消息不受影响。", if (all) "重置" else "清空") {
+            if (all) "将停止运行并删除本机的 QQ 凭据、模型设置、人设缓存、插件数据和会话。无法恢复。"
+            else "将清除会话、上下文、今日统计、骰子战绩和专属人设绑定。保留知识库资料，QQ 里的原消息不受影响。", if (all) "重置" else "清空") {
             app.erase(all) { good ->
                 if (isDestroyed) return@erase
                 if (!good) toast("未完成清理，请检查本机存储。")

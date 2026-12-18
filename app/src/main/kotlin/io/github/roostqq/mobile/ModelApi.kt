@@ -8,7 +8,7 @@ internal data class Exchange(val user: String, val answer: String) {
 }
 
 internal interface Writer {
-    fun generate(message: String, context: List<Exchange>, testing: Boolean = false): String
+    fun generate(message: String, context: List<Exchange>, testing: Boolean = false, system: String? = null): String
 }
 
 internal class ModelApi(private val options: Model, private val calls: Calls) : Writer {
@@ -25,7 +25,7 @@ internal class ModelApi(private val options: Model, private val calls: Calls) : 
             .ifEmpty { throw Problem("没有可选模型，请手动填写模型 ID。") }
     }
 
-    override fun generate(message: String, context: List<Exchange>, testing: Boolean): String {
+    override fun generate(message: String, context: List<Exchange>, testing: Boolean, system: String?): String {
         options.validate()
         if (options.provider == Provider.FIXED) return options.fixed.trim()
         val endpoint = options.endpoint().newBuilder().addPathSegments("chat/completions").build()
@@ -34,7 +34,7 @@ internal class ModelApi(private val options: Model, private val calls: Calls) : 
             messages.put(JSONObject().put("role", role).put("content", value))
         }
         if (!testing) {
-            entry("system", options.prompt.ifBlank { PROMPT })
+            entry("system", system ?: options.systemPrompt(message.limit(4096)))
             for (turn in context.takeLast(5)) {
                 entry("user", turn.user.limit(900))
                 entry("assistant", turn.answer.limit(900))

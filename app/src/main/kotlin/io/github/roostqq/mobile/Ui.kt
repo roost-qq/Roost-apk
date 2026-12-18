@@ -277,17 +277,21 @@ internal class Ui(val ctx: Context) {
         val copy = box.col(weight = 1f, end = 10)
         copy.label(title, 15, ink, true)
         if (note.isNotEmpty()) copy.label(note, 13, sub, top = 4)
+        val control = box.toggle(title, value, changed)
+        box.tap { if (control.isEnabled) control.toggle() }
+        return control
+    }
+
+    fun LinearLayout.toggle(title: String, value: Boolean, changed: (Boolean) -> Unit): Switch {
         val states = arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf())
-        val control = Switch(ctx).apply {
+        return put(Switch(ctx).apply {
             isChecked = value
             contentDescription = title
+            minWidth = dp(48)
             trackTintList = ColorStateList(states, intArrayOf(activeTrack, dim))
             thumbTintList = ColorStateList(states, intArrayOf(fill, paper))
             setOnCheckedChangeListener { _, checked -> changed(checked) }
-        }
-        box.put(control, WRAP_CONTENT, 48)
-        box.tap { if (control.isEnabled) control.toggle() }
-        return control
+        }, WRAP_CONTENT, 48)
     }
 
     fun LinearLayout.notice(message: String, kind: Int = 0, top: Int = 13, icon: Int? = null): TextView {

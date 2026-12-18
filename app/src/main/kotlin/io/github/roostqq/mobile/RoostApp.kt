@@ -5,6 +5,7 @@ import android.content.Intent
 import android.os.Handler
 import android.os.Looper
 import okhttp3.WebSocket
+import java.io.File
 import java.util.concurrent.Executors
 
 open class RoostApp : Application() {
@@ -13,7 +14,18 @@ open class RoostApp : Application() {
     internal val main = Handler(Looper.getMainLooper())
     private val io = Executors.newSingleThreadExecutor { Thread(it, "roost-storage") }
     private val vault by lazy { Vault(this) }
+    internal val personas by lazy {
+        PersonaLibrary(File(cacheDir, "roost-personas")) {
+            fun read(id: Int) = resources.openRawResource(id).bufferedReader(Charsets.UTF_8).use { it.readText() }
+            BundledPersonas(read(R.raw.persona_index), read(R.raw.persona_seed))
+        }
+    }
     internal val ledger by lazy { Ledger(vault, changed = ::notifyLater) }
+    internal val plugins by lazy {
+        PluginHost(vault, PluginEngine { path ->
+            assets.open("plugins/$path").bufferedReader(Charsets.UTF_8).use { it.readText() }
+        })
+    }
     internal var ready = false
         private set
     internal var readError = false
@@ -41,7 +53,10 @@ open class RoostApp : Application() {
         ready = false
         busy = true
         io.execute {
-            val result = runCatching { vault.config()?.also { ledger.open(it) } }
+            val result = runCatching { vault.config().also { config ->
+                if (config != null) ledger.open(config)
+                plugins.open(config)
+            } }
             main.post {
                 config = result.getOrNull()
                 readError = result.isFailure
@@ -107,6 +122,7 @@ open class RoostApp : Application() {
             val result = runCatching {
                 vault.save(cleaned)
                 ledger.open(cleaned)
+                plugins.open(cleaned)
             }
             main.post {
                 busy = false
@@ -122,6 +138,19 @@ open class RoostApp : Application() {
         }
     }
 
+    internal fun editPlugins(edit: PluginHost.() -> Unit, complete: (Result<Unit>) -> Unit) {
+        if (busy) return complete(Result.failure(Problem("请稍等，上一次操作还在保存。")))
+        busy = true
+        io.execute {
+            val result = runCatching { plugins.edit() }
+            main.post {
+                busy = false
+                complete(result)
+                notifyLater()
+            }
+        }
+    }
+
     internal fun erase(all: Boolean, complete: (Boolean) -> Unit) {
         if (busy) return complete(false)
         busy = true
@@ -129,10 +158,15 @@ open class RoostApp : Application() {
         io.execute {
             val result = runCatching {
                 if (all) {
+                    personas.clear()
+                    plugins.forget()
                     vault.delete()
                     // Old data cannot be used after the key is removed.
                     ledger.forget()
-                } else ledger.clearHistory()
+                } else {
+                    plugins.clearHistory()
+                    ledger.clearHistory()
+                }
             }
             main.post {
                 busy = false

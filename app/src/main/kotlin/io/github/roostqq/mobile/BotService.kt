@@ -82,7 +82,7 @@ class BotService : Service() {
         }
         val queue = ReplyPump(config, qq, writer, app.ledger,
             storageFailure = { post { finishBot("无法安全保存收信记录，请检查本机存储后再启动。") } },
-            wake = ::holdForReply)
+            wake = ::holdForReply, plugins = app.plugins)
         queue.overload = { post { app.status(app.link.copy(detail = "消息过多，部分消息已跳过。")) } }
         pump = queue
         val connection = Gateway(qq, app.sockets(http), config.rules,
