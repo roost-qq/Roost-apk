@@ -1,10 +1,12 @@
 # Roost Android
 
+[**下载 Android 安装包（v0.1.0-alpha.2）**](https://github.com/roost-qq/Roost-apk/releases/download/v0.1.0-alpha.2/roost-android-0.1.0-alpha.2-universal.apk) · [版本说明](https://github.com/roost-qq/Roost-apk/releases/tag/v0.1.0-alpha.2) · [安装与使用指南](docs/安装与手机验收.md) · [校验值](https://github.com/roost-qq/Roost-apk/releases/download/v0.1.0-alpha.2/SHA256SUMS.txt)
+
 Android 10 及以上的 QQ 官方机器人客户端。当前内测版本为 `0.1.0-alpha.2`，包名为 `io.github.roostqq.mobile`。手机直接连接 QQ 官方网关，也直接调用你选择的模型。电脑关机后可以继续工作，手机仍须保持联网。
 
 **从 alpha.1 升级时请直接覆盖安装，保留本机数据。** 本次修复部分系统冷启动时在向导出现前闪退的问题。MainActivity 会先安装内容视图，再通过已初始化的 DecorView 设置状态栏和导航栏。应用 ID、签名证书、权限和存储格式保持不变。
 
-从 [安装与手机验收](docs/安装与手机验收.md) 开始。第一次建议选择「固定回复」，先确认私聊、群 @ 和锁屏，再接入可能收费的模型。机器人凭据只在手机上填写。
+首次使用请下载 `roost-android-0.1.0-alpha.2-universal.apk`，在手机上打开。建议先选「固定回复」，确认私聊、群 @ 和锁屏收发后，再接入可能收费的模型。机器人凭据只在手机上填写。
 
 ## 首版范围
 
