@@ -33,7 +33,7 @@ $java = if ($env:JAVA_HOME) { Join-Path $env:JAVA_HOME 'bin/java.exe' } else { '
 $badging = & "$tools/aapt2.exe" dump badging $path
 if ($LASTEXITCODE) { throw 'Cannot inspect the APK manifest.' }
 $requirements = @(
-    "^package: name='io\.github\.roostqq\.mobile' versionCode='4' versionName='0\.1\.0-alpha\.4'",
+    "^package: name='io\.github\.roostqq\.mobile' versionCode='5' versionName='0\.1\.0-alpha\.5'",
     "^minSdkVersion:'29'",
     "^targetSdkVersion:'37'",
     "^application-label:'Roost'",
@@ -45,7 +45,7 @@ foreach ($item in $requirements) {
 if ($badging -match 'application-debuggable|application-testOnly|Roost Lab|\.mobile\.lab') {
     throw 'Expected a production APK without debug flags.'
 }
-$expected = @('INTERNET','ACCESS_NETWORK_STATE','POST_NOTIFICATIONS','FOREGROUND_SERVICE',
+$expected = @('INTERNET','ACCESS_NETWORK_STATE','ACCESS_LOCAL_NETWORK','CAMERA','POST_NOTIFICATIONS','FOREGROUND_SERVICE',
     'FOREGROUND_SERVICE_SPECIAL_USE','WAKE_LOCK') | ForEach-Object { "android.permission.$_" }
 $actual = $badging | Where-Object { $_ -match "^uses-permission[^:]*: name='([^']+)'" } |
     ForEach-Object { ($_ -split "'")[1] }

@@ -14,16 +14,18 @@ internal data class Turn(
     val key: String, val thread: String, val scene: Scene, val at: Long,
     val text: String, val stage: Stage = Stage.PENDING, val answer: String = "", val hint: String = "",
     val contextKey: String = "",
+    val room: String = "",
+    val fromDesktop: Boolean = false,
 ) {
     override fun toString() = "Turn($scene, $stage)"
     fun encode(): JSONObject = JSONObject().put("key", key).put("thread", thread).put("scene", scene.name)
         .put("at", at).put("text", text).put("stage", stage.name).put("answer", answer).put("hint", hint)
-        .put("contextKey", contextKey)
+        .put("contextKey", contextKey).put("room", room)
 
     companion object {
         fun read(o: JSONObject) = Turn(o.getString("key"), o.getString("thread"), Scene.valueOf(o.getString("scene")),
             o.getLong("at"), o.getString("text"), Stage.valueOf(o.getString("stage")), o.getString("answer"),
-            o.getString("hint"), o.text("contextKey"))
+            o.getString("hint"), o.text("contextKey"), o.text("room"))
     }
 }
 
@@ -135,7 +137,8 @@ internal class Ledger(
         val accepted = reason.isEmpty()
         val item = Turn(key, msg.threadKey(config.account.appId), msg.scene, time,
             if (config.rules.history) msg.text.ifEmpty { "（未附文字）" }.limit(1800) else "",
-            if (accepted) Stage.PENDING else Stage.SKIPPED, hint = reason, contextKey = config.model.contextKey)
+            if (accepted) Stage.PENDING else Stage.SKIPPED, hint = reason, contextKey = config.model.contextKey,
+            room = msg.roomKey(config.account.appId))
         val stats = old.stats.today(time)
         val nextStats = stats.copy(incoming = stats.incoming + 1, lastReceived = time, lastEvent = time,
             issues = stats.issues + (if (accepted) 0 else 1), note = reason)
@@ -147,12 +150,14 @@ internal class Ledger(
         return item.takeIf { accepted }
     }
 
-    fun context(turn: Turn): List<Exchange> {
+    fun context(turn: Turn, extra: List<Turn> = emptyList()): List<Exchange> {
         val oldest = now() - 30L * 60 * 1000
-        return book.turns.asSequence().filter {
-            it.thread == turn.thread && it.contextKey == turn.contextKey &&
+        return (book.turns + extra).asSequence().filter {
+            (!it.fromDesktop || it.key != turn.key) && it.thread == turn.thread && it.scene == turn.scene && it.contextKey == turn.contextKey &&
+                (!it.fromDesktop || it.factRoom() == turn.factRoom()) &&
                 it.stage == Stage.SENT && it.at >= oldest && it.at <= turn.at
-        }.take(5).map { Exchange(it.text, it.answer) }.toList().reversed()
+        }.distinctBy { it.key }.sortedByDescending { it.at }
+            .take(5).map { Exchange(it.text, it.answer) }.toList().reversed()
     }
 
     @Synchronized

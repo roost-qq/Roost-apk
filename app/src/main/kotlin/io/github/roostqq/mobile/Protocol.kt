@@ -18,6 +18,9 @@ internal data class Incoming(
     fun dedupeKey(appId: String) = fingerprint("message", appId, scene.name, peer, messageId)
     // Keep two people in the same group from receiving each other's personal history.
     fun threadKey(appId: String) = fingerprint("thread", appId, scene.name, peer, sender)
+    // Group facts are explicitly shared with the group. Conversations still use the member-specific key.
+    fun roomKey(appId: String) = if (scene == Scene.DIRECT) threadKey(appId)
+        else fingerprint("thread", appId, scene.name, peer, "")
 
     fun replyBody(answer: String): JSONObject {
         require(answer.isNotBlank())

@@ -32,7 +32,7 @@ internal object CipherBox {
 }
 
 /** A key generated inside Android Keystore. Atomic files are private and excluded from backup. */
-internal class Vault(context: Context) : BookStorage, PluginStorage {
+internal class Vault(context: Context) : BookStorage, PluginStorage, SyncStorage {
     private val root = context.noBackupFilesDir
     private val alias = "roost.local.v1"
     private val keystore by lazy { KeyStore.getInstance("AndroidKeyStore").apply { load(null) } }
@@ -92,12 +92,22 @@ internal class Vault(context: Context) : BookStorage, PluginStorage {
     override fun write(book: Book) = set("ledger", book.encode())
     override fun readPlugins() = get("plugins")?.let(PluginState::decode)
     override fun writePlugins(state: PluginState) = set("plugins", state.encode())
+    override fun readLink() = get("computer")?.let(SyncBook::read)
+    @Synchronized
+    override fun writeLink(value: SyncBook?) {
+        if (value != null) set("computer", value.encode()) else {
+            val target = file("computer")
+            target.delete()
+            check(!target.baseFile.exists())
+        }
+    }
 
     @Synchronized
     fun delete() {
         file("settings").delete()
         file("ledger").delete()
         file("plugins").delete()
+        file("computer").delete()
         if (keystore.containsAlias(alias)) keystore.deleteEntry(alias)
         cached = null
     }

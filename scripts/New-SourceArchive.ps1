@@ -14,7 +14,7 @@ $fixed = @(
     'gradlew','gradlew.bat','gradle/wrapper/gradle-wrapper.jar','gradle/wrapper/gradle-wrapper.properties',
     'scripts/Verify-Apk.ps1','scripts/New-SourceArchive.ps1','scripts/Test-ColdLaunch.ps1',
     'scripts/PluginManifest.ps1','scripts/plugins.sha256',
-    'docs/安装与手机验收.md','docs/验证记录.md','docs/插件兼容性.md',
+    'docs/安装与手机验收.md','docs/验证记录.md','docs/插件兼容性.md','docs/电脑联动.md',
     'LICENSES/AGPL-3.0.txt','LICENSES/Apache-2.0.txt','LICENSES/DeepSeek-MIT.txt',
     'LICENSES/Roost-Personas-MIT.txt','LICENSES/QuickJS-MIT.txt'
 )

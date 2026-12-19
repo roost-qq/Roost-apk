@@ -1,0 +1,371 @@
+package io.github.roostqq.mobile
+
+import org.json.JSONArray
+import org.json.JSONObject
+import org.junit.Assert.*
+import org.junit.Assume.assumeTrue
+import org.junit.Test
+import java.io.File
+import java.io.IOException
+import java.net.InetSocketAddress
+import java.net.Proxy
+import java.net.Socket
+import java.net.SocketAddress
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.LinkedBlockingQueue
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicInteger
+
+private class LinkStore : SyncStorage {
+    var content: String? = null
+    var fail = false
+    override fun readLink() = content?.let { SyncBook.read(JSONObject(it)) }
+    override fun writeLink(value: SyncBook?) {
+        if (fail) throw IOException("simulated")
+        content = value?.encode()?.toString()
+    }
+}
+
+class MemoryLinkTest {
+    private val config = Config(Account("123456789", "test-appsecret"), Model(key = "test-model-key"))
+    private val peer = Computer("192.168.0.4", 19005, newLinkId(), newLinkId(),
+        fingerprint("bot", config.account.appId), config.model.contextKey)
+    private val store = LinkStore()
+    private var at = System.currentTimeMillis()
+    private val memory = LinkedMemory(store) { at }.apply { pair(peer) }
+    private val message = Incoming(Scene.DIRECT, "open_a", "open_a", "mobile-id", "手机上的上一句", null)
+    private val group = message.copy(scene = Scene.MENTION, peer = "room_a", messageId = "g-1")
+    private val book = Book(peer.account)
+    private fun turn(msg: Incoming = message, time: Long = at - 1) = Turn(msg.dedupeKey(config.account.appId),
+        msg.threadKey(config.account.appId), msg.scene, time, msg.text, Stage.SENT, "手机上的回复",
+        contextKey = config.model.contextKey, room = msg.roomKey(config.account.appId))
+    private fun fact(text: String, scope: Turn? = null) = Fact(fingerprint("linked-fact", scope?.room ?: "all",
+        text, at.toString()), scope?.room ?: "all", scope?.scene?.name ?: "ALL", text, at)
+    private fun response(facts: List<Fact> = emptyList(), turns: List<Turn> = emptyList(),
+                         ack: List<String> = emptyList(), declined: List<String> = emptyList()): JSONObject =
+        JSONObject().put("ok", true).put("facts", JSONArray(facts.map { it.encode() }))
+            .put("turns", JSONArray(turns.map {
+                it.encode().put("id", it.key).put("user", it.text)
+            })).put("ack", JSONArray(ack)).put("declined", JSONArray(declined)).put("clipped", 0)
+    private fun waitUntil(check: () -> Boolean) {
+        val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(8)
+        while (!check() && System.nanoTime() < deadline) Thread.sleep(10)
+        assertTrue("timed out", check())
+    }
+
+    @Test fun identifiersAreCompatibleWithTheDesktop() {
+        assertEquals("cDdUtvflmaxYF2uqJUaSYt3yYQBfS0G4QL69kONr3V0", peer.account)
+        assertEquals("GSFbS2fCf5YUQOhFzW3KtGhRou14-2hYlxebVk3wurs", fingerprint("linked-fact", "all", "早上喝茶 🍵", "1700000000000"))
+        assertEquals("kYgRxQykPvsjKdubSw4_9Njk6Q18M7nL2unh1QHc80g", turn().thread)
+        assertEquals("DN9pkwjTqFUSP2e3_3DT854nxI8Eo2-T6vvBcUgy2vc", turn(group).room)
+        assertEquals("fo6PklTqlFWQ62QyPpqb4MTI2hB8h8B6tEClFG2oX-E", turn(group).thread)
+        assertEquals(turn().thread, turn().room)
+        assertNotEquals(turn(group).thread, turn(group.copy(sender = "other")).thread)
+    }
+
+    @Test fun invitationAcceptsQrOrPrintedGroupsAndRejectsOtherNetworks() {
+        val key = "1234 5678 9ABC DEFG HJKM · 000123"
+        val qr = Invitation.parse("ROOST1:192.168.0.4:19005:123456789ABCDEFGHJKM:000123")
+        assertEquals(qr, Invitation.parse("192.168.0.4：19005：" + key.lowercase()))
+        assertFalse(qr.toString().contains(qr.code))
+        for (ip in listOf("10.0.2.2","172.16.0.1","172.31.255.1","192.168.1.1")) assertTrue(lanAddress(ip))
+        for (ip in listOf("localhost", "127.0.0.1","172.15.0.1","172.32.0.1","::1","10.0.0.01",
+            "172.23.0.256","10.0.0.1.example", "https://192.168.1.1", "0.0.0.0", "8.8.8.8", "224.2.2.1")) {
+            assertFalse(lanAddress(ip))
+            assertThrows(Problem::class.java) { Invitation.parse("$ip:4000:$key") }
+        }
+        for (port in listOf("0", "80", "443", "1024", "65536", "a", "002000"))
+            assertThrows(Problem::class.java) { Invitation.parse("10.0.2.2:$port:$key") }
+        assertThrows(Problem::class.java) { Invitation.parse("10.0.2.2:9000:123456") }
+        assertThrows(IllegalArgumentException::class.java) {
+            LinkTransport { error("must reject before connecting") }.pair(qr.copy(ip = "8.8.8.8"), config)
+        }
+    }
+
+    @Test fun onlyMatchingDeliveredTextLeavesThePhone() {
+        val local = turn()
+        val rows = listOf(local, turn(group), turn(group).copy(room = ""),
+            turn(time = at - 1_800_001), local.copy(contextKey = "plugin:echo"), local.copy(contextKey = "scoped"),
+            local.copy(fromDesktop = true), local.copy(answer = ""), local.copy(at = at + 180000),
+            local.copy(text = "a\u0000b"), local.copy(answer = "a\uD800")) +
+            Stage.entries.filterNot { it == Stage.SENT }.map { local.copy(stage = it) }
+        val payload = memory.request(memory.state!!, config, book.copy(turns = rows))
+        val json = payload.toString()
+        assertEquals(2, payload.getJSONArray("turns").length())
+        for (raw in listOf("open_a", "mobile-id", "room_a", "test-appsecret", "test-model-key", config.account.appId,
+            "plugin:echo", "scoped", config.model.prompt, "contextKey", "stats", "hint")) assertFalse(json.contains(raw))
+        assertFalse(peer.toString().contains(peer.token))
+        val bare = config.copy(rules = Rules(history = false))
+        assertEquals(0, memory.request(memory.state!!, bare, book.copy(turns = rows)).getJSONArray("turns").length())
+        val many = (0..14).map { turn(message.copy(messageId = "q$it")) }
+        assertEquals(5, memory.request(memory.state!!, config, book.copy(turns = many)).getJSONArray("turns").length())
+        assertThrows(IllegalArgumentException::class.java) { memory.request(memory.state!!, config, book.copy(account = "other")) }
+    }
+
+    @Test fun acknowledgementsSurviveRetriesAndConcurrentEditsAndArchiveUsesExactId() {
+        memory.add("all", "ALL", "记忆一")
+        val pending = memory.state!!
+        val first = pending.changes.single()
+        memory.add("all", "ALL", "记忆二")
+        assertTrue(memory.accept(pending, config, response(listOf(first.fact), ack = listOf(first.key))))
+        assertEquals(listOf("记忆二", "记忆一"), memory.state!!.visibleFacts().map { it.text })
+        val second = memory.state!!.changes.single()
+        assertEquals(second, store.readLink()!!.changes.single())
+        assertEquals(first.fact, store.readLink()!!.facts.single())
+        memory.archive(first.fact)
+        val remove = memory.state!!.changes.last()
+        assertEquals(first.fact.id, remove.wire().getString("id"))
+        assertFalse(remove.wire().has("text"))
+        assertEquals(listOf(second.fact), memory.state!!.visibleFacts())
+        assertThrows(IllegalArgumentException::class.java) {
+            memory.accept(memory.state!!, config, response(ack = listOf("unrelated")))
+        }
+        assertEquals(2, memory.state!!.changes.size)
+        memory.accept(memory.state!!, config, response(ack = listOf(remove.key), declined = listOf(second.key)))
+        assertTrue(memory.factsFor(config, turn()).isEmpty())
+        assertEquals(setOf(second.key), memory.state!!.declined)
+        memory.discardDeclined()
+        assertTrue(memory.state!!.visibleFacts().isEmpty())
+        assertTrue(memory.state!!.changes.isEmpty())
+    }
+
+    @Test fun diskOrProtocolErrorsDoNotReplaceTheLastGoodCopy() {
+        val old = memory.state!!
+        val value = fact("新事实")
+        store.fail = true
+        assertThrows(IOException::class.java) { memory.accept(old, config, response(listOf(value))) }
+        assertSame(old, memory.state)
+        store.fail = false
+        val broken = listOf(response(listOf(value.copy(text = "被修改"))),
+            response(listOf(value, value)), response(turns = listOf(turn().copy(room = newLinkId()))),
+            response(turns = listOf(turn(), turn())), response(turns = listOf(turn(time = at + 160000))))
+        for (record in broken) {
+            assertTrue(runCatching { memory.accept(old, config, record) }.isFailure)
+            assertSame(old, memory.state)
+        }
+        assertThrows(Problem::class.java) { memory.add("all", "ALL", "两行\n文字") }
+        assertThrows(Problem::class.java) { memory.add("bad", "DIRECT", "跨会话") }
+    }
+
+    @Test fun onlyMatchingChatAndProfileUseMemoryAndClearIsABarrier() {
+        val direct = turn()
+        val one = turn(group)
+        val another = turn(group.copy(sender = "other", messageId = "g-2"))
+        val facts = listOf(fact("通用"), fact("本群", one), fact("私聊", direct))
+        val remote = listOf(direct, one)
+        memory.accept(memory.state!!, config, response(facts, remote))
+        assertEquals(listOf("私聊", "通用"), memory.factsFor(config, direct))
+        assertEquals(listOf("本群", "通用"), memory.factsFor(config, another))
+        assertTrue(memory.factsFor(config, direct.copy(contextKey = "other-profile")).isEmpty())
+        assertTrue(memory.factsFor(config.copy(rules = Rules(context = false)), direct).isEmpty())
+        assertTrue(memory.remote(config.copy(model = config.model.copy(prompt = "another"))).isEmpty())
+        val ledger = Ledger(MemoryBook(), now = { at }).apply { open(config) }
+        val copy = LinkedMemory(store) { at }.apply { open(config) }
+        assertEquals(2, copy.remote(config).size)
+        assertTrue(copy.remote(config).all { it.fromDesktop })
+        assertTrue(ledger.context(direct, copy.remote(config)).isEmpty())
+        assertTrue(ledger.context(another, copy.remote(config)).isEmpty())
+        assertTrue(ledger.context(one.copy(key = newLinkId(), room = newLinkId()), copy.remote(config)).isEmpty())
+        assertEquals(1, ledger.context(one.copy(key = newLinkId()), copy.remote(config)).size)
+        assertTrue(ledger.book.turns.isEmpty() && ledger.book.seen.isEmpty())
+        assertEquals(0, ledger.book.stats.incoming)
+        val pending = memory.state!!
+        memory.clearTurns()
+        assertFalse(memory.accept(pending, config, response(facts, remote)))
+        memory.accept(memory.state!!, config, response(facts, remote))
+        assertTrue(memory.remote(config).isEmpty())
+        assertEquals(3, memory.state!!.facts.size)
+        memory.open(config.copy(account = Account("123450", "other")))
+        assertNull(memory.state)
+        assertNull(store.readLink())
+    }
+
+    @Test fun contextExpiresAndDisabledHistoryDoesNotReimportOldTurns() {
+        val desktop = turn()
+        memory.accept(memory.state!!, config, response(turns = listOf(desktop)))
+        at += 1_800_001
+        assertTrue(memory.remote(config).isEmpty())
+        memory.open(config)
+        assertTrue(store.readLink()!!.turns.isEmpty())
+        memory.accept(memory.state!!, config, response(turns = listOf(turn())))
+        memory.open(config.copy(rules = Rules(history = false)))
+        assertTrue(memory.state!!.turns.isEmpty())
+        assertEquals(at, memory.state!!.since)
+    }
+
+    @Test fun importedHistoryReachesAnActualReplyWithoutTriggeringAReplayOrWritingThePromptIntoHistory() {
+        val ledger = Ledger(MemoryBook(), now = { at }).apply { open(config) }
+        val desktop = turn(message.copy(messageId = "desktop", text = "电脑问句")).copy(answer = "电脑答句")
+        memory.accept(memory.state!!, config, response(listOf(fact("通用"), fact("群秘密", turn(group)),
+            fact("私聊事实", desktop)), listOf(desktop)))
+        val sent = LinkedBlockingQueue<String>()
+        val questions = LinkedBlockingQueue<String>()
+        val histories = LinkedBlockingQueue<List<Exchange>>()
+        val systems = LinkedBlockingQueue<String>()
+        val api = object : AccountApi {
+            override fun ticket(resume: Boolean) = error("no login")
+            override fun send(message: Incoming, text: String): Receipt { sent.add(text); return Receipt.SENT }
+        }
+        val writer = object : Writer {
+            override fun generate(message: String, context: List<Exchange>, testing: Boolean, system: String?): String {
+                questions.add(message)
+                histories.add(context)
+                systems.add(system ?: "")
+                return "测试回复"
+            }
+        }
+        ReplyPump(config, api, writer, ledger, { fail("storage") }, now = { at }, linked = memory).use {
+            assertTrue(sent.isEmpty())
+            it.receive(message)
+            it.receive(message)
+            waitUntil { ledger.book.turns.singleOrNull()?.stage == Stage.SENT }
+        }
+        assertEquals(listOf("测试回复"), sent.toList())
+        assertEquals(listOf(Exchange("电脑问句", "电脑答句")), histories.single())
+        assertEquals(config.model.prompt, systems.single())
+        assertTrue("私聊事实" in questions.single() && "通用" in questions.single() && "群秘密" !in questions.single())
+        assertTrue(questions.single().endsWith(message.text))
+        assertEquals(message.text, ledger.book.turns.single().text)
+        assertEquals(1, ledger.book.stats.incoming)
+    }
+
+    @Test fun autoRunsOnlyWhileActiveAndManualWorksWithAutomaticOff() {
+        val syncs = AtomicInteger()
+        val waits = AtomicInteger()
+        var gate = CountDownLatch(1)
+        val client = object : ComputerClient {
+            override fun pair(invitation: Invitation, config: Config) = peer
+            override fun send(computer: Computer, data: JSONObject): JSONObject {
+                when (data.getString("op")) {
+                    "wait" -> {
+                        waits.incrementAndGet()
+                        gate.await(4, TimeUnit.SECONDS)
+                        return JSONObject().put("ok", true).put("refresh", true)
+                    }
+                    "unlink" -> return JSONObject().put("ok", true)
+                }
+                syncs.incrementAndGet()
+                return response()
+            }
+            override fun cancel() { gate.countDown(); gate = CountDownLatch(1) }
+        }
+        LinkCoordinator(memory, { book }, { true }, {}, client).use { worker ->
+            worker.configure(config, false)
+            assertEquals(0, syncs.get())
+            worker.active(true)
+            waitUntil { waits.get() == 1 }
+            gate.countDown()
+            waitUntil { syncs.get() >= 2 }
+            worker.active(false)
+            memory.automatic(false)
+            worker.configure(config, true)
+            val count = syncs.get()
+            worker.localChange()
+            assertEquals(count, syncs.get())
+            worker.manual()
+            waitUntil { syncs.get() == count + 1 && !worker.syncing }
+            worker.unpair()
+            waitUntil { memory.state == null }
+        }
+    }
+
+    @Test fun staleNetworkReplyIsIgnoredAfterAConfigurationSwitchAndDeniedPermissionOpensNoSockets() {
+        val started = CountDownLatch(1)
+        val release = CountDownLatch(1)
+        val done = CountDownLatch(1)
+        var permitted = false
+        val client = object : ComputerClient {
+            override fun pair(invitation: Invitation, config: Config) = error("not expected")
+            override fun send(computer: Computer, data: JSONObject): JSONObject {
+                started.countDown()
+                release.await(3, TimeUnit.SECONDS)
+                done.countDown()
+                return response(listOf(fact("迟到的旧数据")))
+            }
+            override fun cancel() = Unit
+        }
+        LinkCoordinator(memory, { book }, { permitted }, {}, client).use { worker ->
+            worker.configure(config, true)
+            worker.manual()
+            assertTrue("本地网络" in worker.message)
+            assertEquals(1L, started.count)
+            permitted = true
+            worker.manual()
+            assertTrue(started.await(3, TimeUnit.SECONDS))
+            worker.configure(null, false)
+            memory.unpair()
+            release.countDown()
+            assertTrue(done.await(3, TimeUnit.SECONDS))
+        }
+        assertNull(store.content)
+    }
+
+    /** Optional real TLS interop. Only a test socket redirects the private emulator address to loopback. */
+    @Test fun actualDesktopAndAndroidExchangePinnedTlsFramesInBothDirections() {
+        val fixture = System.getenv("ROOST_LINK_TEST_PEER")
+        val node = System.getenv("ROOST_LINK_TEST_NODE")
+        assumeTrue("Provide Node 24 and the desktop fixture to run interop", !fixture.isNullOrBlank() && !node.isNullOrBlank())
+        require(File(fixture!!).isFile && File(node!!).isFile)
+        val pc = ProcessBuilder(node, fixture, "--memory-link-stdio").redirectError(ProcessBuilder.Redirect.INHERIT).start()
+        try {
+            val input = pc.inputStream.bufferedReader()
+            val output = pc.outputStream.bufferedWriter()
+            fun command(action: String): JSONObject {
+                output.write(action + "\n")
+                output.flush()
+                return JSONObject(input.readLine())
+            }
+            val invite = Invitation.parse(input.readLine())
+            val client = LinkTransport {
+                object : Socket(Proxy.NO_PROXY) {
+                    override fun connect(endpoint: SocketAddress, timeout: Int) {
+                        check(endpoint is InetSocketAddress && endpoint.address.hostAddress == "10.0.2.2")
+                        super.connect(InetSocketAddress("127.0.0.1", endpoint.port), timeout)
+                    }
+                }
+            }
+            val badPin = invite.copy(pin = if (invite.pin.startsWith("0")) "1" + invite.pin.drop(1) else "0" + invite.pin.drop(1))
+            assertTrue(runCatching { client.pair(badPin, config) }.isFailure)
+            assertFalse(command("status").getBoolean("paired"))
+            assertThrows(Problem::class.java) { client.pair(invite, config.copy(account = Account("9999999", "wrong"))) }
+            val connected = client.pair(invite, config)
+            assertTrue(command("desktop").getBoolean("paired"))
+            assertThrows(Problem::class.java) {
+                client.send(connected.copy(token = newLinkId()), connected.envelope("sync").put("token", newLinkId()))
+            }
+            val mobile = LinkedMemory(LinkStore()).apply { pair(connected) }
+            mobile.add("all", "ALL", "手机新增事实")
+            val local = book.copy(turns = listOf(turn()))
+            fun sync(): JSONObject {
+                val pre = mobile.state!!
+                val reply = client.send(connected, mobile.request(pre, config, local))
+                assertTrue(mobile.accept(pre, config, reply))
+                return reply
+            }
+            sync()
+            assertTrue(mobile.state!!.changes.isEmpty())
+            assertEquals(4, mobile.state!!.facts.size)
+            assertEquals("电脑上的回复", mobile.remote(config).single().answer)
+            assertEquals(setOf("手机新增事实", "桌面通用事实 🍵", "桌面私聊事实"), mobile.factsFor(config, turn()).toSet())
+            assertTrue(command("status").getBoolean("hasPhoneTurn"))
+            val revision = sync().getString("revision")
+            command("edit")
+            assertTrue(client.send(connected, connected.envelope("wait").put("revision", revision)).getBoolean("refresh"))
+            sync()
+            assertTrue(mobile.state!!.facts.any { it.text == "电脑新增事实" })
+            mobile.archive(mobile.state!!.facts.single { it.text == "手机新增事实" })
+            sync()
+            assertEquals("手机新增事实", command("status").getJSONArray("archived").getString(0))
+            assertFalse(mobile.state!!.facts.any { it.text == "手机新增事实" })
+            command("clear")
+            sync()
+            assertTrue(mobile.remote(config).isEmpty())
+            assertFalse(command("status").getBoolean("hasPhoneTurn"))
+            assertTrue(client.send(connected, connected.envelope("unlink")).getBoolean("ok"))
+            assertFalse(command("status").getBoolean("paired"))
+        } finally {
+            pc.outputStream.close()
+            if (!pc.waitFor(3, TimeUnit.SECONDS)) pc.destroyForcibly()
+        }
+    }
+}

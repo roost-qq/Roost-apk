@@ -11,7 +11,7 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-private fun moment(at: Long, none: String = "暂无记录"): String {
+internal fun moment(at: Long, none: String = "暂无记录"): String {
     if (at <= 0L) return none
     val format = if (dayOf(at) == dayOf(System.currentTimeMillis())) "HH:mm:ss" else "MM-dd HH:mm"
     return SimpleDateFormat(format, Locale.CHINA).format(Date(at))
@@ -90,7 +90,7 @@ internal fun MainActivity.home() = with(ui) {
 
     body.section("最近会话", end = "查看全部") { go(Page.CHATS) }
     val recent = body.card(1, 14)
-    val turns = book.turns.distinctBy { it.thread }.take(3)
+    val turns = app.displayedTurns().distinctBy { it.thread }.take(3)
     if (!config.rules.history) {
         recent.option(R.drawable.ic_lock, "本机会话已关闭", "仍然统计收发数量，不保留文字。") { configure(2) }
     } else if (turns.isEmpty()) {
@@ -111,7 +111,7 @@ private fun MainActivity.threadRows(parent: LinearLayout, list: List<Turn>) = wi
         head.label(turn.name(), 15, ink, true, weight = 1f, lines = 1)
         if (bigType) details.label(moment(turn.at), 12, dim, top = 4) else head.label(moment(turn.at), 12, dim)
         details.label(turn.preview(), 14, sub, top = 5, lines = 2)
-        details.label(turn.stage.label, 12, if (turn.stage == Stage.SENT) accent else amber, top = 5)
+        details.label(if (turn.fromDesktop) "来自电脑" else turn.stage.label, 12, if (turn.stage == Stage.SENT) accent else amber, top = 5)
         row.tap {
             route.thread = turn.thread
             go(Page.THREAD)
@@ -128,13 +128,13 @@ internal fun MainActivity.chats() = with(ui) {
         return@with
     }
     body.tabs(listOf("全部", "私聊", "群 @"), route.filter, 2) { route.filter = it; draw() }
-    val filtered = app.ledger.book.turns.filter {
+    val filtered = app.displayedTurns().filter {
         route.filter == 0 || (route.filter == 1 && it.scene == Scene.DIRECT) || (route.filter == 2 && it.scene == Scene.MENTION)
     }
     val items = filtered.distinctBy { it.thread }
     if (items.isEmpty()) {
         body.hero("暂无会话", "来一条私聊或群 @ 后，就能看到收发结果。", top = 15)
-        body.label("只显示这台手机接收的消息，不同步 QQ 的历史记录。", 13, dim, top = 14, center = true)
+        body.label("只显示机器人接收的消息，不读取个人 QQ 聊天记录。", 13, dim, top = 14, center = true)
         body.link("查看连接诊断") { go(Page.DIAGNOSTICS) }
     } else {
         body.label("以本机代号区分会话。群内不同成员分开显示。", 13, dim, top = 15)
@@ -145,12 +145,18 @@ internal fun MainActivity.chats() = with(ui) {
 }
 
 internal fun MainActivity.thread() = with(ui) {
-    val turns = app.ledger.book.turns.filter { it.thread == route.thread }.reversed()
+    val turns = app.displayedTurns().filter { it.thread == route.thread }.reversed()
     if (turns.isEmpty()) {
         body.label("这段会话已清理。", 15, sub, top = 20, center = true)
         return@with
     }
     body.label(turns.last().name(), 14, sub, true, 5, center = true)
+    val last = turns.last()
+    if (app.linked.state != null && last.factRoom().isNotEmpty()) {
+        body.link(if (last.scene == Scene.DIRECT) "管理这段私聊的记忆" else "管理本群共享记忆") {
+            openFacts(last.factRoom(), last.scene.name)
+        }
+    }
     for (turn in turns) {
         body.label(moment(turn.at), 12, dim, top = 19, center = true)
         val inbound = body.row(9)
@@ -170,7 +176,7 @@ internal fun MainActivity.thread() = with(ui) {
             else -> null
         }
         if (via != null) statusRow.label("$via  ·  ", 12, sub)
-        statusRow.label(turn.stage.label, 12, if (turn.stage == Stage.SENT) accent else amber)
+        statusRow.label(if (turn.fromDesktop) "来自电脑" else turn.stage.label, 12, if (turn.stage == Stage.SENT) accent else amber)
         if (turn.hint.isNotEmpty()) body.notice(turn.hint, 1, 5)
     }
 }
@@ -195,6 +201,13 @@ internal fun MainActivity.options() = with(ui) {
     }
     body.section("运行与数据")
     val prefs = body.card(top = 10, padding = 16)
+    prefs.option(R.drawable.ic_computer, "电脑联动", app.linked.state?.let {
+        if (config == null || !it.computer.matches(config)) "联动已暂停 · 请检查配对时的人设"
+        else if (it.changes.isNotEmpty()) "有 " + it.changes.size + " 项更改待同步"
+        else if (!it.computer.automatic) "手动同步  ·  " + moment(it.last, "等待首次同步")
+        else "自动同步  ·  " + moment(it.last, "等待首次同步")
+    } ?: "配对 Roost Desktop，同步长期记忆和近期对话") { go(Page.COMPUTER) }
+    prefs.rule(52)
     prefs.option(R.drawable.ic_battery, "后台运行", if (notificationsOn()) "通知已开启" else "查看通知和省电设置") { go(Page.BACKGROUND) }
     prefs.rule(52)
     prefs.option(R.drawable.ic_refresh, "连接诊断", "检查连接、收信和发送结果") { go(Page.DIAGNOSTICS) }
@@ -271,6 +284,8 @@ internal fun MainActivity.privacy() = with(ui) {
     policy.option(R.drawable.ic_plugins, "手机插件", "仅运行随安装包提供的代码。插件开关、知识库、战绩和绑定加密保存在本机。开启知识库后，机器人收到查询时会把匹配的原文回复给对方。")
     policy.rule(52)
     policy.option(R.drawable.ic_clock, "保留范围", "可保存最近 120 次收发。为防重发，还会保留有限的不可逆消息摘要、时间与统计。不会读取手机 QQ 的其他聊天。")
+    policy.rule(52)
+    policy.option(R.drawable.ic_computer, "电脑联动", "主动配对后，两端在局域网内加密交换长期事实和最近 30 分钟内的文字问答。启用上下文时，模型会收到相关记忆。解绑会清除本机联动数据，电脑原有记忆仍保留。")
     val actions = body.card()
     actions.option(R.drawable.ic_personas, "清除人设缓存", "保留已选人设和自定义设定，其他已下载的人设需要重新联网获取") {
         if (working() || app.busy) return@option

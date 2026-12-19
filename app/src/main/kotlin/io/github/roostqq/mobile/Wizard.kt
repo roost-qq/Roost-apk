@@ -374,7 +374,7 @@ private fun MainActivity.rulesForm(d: Draft) = with(ui) {
     if (d.model.provider != Provider.FIXED) {
         form.put(contextArea)
         contextArea.rule()
-        contextArea.switchRow("关联上下文", "附带同一会话近 30 分钟内最多 5 轮对话", d.rules.context) {
+        contextArea.switchRow("关联上下文", "附带同一会话近 30 分钟内最多 5 轮对话。配对电脑后也会使用相关事实。", d.rules.context) {
             d.rules = d.rules.copy(context = it)
         }.tag = "context"
         contextArea.visibility = if (d.rules.history) View.VISIBLE else View.GONE
@@ -412,7 +412,7 @@ private fun MainActivity.storeDraft(d: Draft, start: Boolean) {
     val running = app.link.running
     val changedBot = previous != null && previous.account.appId != d.account.appId
     val dataRemoved = changedBot || (previous?.rules?.history == true && !d.rules.history &&
-        (app.ledger.book.turns.isNotEmpty() || app.plugins.state.bindings.isNotEmpty() || app.plugins.state.scores.isNotEmpty()))
+        (app.displayedTurns().isNotEmpty() || app.plugins.state.bindings.isNotEmpty() || app.plugins.state.scores.isNotEmpty()))
     fun commit() {
         if (app.busy) return
         app.save(updated, resume = running) { ok ->
@@ -427,6 +427,7 @@ private fun MainActivity.storeDraft(d: Draft, start: Boolean) {
         val message = listOfNotNull(
             if (changedBot) "更换机器人会清空本机会话并重置所有插件，包含知识库、战绩和专属人设绑定。"
             else if (dataRemoved) "关闭本机会话会清空之前的会话、上下文、战绩和专属人设绑定。" else null,
+            if (changedBot && app.linked.state != null) "本机还将清除电脑配对和待同步更改。请在原电脑上解除配对。" else null,
             if (running) "保存后会重新连接 QQ，正在处理的回复可能中断。" else null,
         ).joinToString("\n")
         ask("保存这些修改？", message, "确认保存") { commit() }

@@ -1,10 +1,22 @@
 # Roost Android
 
-[**下载 Android 安装包**](https://github.com/roost-qq/Roost-apk/releases/download/v0.1.0-alpha.4/roost-android-0.1.0-alpha.4-universal.apk) · [发布页](https://github.com/roost-qq/Roost-apk/releases/tag/v0.1.0-alpha.4) · [安装与手机验收](docs/安装与手机验收.md) · [插件兼容性](docs/插件兼容性.md) · [验证记录](docs/验证记录.md) · [SHA-256 校验值](https://github.com/roost-qq/Roost-apk/releases/download/v0.1.0-alpha.4/SHA256SUMS.txt)
+## 下载与安装 · 0.1.0-alpha.5
 
-Android 10 及以上的 QQ 官方机器人客户端。当前源码对应内测版 `0.1.0-alpha.4`，包名为 `io.github.roostqq.mobile`。手机直接连接 QQ 官方网关，也直接调用你选择的模型。电脑关机后可以继续工作，手机仍须保持联网。可下载[配套源码包](https://github.com/roost-qq/Roost-apk/releases/download/v0.1.0-alpha.4/Roost-Android-0.1.0-alpha.4-source.zip)复现构建。
+[**下载 Android 安装包**](https://github.com/roost-qq/Roost-apk/releases/download/v0.1.0-alpha.5/roost-android-0.1.0-alpha.5-universal.apk) · [发布页](https://github.com/roost-qq/Roost-apk/releases/tag/v0.1.0-alpha.5) · [安装与手机验收](docs/安装与手机验收.md) · [插件兼容性](docs/插件兼容性.md) · [验证记录](docs/验证记录.md) · [SHA-256 校验值](https://github.com/roost-qq/Roost-apk/releases/download/v0.1.0-alpha.5/SHA256SUMS.txt)
 
-**已有用户直接打开 `roost-android-0.1.0-alpha.4-universal.apk`，选择「更新」，保留应用数据。** 原来的角色设定会保留，插件默认关闭。首次使用建议先用固定回复确认私聊和群 @ 能够收发，再配置模型。机器人凭据只在手机上填写。
+适用于 Android 10 及以上，包名为 `io.github.roostqq.mobile`。手机直接连接 QQ 官方网关，也直接调用你选择的模型。[下载本版源码包](https://github.com/roost-qq/Roost-apk/releases/download/v0.1.0-alpha.5/Roost-Android-0.1.0-alpha.5-source.zip)。
+
+**已有用户直接打开新版 APK，选择「更新」，保留原应用和数据。** 首次使用建议先用固定回复确认私聊和群 @ 能够收发，再配置模型。机器人凭据在两端各自填写。
+
+## 电脑联动
+
+新增[电脑联动](docs/电脑联动.md)，配套 [Roost Desktop 0.3.0-beta.3](https://github.com/roost-qq/Roost-Desktop/releases/tag/v0.3.0-beta.3)（内核 `2026121901`）。只想同步记忆时，手机向导可选「先保存，稍后启动」。
+
+1. 在同一可信局域网内，两端配置同一机器人。电脑进入 **设置 → 设置概览 → 手机联动**，点 **配对手机**。
+2. 手机进入 **设置 → 电脑联动**，扫码或手动输入，在手机核对地址后点 **配对并同步**。
+3. 配对后，手机打开 Roost 或运行机器人服务时，会双向同步长期事实和近 30 分钟内已送达的文字问答。可点 **立即同步**，也可暂停或解除配对。电脑关机不影响手机独立收发。
+
+**同一机器人只在一端开启自动回复。** 每个群成员的问答单独匹配。通用事实对所有会话可用，请把个人资料放在对应私聊中。联动默认关闭。只有在扫码时才需要相机权限，Android 17 还可能请求访问本地网络。
 
 ## 手机插件
 
@@ -29,7 +41,7 @@ Android 10 及以上的 QQ 官方机器人客户端。当前源码对应内测�
 - 只订阅官方机器人私聊及群 @ 的文字回复。支持固定文案、DeepSeek 官方 API 和自定义 HTTPS Chat Completions。模型列表按需读取，可手填 ID，测试模型会用少量额度。
 - 工作台显示连接状态、今日数量、最近会话，设置里有连接诊断、后台运行指引和本机数据管理。群成员的模型上下文各自隔离。
 - 前台服务从用户点击启动开始运行，显示通知，可从通知或工作台停止。连接断开时会退避重试并尝试恢复有效会话。Android 可能因深度休眠、内存或厂商限制中断后台服务。强制停止或重启手机后须手动重新启动。
-- 支持一个机器人。当前没有任意第三方脚本安装、桌面工作区、自动更新、开机自启、多媒体理解或个人 QQ 消息抓取。与 Windows 客户端的配置和数据互相独立。
+- 支持一个机器人。当前没有任意第三方脚本安装、桌面工作区、自动更新、开机自启、多媒体理解或个人 QQ 消息抓取。配置和密钥只保留在各自设备，联动仅同步指定记忆。
 
 ## 开发与构建
 
@@ -43,6 +55,7 @@ Android 10 及以上的 QQ 官方机器人客户端。当前源码对应内测�
 - 演练变体为 `app/build/outputs/apk/debug/app-debug.apk`，包名带 `.lab`，无 INTERNET 权限，网关、扫码、模型和发信均由内存模拟。只填虚构内容，勿拿它做真实验收。与正式包可并行安装。
 - 在演练变体中，可输入测试 AppID `112233445`，AppSecret 和 API Key 可使用任意简单的虚构值。`wrong` 用于模拟授权失败。扫码方式会在本机生成测试任务并模拟确认，无须真的扫码或跳转。
 - 使用 JDK 上的测试任务覆盖公共业务代码。HTTP 和 WebSocket 集成用例只访问本机回环服务器。Android 系统密钥、通知和界面还需用设备验证。见 [验证记录](docs/验证记录.md)。
+- 双端协议测试需设置 `ROOST_LINK_TEST_NODE` 为 Node.js 24 可执行文件的完整路径，`ROOST_LINK_TEST_PEER` 为配套桌面源码中 `upstream/dsh-roost/test/fixtures/memory-link-peer.mjs` 的完整路径，再执行 `.\gradlew.bat :app:testDebugUnitTest --rerun-tasks`。此项使用回环接口、临时证书和虚构会话。未提供这两个变量时会跳过该项。
 - 默认测试会校验内置目录和 9 份原文。需复核本次随包目录的全部 349 份原文时，把环境变量 `ROOST_PERSONA_CHECKOUT` 指向[对应版本](https://github.com/roost-qq/dsh-roost-personas/tree/4cc4b538528c5e5ff765b2c63c85c88c7ffcb6d9)的本地仓库根目录，执行 `.\gradlew.bat :app:testDebugUnitTest --rerun-tasks`。测试本身不会下载仓库。
 
 - 插件测试直接运行 APK 内采用的 JavaScript 文件。可选设置 `ROOST_PLUGIN_CHECKOUT` 为[插件仓库固定版本](https://github.com/roost-qq/qq-bot-roost-plugins/tree/4aad6d5348d596c27cf2dadc102641c8e5313a07)的本地根目录，附加核对 11 份原版源码。演练包在重连后按启动时已开启的插件追加模拟指令，每条重复投递一次来检查去重。知识库演练请填入含 `roost` 的示例资料。
@@ -54,7 +67,7 @@ Android 10 及以上的 QQ 官方机器人客户端。当前源码对应内测�
 在 Windows 上使用 PowerShell 7，运行以下脚本可检查本次签名包的包名、版本、权限清单、调试标记、DEX、对齐和证书。请把参数中的 APK 路径换为实际位置。下方指纹为这次内测的公开签名证书摘要，使用其他签名时按需替换。文件校验值见交付目录内的 SHA256SUMS.txt。
 
 ```powershell
-.\scripts\Verify-Apk.ps1 -Apk .\roost-android-0.1.0-alpha.4-universal.apk -ExpectedCertificate 5fecdd27a774b66037cbbf76d48e770119492163af225625a6c4ee09d9cb9ce4
+.\scripts\Verify-Apk.ps1 -Apk .\roost-android-0.1.0-alpha.5-universal.apk -ExpectedCertificate 5fecdd27a774b66037cbbf76d48e770119492163af225625a6c4ee09d9cb9ce4
 ```
 
 可运行 `./scripts/New-SourceArchive.ps1 -Destination ./Roost-Android-source.zip` 将工程输入文件按清单打包，并逐项校验 ZIP 内的 SHA-256。输出文件名需要尚未被占用。归档不包含本机密钥、测试截图、构建输出和开发缓存。
@@ -64,7 +77,7 @@ Android 10 及以上的 QQ 官方机器人客户端。当前源码对应内测�
 用 Windows PowerShell 7 和独立的 Android SDK 测试模拟器。AVD 名称应为 Roost 加 API 级别，例如 `Roost35`。在该模拟器安装待测的签名 APK 后执行以下命令，并按实际设备修改序列号、ADB 服务端口和本地文件路径。测试会反复停止并重启该应用，请只在没有真实凭据的专用模拟器上运行。
 
 ```powershell
-.\scripts\Test-ColdLaunch.ps1 -Serial emulator-5578 -AdbPort 5068 -Apk .\roost-android-0.1.0-alpha.4-universal.apk -Runs 3 -Page Wizard
+.\scripts\Test-ColdLaunch.ps1 -Serial emulator-5578 -AdbPort 5068 -Apk .\roost-android-0.1.0-alpha.5-universal.apk -Runs 3 -Page Wizard
 ```
 
 未配置时使用 `-Page Wizard`，已保存合成配置时使用 `-Page Home`。脚本比对设备内与本地的 APK 摘要，每轮检查新进程、前台 Activity、目标页面的可见控件和独立崩溃缓冲区。旧版本即使已经崩溃，启动命令也可能返回成功。脚本不会清数据、填写凭据或打印完整窗口内容。
@@ -81,12 +94,14 @@ Android 10 及以上的 QQ 官方机器人客户端。当前源码对应内测�
 | BotService、Gateway、Protocol | 前台通知，网络变更，网关心跳、恢复与事件过滤 |
 | QqApi、ModelApi、ReplyPump | 凭据缓存、模型与固定文案、限流和按会话排序 |
 | RoostApp、Ledger、Vault | 任务生命周期、去重、统计、加密存储与清理 |
+| ComputerScreen、LinkScannerActivity、LinkCoordinator、LinkTransport、MemoryLink | 配对、扫码、手动和自动同步、局域网 TLS 传输、记忆范围与离线更改 |
 | PluginScreen、PluginHost、PluginCommands、PluginEngine | 统一插件列表、按会话管理、命令分派和本地 JavaScript 运行环境 |
 | app/src/debug | 仅用于隔离演练的 LabApp 和权限清单 |
 | app/src/test | 断言协议、接口、存储、并发与重连行为的本机测试 |
 
 ## 数据边界
 
+- 电脑联动仅连接用户配对的局域网地址，使用 TLS 1.3 和设备证书绑定。联动副本独立加密保存。选择在线模型且开启关联上下文时，相关记忆会随请求发给模型服务商。配对、清理及设备切换请见[电脑联动](docs/电脑联动.md)。
 - AppSecret 仅发往 QQ 官方换取短期凭据。模型 API Key 只发往所选模型接口。正式包不允许明文 HTTP，不跟随服务端重定向，不把远端返回的原始错误正文显示为提示。
 - 默认会在私有目录保存最近 120 次收发。启用关联上下文时仅取同一会话、同一人设版本最近 30 分钟内最多 5 轮成功对话。切换人设会保留旧会话及防重复记录。关闭会话保存会清空已有文字并停用上下文，统计、消息摘要及限流所需时间仍会保留。去重保留最多 1024 条摘要，新消息到达时过滤超过 24 小时的记录。
 - 使用 Android Keystore 的 AES-256-GCM 和原子文件，排除系统备份。密钥和会话页限制截图，系统键盘、剪贴板和已登录的第三方应用仍需用户自行信任。不会索取通讯录、相册、无障碍、短信、通知读取或个人 QQ 密码。

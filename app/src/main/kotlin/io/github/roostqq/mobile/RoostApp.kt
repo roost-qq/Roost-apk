@@ -20,7 +20,35 @@ open class RoostApp : Application() {
             BundledPersonas(read(R.raw.persona_index), read(R.raw.persona_seed))
         }
     }
-    internal val ledger by lazy { Ledger(vault, changed = ::notifyLater) }
+    internal val ledger: Ledger by lazy {
+        Ledger(vault, changed = {
+            notifyLater()
+            main.post { if (ready && !busy) coordinator.localChange() }
+        })
+    }
+    internal val linked by lazy { LinkedMemory(vault) }
+    internal val coordinator by lazy { LinkCoordinator(linked, { ledger.book }, ::lanPermission, ::notifyLater) }
+    private var foreground = false
+    internal var linkReadError = false
+        private set
+
+    internal fun lanPermission() = android.os.Build.VERSION.SDK_INT < 37 ||
+        checkSelfPermission(android.Manifest.permission.ACCESS_LOCAL_NETWORK) == android.content.pm.PackageManager.PERMISSION_GRANTED
+
+    internal fun visible(value: Boolean) {
+        foreground = value
+        if (ready && !busy) coordinator.active(foreground || link.running)
+    }
+
+    internal fun displayedTurns(): List<Turn> {
+        val extra = config?.let(linked::remote).orEmpty()
+        if (extra.isEmpty()) return ledger.book.turns
+        return (ledger.book.turns + extra).distinctBy { it.key }.sortedByDescending { it.at }
+    }
+
+    private fun startSync() {
+        coordinator.configure(if (readError || linkReadError) null else config, foreground || link.running)
+    }
     internal val plugins by lazy {
         PluginHost(vault, PluginEngine { path ->
             assets.open("plugins/$path").bufferedReader(Charsets.UTF_8).use { it.readText() }
@@ -50,18 +78,21 @@ open class RoostApp : Application() {
 
     internal fun load() {
         if (busy) return
+        coordinator.configure(null, false)
         ready = false
         busy = true
         io.execute {
             val result = runCatching { vault.config().also { config ->
                 if (config != null) ledger.open(config)
                 plugins.open(config)
+                linkReadError = runCatching { linked.open(config) }.isFailure
             } }
             main.post {
                 config = result.getOrNull()
                 readError = result.isFailure
                 ready = true
                 busy = false
+                startSync()
                 val pending = onLoad.toList()
                 onLoad.clear()
                 pending.forEach { it() }
@@ -85,6 +116,7 @@ open class RoostApp : Application() {
     internal fun status(next: Link) {
         if (next.phase != Phase.ONLINE) lastPulse = 0L
         link = next
+        if (ready && !busy) coordinator.active(foreground || next.running)
         notifyLater()
     }
 
@@ -117,12 +149,14 @@ open class RoostApp : Application() {
         val cleaned = next.copy(model = next.model.clean(), rules = next.rules.copy(
             context = next.rules.history && next.rules.context && next.model.provider != Provider.FIXED))
         busy = true
+        coordinator.configure(null, false)
         if (link.running) stop()
         io.execute {
             val result = runCatching {
                 vault.save(cleaned)
                 ledger.open(cleaned)
                 plugins.open(cleaned)
+                linkReadError = runCatching { linked.open(cleaned) }.isFailure
             }
             main.post {
                 busy = false
@@ -132,6 +166,7 @@ open class RoostApp : Application() {
                     status(Link())
                     if (resume) start()
                 }
+                startSync()
                 complete(result.isSuccess)
                 notifyLater()
             }
@@ -151,19 +186,38 @@ open class RoostApp : Application() {
         }
     }
 
+    internal fun editLink(edit: LinkedMemory.() -> Unit, complete: (Result<Unit>) -> Unit) {
+        if (busy || coordinator.syncing) return complete(Result.failure(Problem("正在同步，请稍后再试。")))
+        busy = true
+        coordinator.configure(null, false)
+        io.execute {
+            val result = runCatching { linked.edit() }
+            main.post {
+                if (result.isSuccess) linkReadError = false
+                busy = false
+                startSync()
+                complete(result)
+                notifyLater()
+            }
+        }
+    }
+
     internal fun erase(all: Boolean, complete: (Boolean) -> Unit) {
         if (busy) return complete(false)
         busy = true
+        coordinator.configure(null, false)
         if (all && link.running) stop()
         io.execute {
             val result = runCatching {
                 if (all) {
                     personas.clear()
                     plugins.forget()
+                    linked.forget()
                     vault.delete()
                     // Old data cannot be used after the key is removed.
                     ledger.forget()
                 } else {
+                    linked.clearTurns()
                     plugins.clearHistory()
                     ledger.clearHistory()
                 }
@@ -173,8 +227,10 @@ open class RoostApp : Application() {
                 if (result.isSuccess && all) {
                     config = null
                     readError = false
+                    linkReadError = false
                     status(Link())
                 }
+                startSync()
                 complete(result.isSuccess)
                 notifyLater()
             }

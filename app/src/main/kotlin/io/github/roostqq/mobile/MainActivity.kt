@@ -26,7 +26,7 @@ import android.widget.Toast
 import java.util.concurrent.Executors
 import java.util.concurrent.RejectedExecutionException
 
-internal enum class Page { HOME, CHATS, PLUGINS, OPTIONS, THREAD, WIZARD, PERSONAS, PLUGIN_DETAIL, BACKGROUND, DIAGNOSTICS, PRIVACY }
+internal enum class Page { HOME, CHATS, PLUGINS, OPTIONS, THREAD, WIZARD, PERSONAS, PLUGIN_DETAIL, BACKGROUND, DIAGNOSTICS, PRIVACY, COMPUTER, FACTS }
 internal class Route {
     var page: Page? = null
     var from = Page.HOME
@@ -35,6 +35,11 @@ internal class Route {
     var editor: PluginEditor? = null
     var thread = ""
     var filter = 0
+    var pairing = PairingDraft()
+    var factsFrom = Page.COMPUTER
+    var factRoom = "all"
+    var factScene = "ALL"
+    var factLimit = 24
     var waitingForNotification = false
     var confirmStart = false
 }
@@ -55,12 +60,16 @@ class MainActivity : Activity() {
         if (started && route.page == Page.DIAGNOSTICS) draw(keep = true)
     }
     private var drawn = false
-    private var dialog: AlertDialog? = null
+    internal var dialog: AlertDialog? = null
     private var navCallback: Any? = null
     private val updated: () -> Unit = {
         if (started && (!drawn || app.readError || route.page in listOf(
-                Page.HOME, Page.CHATS, Page.OPTIONS, Page.THREAD, Page.DIAGNOSTICS, Page.PLUGINS
-            ))) draw(keep = drawn)
+                Page.HOME, Page.CHATS, Page.OPTIONS, Page.THREAD, Page.DIAGNOSTICS, Page.PLUGINS,
+                Page.COMPUTER, Page.FACTS
+            ) && !(route.page == Page.COMPUTER && route.pairing.manual &&
+                app.linked.state == null && !route.pairing.submitted))) {
+            draw(keep = drawn && !(route.page == Page.COMPUTER && route.pairing.submitted))
+        }
     }
 
     @Suppress("DEPRECATION")
@@ -105,6 +114,7 @@ class MainActivity : Activity() {
         super.onStart()
         started = true
         app.observe(updated)
+        app.visible(true)
         app.pulseObserver = heartbeatChanged
         if (!drawn || route.page !in listOf(Page.WIZARD, Page.PERSONAS) || app.readError) draw(keep = drawn)
         else if (route.page == Page.WIZARD) resumeBinding()
@@ -122,6 +132,7 @@ class MainActivity : Activity() {
     override fun onStop() {
         started = false
         app.detach(updated)
+        app.visible(false)
         if (app.pulseObserver === heartbeatChanged) app.pulseObserver = null
         super.onStop()
     }
@@ -164,6 +175,8 @@ class MainActivity : Activity() {
                 } else go(if (state.editing) Page.OPTIONS else Page.HOME)
             }
             Page.THREAD -> go(route.from)
+            Page.COMPUTER -> go(Page.OPTIONS)
+            Page.FACTS -> go(route.factsFrom)
             Page.DIAGNOSTICS, Page.PRIVACY, Page.BACKGROUND -> go(route.from)
             Page.PLUGIN_DETAIL -> {
                 val editor = route.editor
@@ -183,13 +196,14 @@ class MainActivity : Activity() {
 
     internal fun go(next: Page) {
         hideKeyboard()
+        if (next != Page.COMPUTER) route.pairing = PairingDraft()
         if (next != Page.PERSONAS) route.library = null
         if (next != Page.PLUGIN_DETAIL && next != Page.PERSONAS) route.editor = null
         if (next != Page.WIZARD && next != Page.PERSONAS) {
             route.wizard?.destroy()
             route.wizard = null
         }
-        if (next == Page.THREAD || next == Page.DIAGNOSTICS || next == Page.BACKGROUND || next == Page.PRIVACY)
+        if ((next == Page.THREAD && route.page != Page.FACTS) || next == Page.DIAGNOSTICS || next == Page.BACKGROUND || next == Page.PRIVACY)
             route.from = route.page?.takeIf { it in listOf(Page.HOME, Page.CHATS, Page.OPTIONS) } ?: Page.HOME
         route.page = next
         draw()
@@ -249,7 +263,7 @@ class MainActivity : Activity() {
         val page = route.page!!
         protect(page == Page.WIZARD || page == Page.THREAD || page == Page.CHATS ||
             page == Page.PLUGIN_DETAIL || (page == Page.PERSONAS && route.editor != null) ||
-            (page == Page.HOME && app.ledger.book.turns.isNotEmpty()))
+            page == Page.COMPUTER || page == Page.FACTS || (page == Page.HOME && app.displayedTurns().isNotEmpty()))
         if (page == Page.WIZARD && route.wizard == null) route.wizard = Draft(app.config)
         with(ui) {
             val maxWidth = dp(630).coerceAtMost(resources.displayMetrics.widthPixels)
@@ -290,6 +304,8 @@ class MainActivity : Activity() {
                 Page.PLUGINS -> "插件"
                 Page.PLUGIN_DETAIL -> route.editor?.plugin?.title ?: "插件详情"
                 Page.OPTIONS -> "设置"
+                Page.COMPUTER -> "电脑联动"
+                Page.FACTS -> "长期记忆"
                 Page.THREAD -> "会话详情"
                 Page.BACKGROUND -> "后台运行"
                 Page.PRIVACY -> "数据与隐私"
@@ -319,12 +335,14 @@ class MainActivity : Activity() {
                     home()
                 }
                 Page.CHATS -> {
-                    if (app.ledger.book.turns.isNotEmpty()) bar.link("清空", 0, sub) { confirmErase(false) }
+                    if (app.displayedTurns().isNotEmpty()) bar.link("清空", 0, sub) { confirmErase(false) }
                     chats()
                 }
                 Page.PLUGINS -> showPlugins(bar)
                 Page.PLUGIN_DETAIL -> route.editor?.let { showPlugin(it) }
                 Page.OPTIONS -> options()
+                Page.COMPUTER -> showComputer()
+                Page.FACTS -> showFacts()
                 Page.THREAD -> thread()
                 Page.DIAGNOSTICS -> diagnostics()
                 Page.PRIVACY -> privacy()
@@ -407,6 +425,13 @@ class MainActivity : Activity() {
     @Deprecated("Platform permission callback for API 29+")
     override fun onRequestPermissionsResult(code: Int, names: Array<out String>, results: IntArray) {
         super.onRequestPermissionsResult(code, names, results)
+        if (code == REQUEST_LINK && route.page == Page.COMPUTER) {
+            if (results.isNotEmpty() && results.all { it == PackageManager.PERMISSION_GRANTED }) continueLink()
+            else {
+                route.pairing.intent = null
+                toast("未获授权。可在应用权限中允许本地网络，或不用相机手动配对。")
+            }
+        }
         if (code == 103 && route.waitingForNotification) {
             if (hasWindowFocus() && started) {
                 route.waitingForNotification = false
@@ -424,10 +449,21 @@ class MainActivity : Activity() {
         }
     }
 
+    @Deprecated("Internal scanner result on Android 10+")
+    override fun onActivityResult(code: Int, result: Int, data: Intent?) {
+        super.onActivityResult(code, result, data)
+        if (code == REQUEST_SCAN && route.page == Page.COMPUTER && result == RESULT_OK) {
+            data?.getStringExtra("invitation")?.let { connectComputer(it) }
+        } else if (code == REQUEST_SCAN && route.page == Page.COMPUTER && data?.getBooleanExtra("manual", false) == true) {
+            route.pairing.manual = true
+            draw()
+        }
+    }
+
     internal fun confirmErase(all: Boolean) {
         ask(if (all) "重置 Roost？" else "清空本机会话？",
-            if (all) "将停止运行并删除本机的 QQ 凭据、模型设置、人设缓存、插件数据和会话。无法恢复。"
-            else "将清除会话、上下文、今日统计、骰子战绩和专属人设绑定。保留知识库资料，QQ 里的原消息不受影响。", if (all) "重置" else "清空") {
+            if (all) "将删除本机的凭据、模型设置、人设、插件、会话及联动数据。请在已配对的电脑上同步解除配对。无法恢复。"
+            else "将清除本机会话、同步问答、今日统计、骰子战绩和专属人设绑定。保留长期事实和知识库，电脑原会话与 QQ 消息不受影响。", if (all) "重置" else "清空") {
             app.erase(all) { good ->
                 if (isDestroyed) return@erase
                 if (!good) toast("未完成清理，请检查本机存储。")
