@@ -41,7 +41,7 @@ internal fun MainActivity.home() = with(ui) {
         Phase.ONLINE -> "机器人在线"
         Phase.STARTING -> "正在连接"
         Phase.RETRYING -> "正在重连"
-        Phase.ERROR -> "连接中断"
+        Phase.ERROR -> link.title
         Phase.STOPPED -> "已准备好"
     }
     val caption = when (link.phase) {
@@ -52,12 +52,15 @@ internal fun MainActivity.home() = with(ui) {
         }
         Phase.STARTING -> "正在验证凭据并订阅消息。"
         Phase.RETRYING -> "已暂停接收新消息。"
-        Phase.ERROR -> "查看下方提示，处理后再启动。"
+        Phase.ERROR -> if (link.takenOver) "已暂停自动重连，避免两台设备反复掉线。" else "查看下方提示，处理后再启动。"
         Phase.STOPPED -> "自动回复已停止，随时可以启动。"
     }
     body.hero(mainTitle, caption)
-    if (link.phase == Phase.ERROR || link.phase == Phase.RETRYING) body.notice(link.detail, if (link.phase == Phase.ERROR) 2 else 1)
+    if (link.phase == Phase.ERROR || link.phase == Phase.RETRYING) body.notice(
+        if (link.takenOver) "点“重新连接”即可在手机上接收消息，其他设备会下线。" else link.detail,
+        if (link.phase == Phase.ERROR && !link.takenOver) 2 else 1)
     if (link.running) {
+        if (link.canRetryNow) body.button("立即重连", 13) { app.service?.retryNow() }
         body.button("停止自动回复", 13, primary = false) { app.stop() }
     } else {
         body.button(if (link.phase == Phase.ERROR) "重新连接" else "启动自动回复", 13) { launchBot() }
@@ -234,6 +237,10 @@ internal fun MainActivity.diagnostics() = with(ui) {
     status.rule(52)
     status.option(R.drawable.ic_send, "最近一次已确认的回复", moment(stats.lastSent))
     if (stats.note.isNotBlank()) status.notice(stats.note, 1)
+    if (config != null && !app.readError) {
+        if (link.canRetryNow) body.button("立即重连", 13) { app.service?.retryNow() }
+        else if (!link.running) body.button("重新连接", 13) { launchBot() }
+    }
     body.section("按现象排查")
     val guide = body.card(10)
     guide.label("无法上线", 16, ink, true)
@@ -285,7 +292,7 @@ internal fun MainActivity.privacy() = with(ui) {
     policy.rule(52)
     policy.option(R.drawable.ic_clock, "保留范围", "可保存最近 120 次收发。为防重发，还会保留有限的不可逆消息摘要、时间与统计。不会读取手机 QQ 的其他聊天。")
     policy.rule(52)
-    policy.option(R.drawable.ic_computer, "电脑联动", "主动配对后，两端在局域网内加密交换长期事实和最近 30 分钟内的文字问答。启用上下文时，模型会收到相关记忆。解绑会清除本机联动数据，电脑原有记忆仍保留。")
+    policy.option(R.drawable.ic_computer, "电脑联动", "配对后加密同步长期事实和最近 30 分钟的文字问答。可选同步默认人格。模型会收到当前人格和启用的记忆。解绑清除联动副本，保留已应用的人格和电脑原有记忆。")
     val actions = body.card()
     actions.option(R.drawable.ic_personas, "清除人设缓存", "保留已选人设和自定义设定，其他已下载的人设需要重新联网获取") {
         if (working() || app.busy) return@option

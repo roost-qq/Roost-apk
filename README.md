@@ -1,16 +1,21 @@
 # Roost Android
 
-## 下载与安装 · 0.1.0-alpha.5
+## 0.1.0-alpha.6 · 人格同步与快捷重连
 
-[**下载 Android 安装包**](https://github.com/roost-qq/Roost-apk/releases/download/v0.1.0-alpha.5/roost-android-0.1.0-alpha.5-universal.apk) · [发布页](https://github.com/roost-qq/Roost-apk/releases/tag/v0.1.0-alpha.5) · [安装与手机验收](docs/安装与手机验收.md) · [插件兼容性](docs/插件兼容性.md) · [验证记录](docs/验证记录.md) · [SHA-256 校验值](https://github.com/roost-qq/Roost-apk/releases/download/v0.1.0-alpha.5/SHA256SUMS.txt)
+- **设置 → 电脑联动** 可选同步默认人格。配套桌面版 `0.3.0-beta.4`，先在电脑上允许，再在手机上选择「使用电脑人格」或「使用手机人格」。默认关闭。详见[联动指南](docs/电脑联动.md)。
+- 工作台和连接诊断提供快捷重连。普通断网会自动重试，显示「其他设备已接管」时，先停止另一端的自动回复，再点「重新连接」。
 
-适用于 Android 10 及以上，包名为 `io.github.roostqq.mobile`。手机直接连接 QQ 官方网关，也直接调用你选择的模型。[下载本版源码包](https://github.com/roost-qq/Roost-apk/releases/download/v0.1.0-alpha.5/Roost-Android-0.1.0-alpha.5-source.zip)。
+## 下载与安装
+
+[**下载 Android 安装包**](https://github.com/roost-qq/Roost-apk/releases/download/v0.1.0-alpha.6/roost-android-0.1.0-alpha.6-universal.apk) · [发布页](https://github.com/roost-qq/Roost-apk/releases/tag/v0.1.0-alpha.6) · [安装与手机验收](docs/安装与手机验收.md) · [插件兼容性](docs/插件兼容性.md) · [验证记录](docs/验证记录.md) · [SHA-256 校验值](https://github.com/roost-qq/Roost-apk/releases/download/v0.1.0-alpha.6/SHA256SUMS.txt)
+
+适用于 Android 10 及以上，包名为 `io.github.roostqq.mobile`。手机直接连接 QQ 官方网关，也直接调用你选择的模型。[下载本版源码包](https://github.com/roost-qq/Roost-apk/releases/download/v0.1.0-alpha.6/Roost-Android-0.1.0-alpha.6-source.zip)。
 
 **已有用户直接打开新版 APK，选择「更新」，保留原应用和数据。** 首次使用建议先用固定回复确认私聊和群 @ 能够收发，再配置模型。机器人凭据在两端各自填写。
 
 ## 电脑联动
 
-新增[电脑联动](docs/电脑联动.md)，配套 [Roost Desktop 0.3.0-beta.3](https://github.com/roost-qq/Roost-Desktop/releases/tag/v0.3.0-beta.3)（内核 `2026121901`）。只想同步记忆时，手机向导可选「先保存，稍后启动」。
+[电脑联动](docs/电脑联动.md)配套 [Roost Desktop 0.3.0-beta.4](https://github.com/roost-qq/Roost-Desktop/releases/tag/v0.3.0-beta.4)（内核 `2026121902`）。只想同步记忆时，手机向导可选「先保存，稍后启动」。
 
 1. 在同一可信局域网内，两端配置同一机器人。电脑进入 **设置 → 设置概览 → 手机联动**，点 **配对手机**。
 2. 手机进入 **设置 → 电脑联动**，扫码或手动输入，在手机核对地址后点 **配对并同步**。
@@ -28,7 +33,7 @@
 
 ## Roost 人设库
 
-打开「设置 → 人设库」，输入名称、标签或 ID，点开预览后选用。首次配置也能在「选择回复方式」里挑选人设，完成向导后生效。切回原文时，在人设库顶部选择「切回自定义设定」或「切回默认设定」。运行中确认切换会重连 QQ，正在生成的回复可能中断。
+打开「设置 → 人设库」，输入名称、标签或 ID，点开预览后选用。首次配置也能在「选择回复方式」里挑选人设，完成向导后生效。切回原文时，在人设库顶部选择「切回自定义设定」或「切回默认设定」。运行中手动切换人设会重连 QQ，正在生成的回复可能中断。通过电脑联动收到新人格时，无需重连，下一条模型回复即可使用。
 
 - 手机沿用 [Roost 主仓库的人设来源](https://github.com/roost-qq/dsh-roost/blob/facf25c6666f2d84011eea7c912dc24e7f01dcca/ts-src/persona-repo.ts)，从 [官方分发仓库](https://github.com/roost-qq/dsh-roost-personas) 读取 `main/index.json`。GitHub 失败时尝试 Gitee。打开页面时先显示本机目录，缓存满 5 分钟再尝试同步，也可点右上角刷新。
 - 随包目录收录 349 份人设，其中 9 份带有完整正文。其余点开时按需下载，统一换行后核对字符数及 SHA-256。已选版本加密保存，刷新目录不会自动替换。点「离线可用」查看可直接打开的人设。离线浏览不需要 QQ 账号，自动回复需要联网。
@@ -41,7 +46,7 @@
 - 只订阅官方机器人私聊及群 @ 的文字回复。支持固定文案、DeepSeek 官方 API 和自定义 HTTPS Chat Completions。模型列表按需读取，可手填 ID，测试模型会用少量额度。
 - 工作台显示连接状态、今日数量、最近会话，设置里有连接诊断、后台运行指引和本机数据管理。群成员的模型上下文各自隔离。
 - 前台服务从用户点击启动开始运行，显示通知，可从通知或工作台停止。连接断开时会退避重试并尝试恢复有效会话。Android 可能因深度休眠、内存或厂商限制中断后台服务。强制停止或重启手机后须手动重新启动。
-- 支持一个机器人。当前没有任意第三方脚本安装、桌面工作区、自动更新、开机自启、多媒体理解或个人 QQ 消息抓取。配置和密钥只保留在各自设备，联动仅同步指定记忆。
+- 支持一个机器人。当前没有任意第三方脚本安装、桌面工作区、自动更新、开机自启、多媒体理解或个人 QQ 消息抓取。账号、密钥和专属人设绑定只保留在各自设备。联动可同步指定记忆和经双方确认的默认人格。
 
 ## 开发与构建
 
@@ -67,7 +72,7 @@
 在 Windows 上使用 PowerShell 7，运行以下脚本可检查本次签名包的包名、版本、权限清单、调试标记、DEX、对齐和证书。请把参数中的 APK 路径换为实际位置。下方指纹为这次内测的公开签名证书摘要，使用其他签名时按需替换。文件校验值见交付目录内的 SHA256SUMS.txt。
 
 ```powershell
-.\scripts\Verify-Apk.ps1 -Apk .\roost-android-0.1.0-alpha.5-universal.apk -ExpectedCertificate 5fecdd27a774b66037cbbf76d48e770119492163af225625a6c4ee09d9cb9ce4
+.\scripts\Verify-Apk.ps1 -Apk .\roost-android-0.1.0-alpha.6-universal.apk -ExpectedCertificate 5fecdd27a774b66037cbbf76d48e770119492163af225625a6c4ee09d9cb9ce4
 ```
 
 可运行 `./scripts/New-SourceArchive.ps1 -Destination ./Roost-Android-source.zip` 将工程输入文件按清单打包，并逐项校验 ZIP 内的 SHA-256。输出文件名需要尚未被占用。归档不包含本机密钥、测试截图、构建输出和开发缓存。
@@ -77,7 +82,7 @@
 用 Windows PowerShell 7 和独立的 Android SDK 测试模拟器。AVD 名称应为 Roost 加 API 级别，例如 `Roost35`。在该模拟器安装待测的签名 APK 后执行以下命令，并按实际设备修改序列号、ADB 服务端口和本地文件路径。测试会反复停止并重启该应用，请只在没有真实凭据的专用模拟器上运行。
 
 ```powershell
-.\scripts\Test-ColdLaunch.ps1 -Serial emulator-5578 -AdbPort 5068 -Apk .\roost-android-0.1.0-alpha.5-universal.apk -Runs 3 -Page Wizard
+.\scripts\Test-ColdLaunch.ps1 -Serial emulator-5578 -AdbPort 5068 -Apk .\roost-android-0.1.0-alpha.6-universal.apk -Runs 3 -Page Wizard
 ```
 
 未配置时使用 `-Page Wizard`，已保存合成配置时使用 `-Page Home`。脚本比对设备内与本地的 APK 摘要，每轮检查新进程、前台 Activity、目标页面的可见控件和独立崩溃缓冲区。旧版本即使已经崩溃，启动命令也可能返回成功。脚本不会清数据、填写凭据或打印完整窗口内容。
@@ -94,7 +99,7 @@
 | BotService、Gateway、Protocol | 前台通知，网络变更，网关心跳、恢复与事件过滤 |
 | QqApi、ModelApi、ReplyPump | 凭据缓存、模型与固定文案、限流和按会话排序 |
 | RoostApp、Ledger、Vault | 任务生命周期、去重、统计、加密存储与清理 |
-| ComputerScreen、LinkScannerActivity、LinkCoordinator、LinkTransport、MemoryLink | 配对、扫码、手动和自动同步、局域网 TLS 传输、记忆范围与离线更改 |
+| ComputerScreen、LinkScannerActivity、LinkCoordinator、LinkTransport、MemoryLink、LinkedPersona | 配对、扫码、手动和自动同步、局域网 TLS 传输、记忆范围、默认人格与离线更改 |
 | PluginScreen、PluginHost、PluginCommands、PluginEngine | 统一插件列表、按会话管理、命令分派和本地 JavaScript 运行环境 |
 | app/src/debug | 仅用于隔离演练的 LabApp 和权限清单 |
 | app/src/test | 断言协议、接口、存储、并发与重连行为的本机测试 |

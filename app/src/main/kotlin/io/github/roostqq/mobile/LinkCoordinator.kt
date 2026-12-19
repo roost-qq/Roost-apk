@@ -11,6 +11,7 @@ internal class LinkCoordinator(
     private val permitted: () -> Boolean,
     private val changed: () -> Unit,
     private val client: ComputerClient = LinkTransport(),
+    private val applyPersona: (Config, Config) -> Unit = { _, _ -> error("Persona storage unavailable") },
 ) : AutoCloseable {
     private val worker = ScheduledThreadPoolExecutor(1) { task -> Thread(task, "roost-computer") }
         .apply { removeOnCancelPolicy = true }
@@ -74,7 +75,11 @@ internal class LinkCoordinator(
     private fun sync(manual: Boolean, delay: Long) {
         val current = config ?: return
         val peer = memory.state?.computer ?: return
-        if (!peer.matches(current)) {
+        if (peer.account != fingerprint("bot", current.account.appId)) {
+            status("机器人账号已更改，请重新配对。")
+            return
+        }
+        if (!peer.matches(current) && !peer.syncPersona) {
             status("当前人设与配对时不同，已暂停联动。切回原人设或重新配对。")
             return
         }
@@ -87,24 +92,44 @@ internal class LinkCoordinator(
         scheduled = worker.schedule({ exchange(current, peer, generation) }, delay, TimeUnit.MILLISECONDS)
     }
 
-    private fun exchange(current: Config, peer: Computer, generation: Long) {
+    private fun exchange(initial: Config, peer: Computer, generation: Long) {
         if (generation != epoch) return
         try {
-            val before = memory.state ?: return
+            var current = initial
+            var before = memory.state ?: return
             if (before.computer != peer) return
+            var note = ""
+            if (peer.syncPersona) {
+                val result = exchangePersona(client, before, current) { generation == epoch && memory.state === before }
+                synchronized(this) {
+                    if (generation != epoch) return
+                    before = memory.alignPersona(before, result) {
+                        if (result.next != current) {
+                            applyPersona(current, result.next)
+                            config = result.next
+                        }
+                    }
+                    current = result.next
+                    changed()
+                    if (result.off) {
+                        note = "人格同步已关闭。要开启，请先在电脑“设置 → 手机联动”允许同步人格。"
+                        if (!before.computer.matches(current)) return status(note)
+                    }
+                }
+            }
             val payload = memory.request(before, current, book())
             if (generation != epoch) return
-            val reply = client.send(peer, payload)
+            val reply = client.send(before.computer, payload)
             synchronized(this) {
                 if (generation != epoch) return
                 val saved = memory.accept(before, current, reply)
                 attempt = 0
-                status(if (saved) "" else "本机数据已变化，请再次同步。")
+                status(if (saved) note else "本机数据已变化，请再次同步。")
                 changed()
                 if (!active || !peer.automatic) return
             }
             // Idle checks send no memory contents. A revision covers changes between sync and wait.
-            val waiting = peer.envelope("wait").put("revision", reply.optString("revision"))
+            val waiting = before.computer.envelope("wait").put("revision", reply.optString("revision"))
             while (generation == epoch) {
                 if (client.send(peer, waiting).optBoolean("refresh", true)) break
             }

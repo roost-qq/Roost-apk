@@ -25,6 +25,8 @@ internal data class Link(
     val detail: String = "",
     val botName: String = "",
     val since: Long = System.currentTimeMillis(),
+    val takenOver: Boolean = false,
+    val canRetryNow: Boolean = false,
 ) {
     val running get() = phase == Phase.STARTING || phase == Phase.RETRYING || phase == Phase.ONLINE
     val title get() = when (phase) {
@@ -32,7 +34,7 @@ internal data class Link(
         Phase.STARTING -> "正在连接"
         Phase.ONLINE -> "在线"
         Phase.RETRYING -> "等待重连"
-        Phase.ERROR -> "连接中断"
+        Phase.ERROR -> if (takenOver) "其他设备已接管" else "连接中断"
     }
 }
 
@@ -79,6 +81,14 @@ internal class Gateway(
         if (started) return@post
         started = true
         network = connected
+        connect()
+    }
+
+    /** Skip only a normal backoff. A second tap cannot start another handshake. */
+    fun retryNow() = post {
+        if (failed || !started || !network || online || (!session.resumable && quotaUntil > clock())) return@post
+        if (retry?.cancel(false) != true) return@post
+        retry = null
         connect()
     }
 
@@ -227,7 +237,7 @@ internal class Gateway(
         private fun closed(webSocket: WebSocket, code: Int) = post {
             if (generation != epoch || webSocket !== socket) return@post
             val problem = session.closeReason(code)
-            if (problem == null) reconnect("QQ 连接已断开（$code）。") else fatal(problem.hint)
+            if (problem == null) reconnect("QQ 连接已断开（$code）。") else fatal(problem.hint, code == 4902)
         }
     }
 
@@ -242,11 +252,11 @@ internal class Gateway(
         retry = eventLoop.schedule({ connect() }, delay, MILLISECONDS)
     }
 
-    private fun fatal(reason: String) {
+    private fun fatal(reason: String, takenOver: Boolean = false) {
         if (stopped.get()) return
         failed = true
         disconnect()
-        state(Link(Phase.ERROR, reason))
+        state(Link(Phase.ERROR, reason, takenOver = takenOver))
     }
 
     private fun reconnect(reason: String) {
@@ -254,7 +264,7 @@ internal class Gateway(
         disconnect()
         if (!network) return offline()
         val delay = backoff(attempts++)
-        state(Link(Phase.RETRYING, "$reason " + (delay + 999) / 1000 + " 秒后重连。"))
+        state(Link(Phase.RETRYING, "$reason " + (delay + 999) / 1000 + " 秒后重连。", canRetryNow = true))
         retry = eventLoop.schedule({ connect() }, delay, MILLISECONDS)
     }
 
@@ -262,6 +272,7 @@ internal class Gateway(
         ++epoch
         online = false
         retry?.cancel(false)
+        retry = null
         deadline?.cancel(false)
         heartbeat?.cancel(false)
         probeDeadline?.cancel(false)

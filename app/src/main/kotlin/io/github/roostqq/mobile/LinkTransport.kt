@@ -130,6 +130,9 @@ internal class LinkTransport(private val newSocket: () -> Socket = { Socket(Prox
     private fun linkError(error: String): Problem = when (error) {
         "auth" -> Problem("配对已失效，请解除本机配对，再用电脑上的新二维码连接。", true)
         "account" -> Problem("机器人或人格不匹配。请核对两端的 AppID，并恢复配对时的人格与记忆开关。", true)
+        "invalid" -> Problem("请先更新桌面版，或关闭人格同步继续同步记忆。", true)
+        "persona" -> Problem("无法同步当前人格。请检查人设正文和长度，或换一份人设再试。", true)
+        "profile" -> Problem("同步期间人格已改变，正在重新核对。")
         "invite" -> Problem("配对信息有误或已过期，请在电脑上重新生成。")
         "clock" -> Problem("两端时间相差超过两分钟，请打开系统自动校时。")
         "limit" -> Problem("本次数据过多，请稍后重试。")

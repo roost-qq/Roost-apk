@@ -15,6 +15,7 @@ import java.util.concurrent.CountDownLatch
 import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
+import java.util.concurrent.atomic.AtomicReference
 
 private class LinkStore : SyncStorage {
     var content: String? = null
@@ -229,6 +230,63 @@ class MemoryLinkTest {
         assertEquals(1, ledger.book.stats.incoming)
     }
 
+    @Test fun activeRepliesFollowAutoSyncedPersonaWithoutReconnectingOrLeakingOldContext() {
+        val active = AtomicReference(config)
+        val linked = LinkedPersona.local(config.model.copy(prompt = "以星河的身份回答。"))
+        val ledger = Ledger(MemoryBook(), now = { at }).apply { open(config) }
+        val old = ledger.claim(config, message, false)!!
+        ledger.complete(old, Stage.SENT, "旧人格的回复")
+        val prompts = LinkedBlockingQueue<String>()
+        val histories = LinkedBlockingQueue<List<Exchange>>()
+        val sent = LinkedBlockingQueue<String>()
+        val api = object : AccountApi {
+            override fun ticket(resume: Boolean) = error("a personality switch must not log in")
+            override fun send(message: Incoming, text: String): Receipt { sent.add(text); return Receipt.SENT }
+        }
+        val writer = object : Writer {
+            override fun generate(message: String, context: List<Exchange>, testing: Boolean, system: String?): String {
+                prompts.add(system.orEmpty())
+                histories.add(context)
+                return "新回复"
+            }
+        }
+        val synced = LinkedBlockingQueue<JSONObject>()
+        val unblock = CountDownLatch(1)
+        val client = object : ComputerClient {
+            override fun pair(invitation: Invitation, config: Config) = error("already paired")
+            override fun send(computer: Computer, data: JSONObject): JSONObject = when (data.getString("op")) {
+                "persona" -> JSONObject().put("ok", true).put("status", "pull")
+                    .put("card", linked.wire()).put("hash", linked.hash)
+                "sync" -> { synced.add(data); response() }
+                "wait" -> {
+                    unblock.await(5, TimeUnit.SECONDS)
+                    JSONObject().put("ok", true).put("refresh", false)
+                }
+                else -> error("unexpected operation")
+            }
+            override fun cancel() { if (synced.isNotEmpty()) unblock.countDown() }
+        }
+        memory.persona("pc")
+        ReplyPump(config, api, writer, ledger, { fail("storage") }, now = { at }, linked = memory,
+            currentConfig = active::get).use { pump ->
+            LinkCoordinator(memory, { ledger.book }, { true }, {}, client,
+                applyPersona = { previous, next -> check(active.compareAndSet(previous, next)) }).use { worker ->
+                worker.configure(config, true)
+                waitUntil { synced.isNotEmpty() && memory.state?.last == at }
+                assertEquals(linked.hash, synced.first().getString("personaHead"))
+                assertEquals(0, synced.first().getJSONArray("turns").length())
+                assertEquals(config.account, active.get().account)
+                assertEquals(config.model.key, active.get().model.key)
+                assertEquals("auto", store.readLink()!!.computer.personaMode)
+                pump.receive(message.copy(messageId = "after-sync", text = "你好"))
+                waitUntil { sent.isNotEmpty() }
+                assertTrue(prompts.single().contains("以星河的身份回答"))
+                assertTrue(histories.single().isEmpty())
+                assertEquals(listOf("新回复"), sent.toList())
+            }
+        }
+    }
+
     @Test fun autoRunsOnlyWhileActiveAndManualWorksWithAutomaticOff() {
         val syncs = AtomicInteger()
         val waits = AtomicInteger()
@@ -361,6 +419,53 @@ class MemoryLinkTest {
             sync()
             assertTrue(mobile.remote(config).isEmpty())
             assertFalse(command("status").getBoolean("hasPhoneTurn"))
+            // The old memory-only flow above must work with the permission off.
+            assertFalse(command("status").getBoolean("active"))
+            assertFalse(mobile.state!!.computer.syncPersona)
+            mobile.persona("phone")
+            assertTrue(exchangePersona(client, mobile.state!!, config) { true }.off)
+            assertTrue(command("persona-on").getString("persona").contains("桌面设定"))
+            mobile.persona("pc")
+            var actual = config
+            fun align() {
+                val before = mobile.state!!
+                val result = exchangePersona(client, before, actual) { true }
+                mobile.alignPersona(before, result) { actual = result.next }
+            }
+            align()
+            assertEquals("测试小茶", actual.model.personaLabel)
+            assertTrue(actual.model.systemPrompt("你好").contains("桌面设定 🍵"))
+            assertTrue(actual.model.systemPrompt("你好").contains("今天喝茶吗"))
+            assertFalse(actual.model.persona!!.markdown.contains("admin"))
+            assertEquals(config.account, actual.account)
+            assertEquals(config.model.key, actual.model.key)
+            assertTrue(mobile.state!!.turns.isEmpty())
+            assertTrue(mobile.state!!.facts.isEmpty())
+            val paired = mobile.state!!.computer
+            assertTrue(paired.matches(actual))
+            assertEquals(paired, Computer.read(paired.encode()))
+            assertEquals("auto", paired.personaMode)
+            align()
+            val live = mobile.state!!
+            assertTrue(mobile.accept(live, actual, client.send(paired, mobile.request(live, actual, local))))
+            assertTrue(command("status").getBoolean("active"))
+            actual = actual.copy(model = actual.model.copy(persona = null, prompt = "从手机切换，保持简短。"))
+            align()
+            assertEquals("从手机切换，保持简短。", command("status").getString("persona"))
+            assertEquals(0, command("status").getJSONArray("tools").length())
+            command("persona-edit")
+            actual = actual.copy(model = actual.model.copy(prompt = "离线修改"))
+            assertThrows(Problem::class.java) { align() }
+            assertTrue(command("status").getBoolean("conflict"))
+            assertEquals("电脑第二份设定", command("status").getString("persona"))
+            mobile.persona("pc")
+            align()
+            assertTrue(actual.model.systemPrompt("hi").contains("电脑第二份设定"))
+            assertFalse(command("status").getBoolean("conflict"))
+            command("persona-off")
+            align()
+            assertFalse(mobile.state!!.computer.syncPersona)
+            assertTrue(actual.model.systemPrompt("hi").contains("电脑第二份设定"))
             assertTrue(client.send(connected, connected.envelope("unlink")).getBoolean("ok"))
             assertFalse(command("status").getBoolean("paired"))
         } finally {

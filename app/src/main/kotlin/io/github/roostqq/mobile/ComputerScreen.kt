@@ -68,14 +68,24 @@ internal fun MainActivity.connectComputer(text: String) {
     }
 }
 
-private fun MainActivity.changeLink(note: String = "", edit: LinkedMemory.() -> Unit) {
+private fun MainActivity.changeLink(note: String = "", sync: Boolean = false, edit: LinkedMemory.() -> Unit) {
     app.editLink(edit) { result ->
         if (!isVisible()) return@editLink
         val problem = result.exceptionOrNull()
         if (problem != null) toast((problem as? Problem)?.hint ?: "本机保存失败，请检查存储空间。")
         else if (note.isNotEmpty()) toast(note)
         draw(keep = true)
+        if (problem == null && sync && app.linked.state?.computer?.automatic == false) allowLink(LinkAction.SYNC)
     }
+}
+
+private fun MainActivity.choosePersonaSource() {
+    AlertDialog.Builder(this)
+        .setTitle("以哪一端的人格为准？")
+        .setMessage("选中的默认人格会应用到另一端。以后任一端修改都会同步，两端都改过时会再询问。专属人设、工具权限和密钥不会同步。")
+        .setPositiveButton("使用电脑人格") { _, _ -> changeLink(sync = true) { persona("pc") } }
+        .setNegativeButton("使用手机人格") { _, _ -> changeLink(sync = true) { persona("phone") } }
+        .setNeutralButton("取消", null).show()
 }
 
 internal fun MainActivity.showComputer() = with(ui) {
@@ -132,16 +142,27 @@ internal fun MainActivity.showComputer() = with(ui) {
         val heading = card.row()
         heading.pic(R.drawable.ic_computer, 26)
         heading.label(peer.ip, 17, ink, true, weight = 1f, start = 10)
-        heading.chip(if (!matches) "已暂停" else if (peer.automatic) "自动同步" else "手动同步")
+        heading.chip(if (!matches && !peer.syncPersona) "已暂停" else if (peer.automatic) "自动同步" else "手动同步")
         card.label("上次成功同步 · " + moment(state.last, "等待首次同步"), 13, sub, top = 11)
         card.label("长期事实 " + state.visibleFacts().size + " 条  ·  电脑问答 " + app.linked.remote(config).size + " 轮", 14, ink, top = 7)
         if (state.changes.isNotEmpty()) card.label("本机有 " + state.changes.size + " 项更改待同步", 13, amber, top = 6)
-        if (!matches) card.notice("人设已切换。请切回配对时的人设，或解除后重新配对。", 1)
-        else if (coordinator.message.isNotEmpty()) card.notice(coordinator.message, if (busy) 0 else 1)
-        if (matches && !busy) card.button("立即同步", icon = R.drawable.ic_refresh) { allowLink(LinkAction.SYNC) }
+        if (coordinator.message.isNotEmpty()) card.notice(coordinator.message, if (busy) 0 else 1)
+        else if (!matches && !peer.syncPersona) card.notice("人设已切换。请开启人格同步，或切回配对时的人设。", 1)
+        if ((matches || peer.syncPersona) && !busy) card.button("立即同步", icon = R.drawable.ic_refresh) { allowLink(LinkAction.SYNC) }
         card.switchRow("自动同步", "打开 Roost 或运行机器人时自动同步。关闭后，可在手机上手动同步。", peer.automatic) {
             changeLink { automatic(it) }
-        }.isEnabled = !busy && matches
+        }.isEnabled = !busy && (matches || peer.syncPersona)
+        card.rule(top = 12)
+        card.label("同步人格", 16, ink, true, top = 12)
+        card.label(if (peer.syncPersona) "手机当前人格 · " + config.model.personaLabel +
+            if (config.model.provider == Provider.FIXED) "。固定回复不受影响。" else ""
+            else "默认关闭。请先在电脑「设置 → 手机联动」允许同步人格。", 14, sub, top = 6)
+        if (!busy) {
+            if (peer.syncPersona) {
+                card.link("选择以哪端为准") { choosePersonaSource() }
+                card.link("关闭人格同步") { changeLink("已保留当前人格。", sync = true) { persona("off") } }
+            } else card.button("开启人格同步", primary = false) { choosePersonaSource() }
+        }
         if (!app.lanPermission()) card.link("打开系统应用权限") { systemSettings() }
         if (matches) {
             val data = body.card(12, 14)
@@ -168,7 +189,7 @@ internal fun MainActivity.showComputer() = with(ui) {
         }
     }
     body.section("同步范围")
-    body.label("长期事实按通用、私聊和群共享分开保存。日记、关系图、账号密钥和插件设置均留在原设备。", 14, sub, top = 7)
+    body.label("长期事实按通用、私聊和群共享分开保存。人格同步仅限默认人设。日记、关系图、账号密钥和插件设置留在原设备。", 14, sub, top = 7)
     body.label(if (config.rules.history) "只同步最近 30 分钟内、已送达的普通文字问答。同一群的不同成员分开，每人最多 5 轮，合计最多 60 轮。"
         else "已关闭本机会话保存，仅同步长期事实。", 14, sub, top = 8)
     if (!config.rules.context) body.label("本机未启用模型上下文，联动记忆暂不用于模型回复。", 13, sub, top = 7)

@@ -82,13 +82,14 @@ class BotService : Service() {
         }
         val queue = ReplyPump(config, qq, writer, app.ledger,
             storageFailure = { post { finishBot("无法安全保存收信记录，请检查本机存储后再启动。") } },
-            wake = ::holdForReply, plugins = app.plugins, linked = app.linked)
+            wake = ::holdForReply, plugins = app.plugins, linked = app.linked,
+            currentConfig = { app.config ?: config })
         queue.overload = { post { app.status(app.link.copy(detail = "消息过多，部分消息已跳过。")) } }
         pump = queue
         val connection = Gateway(qq, app.sockets(http), config.rules,
             state = { link ->
                 post {
-                    if (link.phase == Phase.ERROR) finishBot(link.detail)
+                    if (link.phase == Phase.ERROR) finishBot(link.detail, link.takenOver)
                     else {
                         app.status(link)
                         runCatching { notifications.notify(ID, notification(link)) }
@@ -187,9 +188,11 @@ class BotService : Service() {
             }.build()
     }
 
-    internal fun finishBot(failure: String? = null) {
+    internal fun retryNow() { if (active) gateway?.retryNow() }
+
+    internal fun finishBot(failure: String? = null, takenOver: Boolean = false) {
         release()
-        app.status(if (failure == null) Link() else Link(Phase.ERROR, failure))
+        app.status(if (failure == null) Link() else Link(Phase.ERROR, failure, takenOver = takenOver))
         stopForeground(STOP_FOREGROUND_REMOVE)
         stopSelf()
     }

@@ -23,6 +23,7 @@ internal class ReplyPump(
     private val now: () -> Long = System::currentTimeMillis,
     private val plugins: PluginHost? = null,
     private val linked: LinkedMemory? = null,
+    private val currentConfig: () -> Config = { config },
 ) : Closeable {
     private val closed = AtomicBoolean()
     private val incoming = ThreadPoolExecutor(1, 1, 0, TimeUnit.SECONDS,
@@ -32,6 +33,7 @@ internal class ReplyPump(
 
     fun receive(message: Incoming) {
         if (closed.get()) return
+        val config = currentConfig()
         if (message.scene == Scene.MENTION && !config.rules.groupAt ||
             message.scene == Scene.DIRECT && !config.rules.privateChat) return
         try {
@@ -45,7 +47,7 @@ internal class ReplyPump(
                     val lane = (turn.thread.hashCode() and Int.MAX_VALUE) % lanes.size
                     lanes[lane].execute {
                         try {
-                            if (!closed.get()) process(message, turn)
+                            if (!closed.get()) process(message, turn, config)
                         } finally {
                             slots.release()
                         }
@@ -65,7 +67,7 @@ internal class ReplyPump(
 
     @Volatile var overload: () -> Unit = {}
 
-    private fun process(msg: Incoming, turn: Turn) {
+    private fun process(msg: Incoming, turn: Turn, config: Config) {
         val started = msg.timestamp?.let { minOf(it, turn.at) } ?: turn.at
         var sending = false
         var effective = turn
@@ -91,7 +93,8 @@ internal class ReplyPump(
                             ledger.context(effective, linked?.remote(config).orEmpty()) else emptyList()
                         val facts = linked?.factsFor(config, effective).orEmpty()
                         val scoped = (result as? PluginResult.Scoped)?.prompt
-                        if (facts.isEmpty() || scoped != null) writer.generate(msg.text, context, system = scoped)
+                        if (facts.isEmpty() || scoped != null) writer.generate(msg.text, context,
+                            system = scoped ?: if (config.model != this@ReplyPump.config.model) config.model.systemPrompt(msg.text) else null)
                         else {
                             // Keep quoted memory out of the privileged system prompt. Reserve space for the real message.
                             val room = 4096 - msg.text.length

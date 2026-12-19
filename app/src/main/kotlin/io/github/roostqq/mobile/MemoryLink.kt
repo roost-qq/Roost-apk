@@ -13,16 +13,25 @@ internal fun newLinkId(): String = Base64.getUrlEncoder().withoutPadding()
 internal data class Computer(
     val ip: String, val port: Int, val certificate: String, val token: String,
     val account: String, val profile: String, val automatic: Boolean = true,
+    val personaMode: String = "off", val personaBase: String = "",
 ) {
+    val syncPersona get() = personaMode != "off"
+    init {
+        require(personaMode in listOf("off", "pc", "phone", "auto"))
+        require(personaBase.isEmpty() || linkId.matches(personaBase))
+        require(personaMode != "auto" || personaBase.isNotEmpty())
+    }
     override fun toString() = "Computer(***)"
     fun encode() = JSONObject().put("ip", ip).put("port", port).put("cert", certificate)
         .put("token", token).put("bot", account).put("profile", profile).put("auto", automatic)
+        .put("personaMode", personaMode).put("personaBase", personaBase)
     fun matches(config: Config) = account == fingerprint("bot", config.account.appId) && profile == config.model.contextKey
     fun envelope(op: String) = JSONObject().put("v", 1).put("op", op).put("bot", account).put("token", token)
 
     companion object {
         fun read(o: JSONObject) = Computer(o.getString("ip"), o.getInt("port"), o.getString("cert"),
-            o.getString("token"), o.getString("bot"), o.getString("profile"), o.getBoolean("auto")).also {
+            o.getString("token"), o.getString("bot"), o.getString("profile"), o.getBoolean("auto"),
+            o.optString("personaMode", "off"), o.optString("personaBase", "")).also {
             require(lanAddress(it.ip) && it.port in 1025..65535 && linkId.matches(it.token) &&
                 linkId.matches(it.certificate) && linkId.matches(it.account))
         }
@@ -167,6 +176,33 @@ internal class LinkedMemory(private val storage: SyncStorage, private val now: (
         val old = state ?: return
         save(old.copy(computer = old.computer.copy(automatic = enabled)))
     }
+    @Synchronized fun persona(source: String) {
+        val old = state ?: throw Problem("请先配对电脑。")
+        require(source in listOf("pc", "phone", "off"))
+        save(old.copy(computer = old.computer.copy(personaMode = source,
+            personaBase = if (source == "off") "" else old.computer.personaBase)))
+    }
+
+    @Synchronized fun alignPersona(before: SyncBook, result: PersonaResult,
+        apply: () -> Unit): SyncBook {
+        val old = state ?: error("unpaired")
+        check(old === before)
+        val peer = old.computer
+        require(peer.account == fingerprint("bot", result.next.account.appId))
+        if (result.off) {
+            persona("off")
+            return state!!
+        }
+        val next = peer.copy(profile = result.next.model.contextKey, personaMode = "auto", personaBase = result.head)
+        val switched = peer.profile != next.profile || (peer.personaBase.isNotEmpty() && peer.personaBase != result.head)
+        if (switched && old.changes.isNotEmpty()) throw Problem("旧人设还有未同步的记忆，请先切回原人设。", true)
+        if (peer == next) return old
+        // A failed local write must never re-label old memories as belonging to the new persona.
+        apply()
+        val updated = if (switched) SyncBook(next, since = maxOf(old.since, now())) else old.copy(computer = next)
+        save(updated)
+        return updated
+    }
     @Synchronized fun clearTurns() {
         val old = state ?: return
         save(old.copy(turns = emptyList(), since = now()))
@@ -229,6 +265,10 @@ internal class LinkedMemory(private val storage: SyncStorage, private val now: (
             if (turns.length() == 60) break
         }
         return before.computer.envelope("sync").put("at", at).put("since", before.since)
+            .apply {
+                if (before.computer.syncPersona) put("personaHead", before.computer.personaBase)
+                else put("personaOff", true)
+            }
             .put("history", config.rules.history).put("turns", turns)
             .put("changes", JSONArray(before.changes.map { it.wire() }))
     }

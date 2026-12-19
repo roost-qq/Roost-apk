@@ -27,7 +27,17 @@ open class RoostApp : Application() {
         })
     }
     internal val linked by lazy { LinkedMemory(vault) }
-    internal val coordinator by lazy { LinkCoordinator(linked, { ledger.book }, ::lanPermission, ::notifyLater) }
+    internal val coordinator by lazy {
+        LinkCoordinator(linked, { ledger.book }, ::lanPermission, ::notifyLater, applyPersona = { expected, next ->
+            // Runs on the serialized link worker while the coordinator owns its generation.
+            // Only the persona changes. Keep the QQ socket and any ongoing replies alive.
+            check(config == expected && !busy && next == expected.copy(model = expected.model.copy(persona = next.model.persona)))
+            next.validate()
+            vault.save(next)
+            config = next
+            notifyLater()
+        })
+    }
     private var foreground = false
     internal var linkReadError = false
         private set
@@ -58,14 +68,14 @@ open class RoostApp : Application() {
         private set
     internal var readError = false
         private set
-    internal var config: Config? = null
+    @Volatile internal var config: Config? = null
         private set
     internal var service: BotService? = null
     @Volatile internal var lastPulse = 0L
     internal var pulseObserver: (() -> Unit)? = null
     internal var link = Link()
         private set
-    internal var busy = false
+    @Volatile internal var busy = false
         private set
     private val observers = mutableSetOf<() -> Unit>()
     private val onLoad = mutableListOf<() -> Unit>()

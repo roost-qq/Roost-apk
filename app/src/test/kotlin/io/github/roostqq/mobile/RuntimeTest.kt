@@ -272,7 +272,8 @@ class SocketTest {
                 val ledger = Ledger(MemoryBook()).also { it.open(sampleConfig) }
                 val direct = """{"op":0,"s":2,"t":"C2C_MESSAGE_CREATE","d":{"id":"mid","author":{"user_openid":"p"},"content":"第一条"}}"""
                 ReplyPump(sampleConfig, api, ModelApi(sampleConfig.model, rest.calls), ledger, {}).use { pump ->
-                    Gateway(api, factory, Rules(), { state.add(it) }, pump::receive, backoff = { 40 },
+                    Gateway(api, factory, Rules(), { state.add(it) }, pump::receive,
+                        backoff = { if (state.count { it.phase == Phase.ONLINE } == 1) 60000 else 40 },
                         clock = { now.get() }, pulse = { pulses.incrementAndGet() }).use { gateway ->
                         gateway.start()
                         val first = peers.first()
@@ -296,6 +297,9 @@ class SocketTest {
                         eventually { pulses.get() == 2 }
                         eventually { ledger.book.stats.sent == 1 }
                         first.send("""{"op":7}""")
+                        eventually { state.any { it.phase == Phase.RETRYING && it.canRetryNow } }
+                        gateway.retryNow()
+                        gateway.retryNow()
                         val second = peers[1]
                         val resume = second.receive()
                         assertEquals(6, resume.getInt("op"))
@@ -318,6 +322,10 @@ class SocketTest {
                         assertEquals(3, state.count { it.phase == Phase.ONLINE })
                         third.close(4902)
                         eventually { state.any { it.phase == Phase.ERROR && it.detail.contains("4902") } }
+                        assertTrue(state.last().takenOver)
+                        gateway.retryNow()
+                        gateway.networkChanged(true, replaced = true)
+                        Thread.sleep(120)
                         assertEquals(3, service.requestCount)
                     }
                 }
