@@ -38,6 +38,11 @@ class BotService : Service() {
             finishBot()
             return START_NOT_STICKY
         }
+        // A sticky restart or delayed start intent must not undo a stop / QQ takeover.
+        if (!app.recovery.requested) {
+            stopSelf(startId)
+            return START_NOT_STICKY
+        }
         if (active) return START_STICKY
         active = true
         app.service = this
@@ -58,13 +63,16 @@ class BotService : Service() {
             } else startForeground(ID, notification)
             app.status(initial)
         } catch (_: Exception) {
-            finishBot("系统不允许在后台运行，请检查通知和应用后台权限。")
+            // Some systems allow the restart request but deny foreground promotion.
+            // In that case keep the previous request for the next visible activity.
+            finishBot("系统不允许在后台运行，请检查通知和应用后台权限。", retryVisible = !app.foreground)
             return START_NOT_STICKY
         }
         app.afterLoad {
             if (active && run == generation) {
                 val config = app.config
                 if (config == null || app.readError) finishBot("请先完成机器人配置。")
+                else if (!app.recovery.canConnect(config.account.appId)) finishBot()
                 else connect(config, run)
             }
         }
@@ -91,6 +99,7 @@ class BotService : Service() {
                 post {
                     if (link.phase == Phase.ERROR) finishBot(link.detail, link.takenOver)
                     else {
+                        if (link.phase == Phase.ONLINE) app.recovery.confirmed(config.account.appId)
                         app.status(link)
                         runCatching { notifications.notify(ID, notification(link)) }
                     }
@@ -190,7 +199,8 @@ class BotService : Service() {
 
     internal fun retryNow() { if (active) gateway?.retryNow() }
 
-    internal fun finishBot(failure: String? = null, takenOver: Boolean = false) {
+    internal fun finishBot(failure: String? = null, takenOver: Boolean = false, retryVisible: Boolean = false) {
+        if (retryVisible) app.recovery.interrupted() else app.endConnection(takenOver)
         release()
         app.status(if (failure == null) Link() else Link(Phase.ERROR, failure, takenOver = takenOver))
         stopForeground(STOP_FOREGROUND_REMOVE)
@@ -217,6 +227,7 @@ class BotService : Service() {
 
     override fun onDestroy() {
         if (active) {
+            app.recovery.interrupted()
             release()
             app.status(Link(Phase.STOPPED, "后台服务已结束。"))
         }
@@ -228,5 +239,13 @@ class BotService : Service() {
         private const val STOP = "io.github.roostqq.mobile.STOP"
         private const val CHANNEL = "roost_runtime"
         private const val ID = 101
+    }
+}
+
+class BotUpdateReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        if (intent.action == Intent.ACTION_MY_PACKAGE_REPLACED) {
+            (context.applicationContext as RoostApp).packageReplaced()
+        }
     }
 }

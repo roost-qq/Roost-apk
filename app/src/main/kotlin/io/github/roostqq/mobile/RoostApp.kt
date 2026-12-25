@@ -38,7 +38,34 @@ open class RoostApp : Application() {
             notifyLater()
         })
     }
-    private var foreground = false
+    internal var foreground = false
+        private set
+    internal val recovery by lazy {
+        val runtime = getSharedPreferences("qq-runtime", MODE_PRIVATE)
+        ConnectionRecovery(runtime.getString("connection", null)) { value ->
+            runtime.edit().putString("connection", value).apply()
+        }
+    }
+
+    internal fun endConnection(takenOver: Boolean = false) {
+        recovery.stop(if (takenOver) config?.account?.appId else null)
+    }
+
+    private fun restoreWhenVisible() {
+        val saved = config ?: return
+        if (!foreground || !ready || busy || readError || link.running || service != null) return
+        if (recovery.paused(saved.account.appId)) {
+            if (!link.takenOver) status(Link(Phase.ERROR, "机器人已在其他设备登录。", takenOver = true))
+        } else if (recovery.canRestore(saved.account.appId)) {
+            launchService()
+        }
+    }
+
+    // Android permits an app to resume its own visible service during MY_PACKAGE_REPLACED.
+    // If a vendor denies it, wait for the next visible activity instead of scheduling retries.
+    internal fun packageReplaced() {
+        if (recovery.recoverable && !link.running && service == null) launchService()
+    }
     internal var linkReadError = false
         private set
 
@@ -48,6 +75,7 @@ open class RoostApp : Application() {
     internal fun visible(value: Boolean) {
         foreground = value
         if (ready && !busy) coordinator.active(foreground || link.running)
+        if (value) restoreWhenVisible()
     }
 
     internal fun displayedTurns(): List<Turn> {
@@ -106,6 +134,7 @@ open class RoostApp : Application() {
                 val pending = onLoad.toList()
                 onLoad.clear()
                 pending.forEach { it() }
+                restoreWhenVisible()
                 notifyLater()
             }
         }
@@ -136,14 +165,24 @@ open class RoostApp : Application() {
     }
 
     internal fun start() {
-        if (busy || config == null || readError || link.running) return
+        val saved = config ?: return
+        if (busy || readError || link.running) return
+        recovery.request(saved.account.appId)
+        launchService()
+    }
+
+    private fun launchService() {
         status(Link(Phase.STARTING, "正在启动后台服务…"))
         try { startForegroundService(Intent(this, BotService::class.java).setAction(BotService.START)) }
-        catch (_: Exception) { status(Link(Phase.ERROR, "系统暂时禁止启动后台服务。请保持应用在前台，再点启动。")) }
+        catch (_: Exception) {
+            if (foreground) endConnection() else recovery.interrupted()
+            status(Link(Phase.ERROR, "系统暂时禁止启动后台服务。请保持应用在前台，再点启动。"))
+        }
     }
 
     internal fun stop() {
         service?.finishBot() ?: run {
+            endConnection()
             stopService(Intent(this, BotService::class.java))
             status(Link())
         }
@@ -153,11 +192,22 @@ open class RoostApp : Application() {
         io.execute { runCatching { ledger.interrupted() } }
     }
 
+    // Keep live checks in the same write queue as settings and resets without restarting QQ.
+    internal fun recordTest(qq: Boolean, result: CheckReceipt, failed: () -> Unit) {
+        val saved = config ?: return
+        if (!saved.recordCheck(qq, result)) return
+        io.execute {
+            runCatching { vault.flushChecks(saved.checks) }.onFailure { main.post { failed() } }
+        }
+        notifyLater()
+    }
+
     internal fun save(next: Config, resume: Boolean = false, complete: (Boolean) -> Unit) {
         if (busy) return complete(false)
         next.validate()
         val cleaned = next.copy(model = next.model.clean(), rules = next.rules.copy(
             context = next.rules.history && next.rules.context && next.model.provider != Provider.FIXED))
+        val resumeRunning = resume && link.running && config?.account?.appId == cleaned.account.appId
         busy = true
         coordinator.configure(null, false)
         if (link.running) stop()
@@ -172,9 +222,10 @@ open class RoostApp : Application() {
                 busy = false
                 readError = result.isFailure
                 if (result.isSuccess) {
+                    if (config?.account?.appId != cleaned.account.appId) endConnection()
                     config = cleaned
-                    status(Link())
-                    if (resume) start()
+                    if (!recovery.paused(cleaned.account.appId)) status(Link())
+                    if (resumeRunning) start()
                 }
                 startSync()
                 complete(result.isSuccess)
@@ -216,7 +267,7 @@ open class RoostApp : Application() {
         if (busy) return complete(false)
         busy = true
         coordinator.configure(null, false)
-        if (all && link.running) stop()
+        if (all) stop()
         io.execute {
             val result = runCatching {
                 if (all) {

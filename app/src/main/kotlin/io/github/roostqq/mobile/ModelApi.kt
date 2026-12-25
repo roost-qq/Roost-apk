@@ -9,9 +9,16 @@ internal data class Exchange(val user: String, val answer: String) {
 
 internal interface Writer {
     fun generate(message: String, context: List<Exchange>, testing: Boolean = false, system: String? = null): String
+    fun reply(message: String, context: List<Exchange>, system: String?, first: Boolean): String =
+        generate(message, context, system = system)
 }
 
 internal class ModelApi(private val options: Model, private val calls: Calls) : Writer {
+    override fun reply(message: String, context: List<Exchange>, system: String?, first: Boolean): String {
+        val prompt = if (first) (system ?: options.systemPrompt(message)) + "\n\n" + FirstReply.HINT else system
+        return generate(message, context, system = prompt)
+    }
+
     fun models(): List<String> {
         options.validate(requireId = false)
         val url = options.endpoint().newBuilder().addPathSegment("models").build()
@@ -49,8 +56,15 @@ internal class ModelApi(private val options: Model, private val calls: Calls) : 
         val result = calls.json(endpoint, post, "Bearer " + options.key, seconds = 75)
         checkResponse(result)
         val choice = result.json.optJSONArray("choices")?.optJSONObject(0)
-        val text = choice?.optJSONObject("message")?.text("content").orEmpty()
+        val response = choice?.optJSONObject("message")
+        val text = response?.text("content").orEmpty()
         val visible = text.substringAfterLast("</think>").substringBefore("<think>").trim()
+        if (!testing && FirstReply.isSkip(visible) &&
+            (choice?.text("finish_reason").orEmpty() !in listOf("", "stop") ||
+                (response?.optJSONArray("tool_calls")?.length() ?: 0) > 0 ||
+                response?.optJSONObject("function_call") != null || !response?.text("refusal").isNullOrBlank())) {
+            throw Problem("模型未正常完成文本回复，已停止发送。")
+        }
         if (visible.isBlank()) {
             throw Problem(if (choice?.text("finish_reason") == "length")
                 "生成长度已用完。请选用非推理模型或缩短问题。" else "模型没有返回可发送的文本，请核对模型 ID 和接口格式。")

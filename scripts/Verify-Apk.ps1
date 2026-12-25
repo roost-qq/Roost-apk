@@ -33,7 +33,7 @@ $java = if ($env:JAVA_HOME) { Join-Path $env:JAVA_HOME 'bin/java.exe' } else { '
 $badging = & "$tools/aapt2.exe" dump badging $path
 if ($LASTEXITCODE) { throw 'Cannot inspect the APK manifest.' }
 $requirements = @(
-    "^package: name='io\.github\.roostqq\.mobile' versionCode='6' versionName='0\.1\.0-alpha\.6'",
+    "^package: name='io\.github\.roostqq\.mobile' versionCode='7' versionName='0\.1\.0-alpha\.7'",
     "^minSdkVersion:'29'",
     "^targetSdkVersion:'37'",
     "^application-label:'Roost'",

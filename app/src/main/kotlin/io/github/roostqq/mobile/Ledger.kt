@@ -168,7 +168,8 @@ internal class Ledger(
         val stats = old.stats.today(time)
         val sent = stage == Stage.SENT
         val updated = stats.copy(sent = stats.sent + if (sent) 1 else 0,
-            issues = stats.issues + if (stage == Stage.FAILED || stage == Stage.UNCERTAIN || stage == Stage.SKIPPED) 1 else 0,
+            // Admission failures are counted by claim(). A deliberate model skip is not a send error.
+            issues = stats.issues + if (stage == Stage.FAILED || stage == Stage.UNCERTAIN) 1 else 0,
             lastSent = if (sent) time else stats.lastSent, lastEvent = time, note = hint)
         val turns = old.turns.map {
             if (it.key != turn.key || it.stage != Stage.PENDING) it

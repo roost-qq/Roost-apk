@@ -45,9 +45,9 @@ internal data class Link(
 internal class Gateway(
     private val api: AccountApi,
     private val sockets: WebSocket.Factory,
-    private val rules: Rules,
+    rules: Rules,
     private val state: (Link) -> Unit,
-    private val inbound: (Incoming) -> Unit,
+    inbound: (Incoming) -> Unit,
     private val eventLoop: ScheduledThreadPoolExecutor = ScheduledThreadPoolExecutor(1) { Thread(it, "roost-gateway") },
     private val http: ExecutorService = Executors.newSingleThreadExecutor { Thread(it, "roost-auth") },
     private val backoff: (Int) -> Long = { n ->
@@ -59,8 +59,10 @@ internal class Gateway(
 ) : Closeable {
     private val stopped = AtomicBoolean(false)
     private val session = Session()
+    private val inbox = GatewayInbox(rules, inbound)
     private var socket: WebSocket? = null
     private var epoch = 0L
+    private var lastSocketEpoch = -1L
     private var started = false
     private var online = false
     private var network = true
@@ -157,6 +159,7 @@ internal class Gateway(
                 ticket = issued
                 val request = Request.Builder().url(validateGateway(issued.url)).build()
                 socket = sockets.newWebSocket(request, listener(generation))
+                lastSocketEpoch = generation
                 deadline = eventLoop.schedule({
                     if (generation == epoch && !online) reconnect("QQ 网关握手超时。")
                 }, 25L, java.util.concurrent.TimeUnit.SECONDS)
@@ -199,19 +202,19 @@ internal class Gateway(
                     reconnect("QQ 会话已过期。")
                 }
                 0 -> {
-                    if (heartbeat == null || !session.accept(packet)) return@post
+                    if (heartbeat == null) return@post
                     val type = packet.text("t")
                     if (type == "READY" || type == "RESUMED") {
+                        if (!session.accept(packet)) return@post
                         online = true
                         deadline?.cancel(false)
                         attempts = 0
+                        inbox.ready(session)
                         state(Link(Phase.ONLINE,
                             if (type == "RESUMED") "会话已恢复，正在接收消息。" else "已连接 QQ，正在接收消息。",
                             session.botName))
                     } else {
-                        // A RESUME may deliver missed events before RESUMED.
-                        val d = packet.optJSONObject("d") ?: return@post
-                        Incoming.parse(type, d, rules, session.botId)?.let(inbound)
+                        inbox.message(session, packet)
                     }
                 }
             }
@@ -222,8 +225,8 @@ internal class Gateway(
         }
 
         override fun onClosing(webSocket: WebSocket, code: Int, reason: String) {
-            webSocket.close(1000, null)
             closed(webSocket, code)
+            webSocket.close(1000, null)
         }
 
         override fun onClosed(webSocket: WebSocket, code: Int, reason: String) = closed(webSocket, code)
@@ -235,9 +238,15 @@ internal class Gateway(
         }
 
         private fun closed(webSocket: WebSocket, code: Int) = post {
+            // Some transports report a network failure before the server's
+            // close frame. Stop the pending retry, but never terminate a newer socket.
+            if (code == 4902 && generation == lastSocketEpoch) {
+                fatal(requireNotNull(session.closeReason(code)).hint, takenOver = true)
+                return@post
+            }
             if (generation != epoch || webSocket !== socket) return@post
             val problem = session.closeReason(code)
-            if (problem == null) reconnect("QQ 连接已断开（$code）。") else fatal(problem.hint, code == 4902)
+            if (problem == null) reconnect("QQ 连接已断开（$code）。") else fatal(problem.hint)
         }
     }
 
@@ -270,6 +279,7 @@ internal class Gateway(
 
     private fun disconnect() {
         ++epoch
+        inbox.disconnected()
         online = false
         retry?.cancel(false)
         retry = null

@@ -18,9 +18,37 @@ import com.google.zxing.qrcode.QRCodeWriter
 internal class Draft(config: Config?, var step: Int = 0) {
     val editing = config != null
     var account = config?.account ?: Account()
-    var verified: Account? = config?.account
     var model = config?.model ?: Model()
     var rules = config?.rules ?: Rules()
+    private val saved = config?.checks?.copy() ?: WizardChecks()
+    private val originalAccount = saved.account ?: config?.let { CheckReceipt(it.account.checkTarget, CheckState.UNTESTED) }
+    private val originalModel = saved.model ?: config?.let { CheckReceipt(it.model.checkTarget, CheckState.UNTESTED) }
+    private val initialRules = config?.let { it.rules.checkTarget(it.model) }
+    private val tests = mutableMapOf<String, CheckReceipt>()
+    private fun state(target: String, previous: CheckReceipt?) = tests[target]?.state ?: previous.stateFor(target)
+    val accountState get() = state(account.checkTarget, originalAccount)
+    val verified get() = account.takeIf { accountState == CheckState.PASSED }
+    val modelState get() = if (model.provider == Provider.FIXED) CheckState.LOCAL else state(model.checkTarget, originalModel)
+    fun tested(qq: Boolean, passed: Boolean): CheckReceipt {
+        val target = if (qq) account.checkTarget else model.checkTarget
+        val result = CheckReceipt(target, if (passed) CheckState.PASSED else CheckState.FAILED)
+        tests[target] = result
+        return result
+    }
+
+    fun toConfig(): Config {
+        val checks = saved.copy(
+            account = if (!editing || step == 0) CheckReceipt(account.checkTarget, accountState) else saved.account,
+            model = when {
+                editing && step != 1 -> saved.model
+                model.provider == Provider.FIXED -> null
+                else -> CheckReceipt(model.checkTarget, modelState)
+            },
+            rules = if (!editing || step == 2 || (step == 1 && saved.rules == initialRules))
+                rules.checkTarget(model) else saved.rules,
+        )
+        return Config(account, model, rules, checks)
+    }
     var useQr = false
     var bind: BindTask? = null
     var expires = 0L
@@ -37,7 +65,24 @@ internal class Draft(config: Config?, var step: Int = 0) {
             .copy(prompt = previous.prompt, persona = previous.persona)
     }
     fun forgetBinding() { bind?.destroy(); bind = null; expires = 0L; qrMisses = 0 }
-    fun destroy() { forgetBinding(); models.clear(); account = Account(); verified = null; model = Model() }
+    fun destroy() { forgetBinding(); models.clear(); tests.clear(); account = Account(); model = Model() }
+}
+
+private fun MainActivity.recordTest(d: Draft, qq: Boolean, passed: Boolean) {
+    app.recordTest(qq, d.tested(qq, passed)) {
+        if (isVisible()) toast("未能保存测试结果，请检查本机存储。")
+    }
+}
+
+internal fun MainActivity.showSetupReminders(config: Config) = with(ui) {
+    val pending = config.setupReminders()
+    if (pending.isNotEmpty()) {
+        val box = body.card(top = 12)
+        pending.forEachIndexed { index, row ->
+            if (index > 0) box.rule(52)
+            box.option(R.drawable.ic_alert, row.title, row.message) { configure(row.step) }
+        }
+    }
 }
 
 internal fun MainActivity.showWizard(d: Draft) = with(ui) {
@@ -87,11 +132,20 @@ private fun MainActivity.accountForm(d: Draft) = with(ui) {
         val actions = body.col()
         var next: TextView? = null
         val normal = if (d.editing) "验证并保存" else "验证并继续"
+        fun showResult() {
+            status.removeAllViews()
+            when (d.accountState) {
+                CheckState.PASSED -> status.notice("这组凭据已通过 QQ 授权验证。", icon = R.drawable.ic_done)
+                CheckState.FAILED -> status.notice("上次验证失败，请检查凭据和网络后重试。", 2)
+                CheckState.CHANGED -> status.notice("机器人或凭据已更改，请重新验证。", 1)
+                else -> if (d.editing) status.label("当前凭据暂无验证记录。", 13, dim, top = 8)
+            }
+        }
         fun edited() {
             if (working()) cancelOperation()
             next?.isEnabled = true
             next?.text = normal
-            status.removeAllViews()
+            showResult()
         }
         val appId = form.field("AppID", "开放平台中的数字 ID", d.account.appId, numeric = true, top = 0, max = 20, help = ::help) {
             d.account = d.account.copy(appId = it.trim())
@@ -125,8 +179,8 @@ private fun MainActivity.accountForm(d: Draft) = with(ui) {
                 next?.text = normal
                 next?.isEnabled = true
                 if (current != d.account) return@async
+                recordTest(d, qq = true, passed = result.isSuccess)
                 result.fold(onSuccess = {
-                    d.verified = current
                     advance()
                 }, onFailure = { failure ->
                     ensureVisible(status.notice(failure.hint("暂时无法连接 QQ 官方网关，请检查网络和凭据。"), 2))
@@ -136,6 +190,7 @@ private fun MainActivity.accountForm(d: Draft) = with(ui) {
                 })
             }
         }
+        showResult()
         if (!compact) actions.label("验证只检查授权，不会让其他设备上的机器人下线。", 12, dim, top = 12, center = true)
     }
 }
@@ -204,7 +259,7 @@ internal fun MainActivity.resumeBinding() {
                 if (account == null) resumeBinding()
                 else {
                     d.account = account
-                    d.verified = account
+                    recordTest(d, qq = true, passed = true)
                     d.useQr = false
                     d.forgetBinding()
                     if (!d.editing) d.step = 1
@@ -243,13 +298,25 @@ private fun MainActivity.modelForm(d: Draft) = with(ui) {
     val status = body.col()
     val actions = body.col()
     val operational = mutableListOf<TextView>()
+    lateinit var next: TextView
     fun unlock() {
         operational.forEach { it.isEnabled = true; it.alpha = 1f }
+        if (d.modelState == CheckState.FAILED) {
+            next.isEnabled = false
+            next.alpha = .55f
+        }
     }
     fun clearResult() {
         if (working()) cancelOperation()
         unlock()
         status.removeAllViews()
+        when (d.modelState) {
+            CheckState.PASSED -> status.notice("当前配置上次连接测试通过。", icon = R.drawable.ic_done)
+            CheckState.FAILED -> status.notice("上次测试失败。请检查配置并重新测试，或更换回复方式。", 2)
+            CheckState.CHANGED -> status.notice("模型、接口或密钥已更改，建议重新测试。", 1)
+            CheckState.UNTESTED -> status.label("连接待测试，可先保存。", 13, dim, top = 8, center = true)
+            CheckState.LOCAL -> Unit
+        }
     }
     fun invalid(requireId: Boolean = true): Boolean {
         return try { d.model.validate(requireId); false }
@@ -305,10 +372,14 @@ private fun MainActivity.modelForm(d: Draft) = with(ui) {
             val model = d.model
             underway("正在获取模型 ID…")
             async({ ModelApi(model, it).models() }) { result ->
-                clearResult()
                 result.fold(onSuccess = {
+                    clearResult()
                     picker(it)
-                }, onFailure = { e -> ensureVisible(status.notice(e.hint("暂时读不到模型列表，可手动填写模型 ID。"), 1)) })
+                }, onFailure = { e ->
+                    unlock()
+                    status.removeAllViews()
+                    ensureVisible(status.notice(e.hint("暂时读不到模型列表，可手动填写模型 ID。"), 1))
+                })
             }
         })
         form.rule()
@@ -327,8 +398,8 @@ private fun MainActivity.modelForm(d: Draft) = with(ui) {
             }
         }
     }
-    val next = dock.button(if (d.editing) "保存回复方式" else "下一步", 0) {
-        if (working() || app.busy) return@button
+    next = dock.button(if (d.editing) "保存回复方式" else "下一步", 0) {
+        if (working() || app.busy || d.modelState == CheckState.FAILED) return@button
         hideKeyboard()
         status.removeAllViews()
         if (invalid()) return@button
@@ -343,13 +414,19 @@ private fun MainActivity.modelForm(d: Draft) = with(ui) {
             val model = d.model
             underway("正在向模型发送一条简短测试…")
             async({ ModelApi(model, it).generate("请只回复 OK", emptyList(), true) }) { result ->
-                clearResult()
+                if (model.checkTarget != d.model.checkTarget) return@async
+                recordTest(d, qq = false, passed = result.isSuccess)
+                unlock()
+                status.removeAllViews()
                 result.fold(onSuccess = {
                     ensureVisible(status.notice("模型已返回文本，可以继续。", icon = R.drawable.ic_done))
-                }, onFailure = { e -> ensureVisible(status.notice(e.hint("连接失败，请确认服务商和网络。"), 2)) })
+                }, onFailure = { e ->
+                    ensureVisible(status.notice(e.hint("连接失败，请确认服务商和网络。") + " 请重新测试，或更换回复方式。", 2))
+                })
             }
         })
         actions.label("测试会使用少量额度。自动回复时会把文字发给所选服务商，并按其标准计费。", 12, dim, center = true)
+        clearResult()
     }
 }
 
@@ -358,6 +435,11 @@ private fun MainActivity.rulesForm(d: Draft) = with(ui) {
     body.label("QQ " + d.account.appId.masked() + "  ·  " + d.model.label, 14, sub, top = 7)
     if (d.model.provider != Provider.FIXED && d.model.persona != null) {
         body.label("人设 · " + d.model.personaLabel, 14, accent, true, top = 6)
+    }
+    if (!d.editing) {
+        if (d.accountState != CheckState.PASSED) body.notice("QQ 凭据尚未通过验证，启动时将再次尝试连接。", 1)
+        if (d.modelState !in listOf(CheckState.PASSED, CheckState.LOCAL))
+            body.notice("模型连接未验证。可以返回测试，或稍后在设置中测试。", 1)
     }
     val form = body.card(padding = 16)
     form.label("接收范围", 16, accent, true)
@@ -406,9 +488,14 @@ private fun MainActivity.rulesForm(d: Draft) = with(ui) {
 }
 
 private fun MainActivity.storeDraft(d: Draft, start: Boolean) {
-    val updated = Config(d.account, d.model, d.rules)
+    val updated = d.toConfig()
     try { updated.validate() } catch (p: Problem) { toast(p.hint); return }
     val previous = app.config
+    if (d.editing && previous == updated) {
+        go(Page.OPTIONS)
+        toast("已保存")
+        return
+    }
     val running = app.link.running
     val changedBot = previous != null && previous.account.appId != d.account.appId
     val dataRemoved = changedBot || (previous?.rules?.history == true && !d.rules.history &&

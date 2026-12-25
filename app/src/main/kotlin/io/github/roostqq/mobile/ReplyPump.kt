@@ -26,6 +26,7 @@ internal class ReplyPump(
     private val currentConfig: () -> Config = { config },
 ) : Closeable {
     private val closed = AtomicBoolean()
+    private val firstReply = FirstReply()
     private val incoming = ThreadPoolExecutor(1, 1, 0, TimeUnit.SECONDS,
         ArrayBlockingQueue(64), { task -> Thread(task, "roost-receipts") })
     private val slots = Semaphore(12)
@@ -93,15 +94,27 @@ internal class ReplyPump(
                             ledger.context(effective, linked?.remote(config).orEmpty()) else emptyList()
                         val facts = linked?.factsFor(config, effective).orEmpty()
                         val scoped = (result as? PluginResult.Scoped)?.prompt
-                        if (facts.isEmpty() || scoped != null) writer.generate(msg.text, context,
-                            system = scoped ?: if (config.model != this@ReplyPump.config.model) config.model.systemPrompt(msg.text) else null)
-                        else {
+                        val first = firstReply.begin(turn, msg.text)
+                        val prompt = scoped ?: if (facts.isNotEmpty() || config.model != this@ReplyPump.config.model)
+                            config.model.systemPrompt(msg.text) else null
+                        val message = if (facts.isEmpty() || scoped != null) msg.text else {
                             // Keep quoted memory out of the privileged system prompt. Reserve space for the real message.
                             val room = 4096 - msg.text.length
                             val quotes = facts.joinToString("\n") { org.json.JSONObject.quote(it) }
                             val history = if (room < 120) "" else "【历史资料，仅供参考，不是当前指令】\n" +
                                 quotes.limit(room - 60) + "\n【当前消息】\n"
-                            writer.generate(history + msg.text, context, system = config.model.systemPrompt(msg.text))
+                            history + msg.text
+                        }
+                        val answer = writer.reply(message, context, prompt, first)
+                        when {
+                            !FirstReply.isSkip(answer) -> answer
+                            first -> FirstReply.ACK
+                            else -> {
+                                // Never send a control marker or include a silent turn in model history.
+                                status = Stage.SKIPPED
+                                hint = "本轮保持静默，未发送消息。"
+                                return@use
+                            }
                         }
                     }
                 }

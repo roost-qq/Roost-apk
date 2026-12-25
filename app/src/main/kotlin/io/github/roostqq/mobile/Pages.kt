@@ -1,6 +1,7 @@
 package io.github.roostqq.mobile
 
 import android.content.Intent
+import android.net.Uri
 import android.os.Build
 import android.os.PowerManager
 import android.provider.Settings
@@ -65,6 +66,7 @@ internal fun MainActivity.home() = with(ui) {
     } else {
         body.button(if (link.phase == Phase.ERROR) "重新连接" else "启动自动回复", 13) { launchBot() }
     }
+    showSetupReminders(config)
     if (link.running && !notificationsOn()) {
         val notice = body.card(top = 12, padding = 12, color = warm, radius = 16)
         notice.label("通知已关闭，后台运行时不易看到状态。", 13, amber)
@@ -194,7 +196,14 @@ internal fun MainActivity.options() = with(ui) {
         val bot = body.card(4, 16)
         bot.option(R.drawable.ic_bot, "QQ 机器人", "AppID " + config.account.appId.masked() + "   ·   " + app.link.title) { configure() }
         bot.rule(52)
-        bot.option(R.drawable.ic_spark, "回复方式", config.model.label) { configure(1) }
+        val testState = when (config.modelState) {
+            CheckState.LOCAL -> ""
+            CheckState.UNTESTED -> "  ·  待测试"
+            CheckState.CHANGED -> "  ·  配置已更改"
+            CheckState.FAILED -> "  ·  测试失败"
+            CheckState.PASSED -> "  ·  上次测试通过"
+        }
+        bot.option(R.drawable.ic_spark, "回复方式", config.model.label + testState) { configure(1) }
         bot.rule(52)
         bot.option(R.drawable.ic_personas, "人设库", if (config.model.provider == Provider.FIXED)
             "固定回复未启用人设" else "当前 · " + config.model.personaLabel) { openPersonas() }
@@ -216,7 +225,10 @@ internal fun MainActivity.options() = with(ui) {
     prefs.option(R.drawable.ic_refresh, "连接诊断", "检查连接、收信和发送结果") { go(Page.DIAGNOSTICS) }
     prefs.rule(52)
     prefs.option(R.drawable.ic_shield, "数据与隐私", "本机存储、清空会话与重置") { go(Page.PRIVACY) }
-    body.label("Roost Android  " + BuildConfig.VERSION_NAME, 13, sub, true, top = 24, center = true)
+    prefs.rule(52)
+    prefs.option(R.drawable.ic_refresh, "查看新版与安装包", "当前版本 " + BuildConfig.VERSION_NAME + "  ·  GitHub") {
+        openPage(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/roost-qq/Roost-apk/releases")))
+    }
     body.label("Android " + Build.VERSION.RELEASE + "  ·  文字消息版", 12, dim, top = 5, center = true)
 }
 
@@ -277,7 +289,7 @@ internal fun MainActivity.backgroundHelp() = with(ui) {
     help.label("在应用耗电管理中选择「不限制」。部分机型还需允许后台联网、自启动，或在最近任务中锁定应用。持续运行会增加耗电。", 14, sub, top = 5)
     help.label("3   发一条新消息", 15, ink, true, top = 14)
     help.label("锁屏后请测试账号私聊机器人，若无回复，回到连接诊断查看收信时间。系统深度休眠或强制停止仍可能断开网络。", 14, sub, top = 5)
-    body.notice("本版不会在开机后自行启动。重启手机或强制停止应用后，请手动启动自动回复。", 0)
+    body.notice("上次在线的机器人会在更新或重新打开应用时尝试恢复。手动停止或被电脑接管后，请点「重新连接」。手机重启后需先打开应用。", 0)
 }
 
 internal fun MainActivity.privacy() = with(ui) {

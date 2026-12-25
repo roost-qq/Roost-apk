@@ -97,6 +97,7 @@ internal data class Config(
     val account: Account,
     val model: Model,
     val rules: Rules = Rules(),
+    val checks: WizardChecks = WizardChecks(),
 ) {
     override fun toString() = "Config(***)"
     fun validate() {
@@ -113,6 +114,7 @@ internal data class Config(
         .put("fixed", model.fixed).put("private", rules.privateChat)
         .put("group", rules.groupAt).put("history", rules.history)
         .put("context", rules.context).put("limit", rules.perMinute)
+        .put("checks", checks.encode())
 
     companion object {
         fun decode(o: JSONObject): Config {
@@ -123,7 +125,8 @@ internal data class Config(
                     o.getString("base"), o.getString("id"), o.getString("prompt"), o.getString("fixed"),
                     o.optJSONObject("persona")?.let(Persona::decode)),
                 Rules(o.getBoolean("private"), o.getBoolean("group"), o.getBoolean("history"),
-                    o.getBoolean("context"), o.getInt("limit"))
+                    o.getBoolean("context"), o.getInt("limit")),
+                WizardChecks.read(o.optJSONObject("checks")),
             ).also { it.validate() }
         }
     }

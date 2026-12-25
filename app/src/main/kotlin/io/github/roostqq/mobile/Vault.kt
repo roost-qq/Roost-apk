@@ -86,8 +86,22 @@ internal class Vault(context: Context) : BookStorage, PluginStorage, SyncStorage
         }
     }
 
-    fun config() = get("settings")?.let(Config::decode)
-    fun save(config: Config) = set("settings", config.encode())
+    private var active: Config? = null
+    @Synchronized
+    fun config() = get("settings")?.let(Config::decode).also { active = it }
+
+    @Synchronized
+    fun save(config: Config) {
+        set("settings", config.encode())
+        active = config
+    }
+
+    @Synchronized
+    fun flushChecks(checks: WizardChecks) {
+        val current = active ?: return
+        // A later save, persona sync or reset may have overtaken this callback.
+        if (current.checks === checks) set("settings", current.encode())
+    }
     override fun read() = get("ledger")?.let(Book::decode)
     override fun write(book: Book) = set("ledger", book.encode())
     override fun readPlugins() = get("plugins")?.let(PluginState::decode)
@@ -104,6 +118,7 @@ internal class Vault(context: Context) : BookStorage, PluginStorage, SyncStorage
 
     @Synchronized
     fun delete() {
+        active = null
         file("settings").delete()
         file("ledger").delete()
         file("plugins").delete()

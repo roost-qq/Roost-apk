@@ -71,6 +71,7 @@ class LabApp : RoostApp() {
                     }
                     val text = when {
                         last.contains("OK") -> "OK"
+                        request.header("Authorization") == "Bearer silent" -> "<<skip>>"
                         last.contains("公园") -> "可以去湖边的小径散步。出门前记得带上水和一件薄外套。"
                         last.contains("集合") -> "下午三点，我们在公园南门见。"
                         else -> "收到啦，今天也要记得休息。"
@@ -86,6 +87,8 @@ class LabApp : RoostApp() {
                 check(body.getInt("msg_seq") == 1 && body.getInt("msg_type") == 0 && body.text("content").isNotBlank())
                 check(request.header("Authorization") == "QQBot lab-only")
                 val answer = body.getString("content")
+                check(!FirstReply.isSkip(answer))
+                if (answer == FirstReply.ACK) Log.i(TAG, "first acknowledgement")
                 val feature = when {
                     id.startsWith("d-echo-") -> if (answer == "演练回声") "echo" else "failed"
                     id.startsWith("g-dice-") -> if (" / 6" in answer && "最高" in answer) "dice" else "failed"
@@ -155,7 +158,8 @@ class LabApp : RoostApp() {
                     Log.i(TAG, "identify " + seq)
                     dispatch("READY", 1, JSONObject().put("session_id", id).put("user", JSONObject().put("username", "小栖 · 本机演练")), 120)
                     val first = message(false, id, "今天天气不错，想去公园走走。")
-                    dispatch("C2C_MESSAGE_CREATE", 2, first, 1500)
+                    // Deliberately race READY, then redeliver the same ID after it.
+                    dispatch("C2C_MESSAGE_CREATE", 2, first, 50)
                     dispatch("C2C_MESSAGE_CREATE", 3, first, 1650)
                     dispatch("GROUP_MESSAGE_CREATE", 4, message(true, "ignored", "不应回复"), 1750)
                     dispatch("GROUP_AT_MESSAGE_CREATE", 5, message(true, id, "<@1234> 我们几点集合？"), 2100)

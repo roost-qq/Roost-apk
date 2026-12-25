@@ -31,6 +31,11 @@
             </intent-filter>
         </activity>
         <activity android:name=".LinkScannerActivity" android:exported="false" android:excludeFromRecents="true"/>
+        <receiver android:name=".BotUpdateReceiver" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
+            </intent-filter>
+        </receiver>
         <service android:name=".BotService"
             android:exported="false"
             android:stopWithTask="false"
