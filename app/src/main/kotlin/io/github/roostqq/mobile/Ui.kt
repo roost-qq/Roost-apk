@@ -24,29 +24,44 @@ import android.view.inputmethod.InputMethodManager
 import android.widget.*
 import kotlin.math.roundToInt
 
+/** Use the available width in text units, not just the physical phone width. */
+internal data class PhoneLayout(val width: Int, val height: Int, val font: Float) {
+    val narrow = width < 354
+    val compact = height < 700
+    val large = font > 1.26f
+    val stack = width / font.coerceAtLeast(1f) < 284
+    val margin = when { narrow -> 14; width < 420 -> 18; else -> 22 }
+    val inlineDock = height < 460 || large
+    val artInset = when { stack -> 16; narrow -> 100; width < 390 -> 115; else -> 132 }
+    val counterRows = (width - margin * 2 - 32) / font.coerceAtLeast(1f) < 225
+}
+
 internal class Ui(val ctx: Context) {
     val dark = ctx.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
     private fun c(light: String, night: String) = Color.parseColor(if (dark) night else light)
-    val bg = c("#F5F7F2", "#111C19")
-    val paper = c("#FFFFFF", "#1D2B27")
-    val ink = c("#182E28", "#F0F7EF")
-    val sub = c("#536961", "#B7CBC2")
-    val dim = c("#64776F", "#9DB3AB")
-    val edge = c("#DFE8E0", "#344B42")
-    val accent = c("#126047", "#9BE0B6")
-    val fill = c("#135E48", "#A1E2B6")
-    val onFill = c("#FFFFFF", "#12392C")
-    val pale = c("#E3F1E7", "#233E34")
-    val warm = c("#FFF4D8", "#493C24")
-    val amber = c("#87540F", "#FFDB8F")
-    val danger = c("#AB392F", "#FFB4A8")
-    val errorBg = c("#FFF0EA", "#492C28")
-    val entry = c("#F7F9F6", "#15201D")
-    val ripple = c("#21136048", "#28A9F4CD")
-    val activeTrack = c("#61A887", "#74A68B")
-    val pad: Int get() = if (ctx.resources.configuration.screenWidthDp < 354) 15 else 20
-    val compact: Boolean get() = ctx.resources.configuration.screenHeightDp < 698
-    val bigType: Boolean get() = ctx.resources.configuration.fontScale > 1.26f
+    val bg = c("#F6F5F0", "#101B1A")
+    val paper = c("#FFFFFF", "#1B2927")
+    val ink = c("#142F2C", "#F1F6F2")
+    val sub = c("#49625E", "#BCD0C9")
+    val dim = c("#5D6F6B", "#A5B9B3")
+    val edge = c("#E0E5DE", "#334642")
+    val outline = c("#C9D5CF", "#526863")
+    val accent = c("#086256", "#8DE0CA")
+    val fill = c("#075F55", "#91E0CD")
+    val onFill = c("#FFFFFF", "#0A3831")
+    val pale = c("#E2F1EB", "#203F39")
+    val warm = c("#FFF2D6", "#46371E")
+    val amber = c("#824B05", "#FFD58B")
+    val danger = c("#A83630", "#FFB6AE")
+    val errorBg = c("#FCEDE8", "#452C2A")
+    val entry = c("#F7F9F7", "#13211F")
+    val muted = c("#EBEEE9", "#263532")
+    val ripple = c("#20075F55", "#288DE0CA")
+    val activeTrack = c("#79B9AC", "#507D73")
+    val layout = with(ctx.resources.configuration) { PhoneLayout(screenWidthDp, screenHeightDp, fontScale) }
+    val pad get() = layout.margin
+    val compact get() = layout.compact
+    val bigType get() = layout.large
     fun dp(value: Int) = (value * ctx.resources.displayMetrics.density).roundToInt()
     fun dim(value: Int) = if (value <= 0) value else dp(value)
     fun rounded(color: Int, radius: Int = 16, border: Int? = null): GradientDrawable =
@@ -84,11 +99,17 @@ internal class Ui(val ctx: Context) {
         val v = View(ctx).apply { setBackgroundColor(edge) }
         addView(v, LinearLayout.LayoutParams(MATCH_PARENT, 1).apply { marginStart = dp(inset); topMargin = dp(top) })
     }
-    fun LinearLayout.card(top: Int = 14, padding: Int = 17, color: Int = paper, radius: Int = 20): LinearLayout =
+    fun LinearLayout.card(top: Int = 12, padding: Int = if (layout.narrow) 14 else 16,
+                          color: Int = paper, radius: Int = 18): LinearLayout =
         col(top).apply {
             background = rounded(color, radius, if (color == paper) edge else null)
             pad(padding)
         }
+
+    fun LinearLayout.optionCard(top: Int = 10): LinearLayout = card(top, padding = 0).apply {
+        val side = dp(if (layout.narrow) 12 else 15)
+        setPadding(side, dp(3), side, dp(3))
+    }
 
     fun type(value: String, sp: Int, color: Int, bold: Boolean = false): TextView = TextView(ctx).apply {
         text = value
@@ -96,7 +117,8 @@ internal class Ui(val ctx: Context) {
         setTextColor(color)
         setTypeface(Typeface.create("sans-serif", if (bold) Typeface.BOLD else Typeface.NORMAL))
         includeFontPadding = false
-        setLineSpacing(dp(2).toFloat(), 1.04f)
+        setLineSpacing(dp(2).toFloat(), if (sp < 16) 1.08f else 1.03f)
+        if (sp >= 17 && bold) isAccessibilityHeading = true
         textDirection = View.TEXT_DIRECTION_FIRST_STRONG
     }
 
@@ -126,8 +148,8 @@ internal class Ui(val ctx: Context) {
 
     fun LinearLayout.chip(text: String, color: Int = accent, backgroundColor: Int = pale, start: Int = 0) =
         put(type(text, 12, color, true).apply {
-            pad(11, 6)
-            background = rounded(backgroundColor, 16)
+            pad(if (this@Ui.layout.narrow) 8 else 10, 5)
+            background = rounded(backgroundColor, 12)
         }, WRAP_CONTENT, start = start)
 
     fun LinearLayout.button(title: String, top: Int = 14, primary: Boolean = true,
@@ -135,17 +157,23 @@ internal class Ui(val ctx: Context) {
         val color = if (primary) onFill else accent
         val control = type(title, 16, color, true).apply {
             gravity = Gravity.CENTER
-            minHeight = dp(52)
-            pad(14, 13)
-            background = rounded(if (primary) fill else pale, 16)
+            minHeight = dp(if (compact) 50 else 52)
+            pad(14, 12)
+            background = if (primary) rounded(fill, 15) else rounded(paper, 15, outline)
             if (icon != null) {
                 val d = ctx.getDrawable(icon)!!.mutate()
                 d.setTint(color)
                 d.setBounds(0, 0, dp(20), dp(20))
                 setCompoundDrawablesRelative(d, null, null, null)
-                compoundDrawablePadding = dp(6)
+                compoundDrawablePadding = dp(7)
+                // Center the icon and label as one unit, including after a width change.
+                addOnLayoutChangeListener { _, left, _, right, _, _, _, _, _ ->
+                    val used = dp(20) + compoundDrawablePadding + paint.measureText(text.toString())
+                    val side = maxOf(dp(14), ((right - left - used) / 2).toInt() - dp(1))
+                    if (paddingLeft != side) setPadding(side, paddingTop, side, paddingBottom)
+                }
             }
-            tap(16, onClick)
+            tap(15, onClick)
         }
         put(control, top = top)
         return control
@@ -154,50 +182,58 @@ internal class Ui(val ctx: Context) {
     fun LinearLayout.link(title: String, top: Int = 2, color: Int = accent, onClick: () -> Unit): TextView =
         put(type(title, 14, color, true).apply {
             gravity = Gravity.CENTER
-            minHeight = dp(46)
+            minHeight = dp(48)
             pad(8, 9)
             tap(14, onClick)
         }, if (orientation == LinearLayout.HORIZONTAL) WRAP_CONTENT else MATCH_PARENT, top = top)
 
     fun LinearLayout.tabs(names: List<String>, selected: Int, top: Int = 12, choose: (Int) -> Unit) {
-        val group = row(top).apply { background = rounded(if (dark) paper else 0xffe7eee7.toInt(), 15); pad(4) }
+        val stacked = layout.stack && names.any { it.length > 5 }
+        val group = (if (stacked) col(top) else row(top)).apply {
+            background = rounded(muted, 15)
+            pad(4)
+        }
         val labels = mutableListOf<TextView>()
         fun highlight(index: Int) {
             labels.forEachIndexed { i, v ->
                 val check = i == index
                 v.isSelected = check
-                v.background = rounded(if (check) (if (dark) pale else paper) else Color.TRANSPARENT, 12)
+                v.background = rounded(if (check) paper else Color.TRANSPARENT, 11)
                 v.setTextColor(if (check) accent else sub)
                 v.setTypeface(null, if (check) Typeface.BOLD else Typeface.NORMAL)
                 v.elevation = if (check && !dark) dp(1).toFloat() else 0f
-                v.tap(12) { if (!v.isSelected) { highlight(i); choose(i) } }
+                v.tap(11) { if (!v.isSelected) { highlight(i); choose(i) } }
             }
         }
         names.forEach { title ->
             labels += group.put(type(title, if (names.size > 2) 13 else 14, ink).apply {
                 gravity = Gravity.CENTER
-                minHeight = dp(42)
+                minHeight = dp(if (compact) 42 else 46)
                 pad(4, 10)
-            }, width = 0, weight = 1f)
+            }, width = if (stacked) MATCH_PARENT else 0, weight = if (stacked) 0f else 1f)
         }
         highlight(selected)
     }
 
     fun LinearLayout.field(title: String, hint: String, value: String, secret: Boolean = false,
                            numeric: Boolean = false, multi: Boolean = false, top: Int = 14,
-                           max: Int = 2048, help: (() -> Unit)? = null, changed: (String) -> Unit): EditText {
-        val caption = if (help == null) label(title, 14, ink, true, top) else {
+                           max: Int = 2048, help: (() -> Unit)? = null, search: Boolean = false,
+                           changed: (String) -> Unit): EditText {
+        val caption = if (search) null else if (help == null) label(title, 14, ink, true, top) else {
             val header = row(top)
             val name = header.label(title, 14, ink, true, weight = 1f)
-            header.link("在哪里找？", 0, onClick = help).apply { minHeight = dp(32); pad(2, 4) }
+            header.link("在哪里找？", 0, onClick = help).apply { minHeight = dp(40); pad(3, 5) }
             name
         }
-        val box = row(7).apply {
-            background = rounded(entry, 13, edge)
-            minimumHeight = dp(51)
+        val idleColor = if (search) paper else entry
+        val box = row(if (search) top else 7).apply {
+            background = rounded(idleColor, 13, outline)
+            minimumHeight = dp(50)
         }
+        if (search) box.pic(R.drawable.ic_search, 21, dim, start = 13)
         val input = EditText(ctx).apply {
             id = View.generateViewId()
+            if (search) contentDescription = title
             isSaveEnabled = false
             importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS
             setPrivateImeOptionsCompat()
@@ -209,9 +245,14 @@ internal class Ui(val ctx: Context) {
             }
             if (!multi) setSingleLine(true) else { minLines = 3; maxLines = 7 }
             imeOptions = EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING or EditorInfo.IME_FLAG_NO_EXTRACT_UI or
-                (if (multi) EditorInfo.IME_ACTION_NONE else if (numeric) EditorInfo.IME_ACTION_NEXT else EditorInfo.IME_ACTION_DONE)
+                when {
+                    multi -> EditorInfo.IME_ACTION_NONE
+                    search -> EditorInfo.IME_ACTION_SEARCH
+                    numeric -> EditorInfo.IME_ACTION_NEXT
+                    else -> EditorInfo.IME_ACTION_DONE
+                }
             if (!multi) setOnEditorActionListener { view, action, event ->
-                if (action != EditorInfo.IME_ACTION_DONE && action != EditorInfo.IME_ACTION_NEXT &&
+                if (action != EditorInfo.IME_ACTION_DONE && action != EditorInfo.IME_ACTION_NEXT && action != EditorInfo.IME_ACTION_SEARCH &&
                     event?.keyCode != KeyEvent.KEYCODE_ENTER) return@setOnEditorActionListener false
                 if (event != null && event.action != KeyEvent.ACTION_UP) return@setOnEditorActionListener true
                 val next = if (view.nextFocusForwardId != View.NO_ID) {
@@ -229,14 +270,17 @@ internal class Ui(val ctx: Context) {
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
             typeface = Typeface.SANS_SERIF
             setHint(hint)
-            minHeight = dp(if (multi) 90 else 51)
+            minHeight = dp(if (multi) 96 else 50)
             gravity = Gravity.START or if (multi) Gravity.TOP else Gravity.CENTER_VERTICAL
-            pad(13, 12)
+            pad(if (search) 9 else 13, 12)
             background = null
             filters = arrayOf(InputFilter.LengthFilter(max))
             setText(value)
+            if (search) setSelection(length())
             setOnFocusChangeListener { _, focused ->
-                box.background = rounded(entry, 13, if (focused) accent else edge)
+                box.background = rounded(if (focused) paper else idleColor, 13, if (focused) accent else outline).apply {
+                    if (focused) setStroke(dp(2), accent)
+                }
                 if (focused) postDelayed({
                     if (hasFocus() && isAttachedToWindow) {
                         requestRectangleOnScreen(android.graphics.Rect(0, -dp(26), width, height + dp(14)))
@@ -249,8 +293,21 @@ internal class Ui(val ctx: Context) {
                 override fun afterTextChanged(s: Editable?) = changed(s?.toString().orEmpty())
             })
         }
-        caption.labelFor = input.id
+        caption?.labelFor = input.id
         box.put(input, 0, weight = 1f)
+        if (search) {
+            val clear = box.iconButton(R.drawable.ic_dismiss, "清空搜索", dim) {
+                input.text.clear()
+                input.requestFocus()
+            }
+            fun showClear() { clear.visibility = if (input.length() == 0) View.GONE else View.VISIBLE }
+            input.addTextChangedListener(object : TextWatcher {
+                override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+                override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
+                override fun afterTextChanged(s: Editable?) = showClear()
+            })
+            showClear()
+        }
         if (secret) {
             lateinit var eye: ImageView
             eye = box.iconButton(R.drawable.ic_show, "显示$title", sub) {
@@ -273,7 +330,7 @@ internal class Ui(val ctx: Context) {
     }
 
     fun LinearLayout.switchRow(title: String, note: String, value: Boolean, changed: (Boolean) -> Unit): Switch {
-        val box = row().apply { pad(0, 13); minimumHeight = dp(64) }
+        val box = row().apply { pad(0, 12); minimumHeight = dp(64) }
         val copy = box.col(weight = 1f, end = 10)
         copy.label(title, 15, ink, true)
         if (note.isNotEmpty()) copy.label(note, 13, sub, top = 4)
@@ -289,7 +346,7 @@ internal class Ui(val ctx: Context) {
             contentDescription = title
             minWidth = dp(48)
             trackTintList = ColorStateList(states, intArrayOf(activeTrack, dim))
-            thumbTintList = ColorStateList(states, intArrayOf(fill, paper))
+            thumbTintList = ColorStateList(states, intArrayOf(fill, if (dark) dim else paper))
             setOnCheckedChangeListener { _, checked -> changed(checked) }
         }, WRAP_CONTENT, 48)
     }
@@ -308,13 +365,13 @@ internal class Ui(val ctx: Context) {
 
     fun LinearLayout.option(icon: Int, title: String, note: String = "", dangerAction: Boolean = false,
                             onClick: (() -> Unit)? = null) {
-        val content = row().apply { minimumHeight = dp(60); pad(2, 12) }
-        content.pic(icon, 39, if (dangerAction) danger else accent, pad = 9).apply {
-            background = rounded(if (dangerAction) errorBg else pale, 13)
+        val content = row().apply { minimumHeight = dp(60); pad(1, 13) }
+        content.pic(icon, if (layout.stack) 34 else 38, if (dangerAction) danger else accent, pad = if (layout.stack) 7 else 9).apply {
+            background = rounded(if (dangerAction) errorBg else pale, 12)
         }
         val copy = content.col(start = 12, weight = 1f, end = 5)
         copy.label(title, 15, if (dangerAction) danger else ink, true)
-        if (note.isNotEmpty()) copy.label(note, 13, sub, top = 4, lines = 3)
+        if (note.isNotEmpty()) copy.label(note, 13, sub, top = 4)
         if (onClick != null) {
             content.pic(R.drawable.ic_right, 18, dim)
             content.tap(onClick = onClick)
@@ -327,18 +384,26 @@ internal class Ui(val ctx: Context) {
         if (action != null) header.link(end, 0, onClick = action)
     }
 
-    fun LinearLayout.hero(title: String, note: String, compact: Boolean = false, top: Int = 0): LinearLayout {
-        val frame = GroveView(ctx, dark, compact)
+    fun LinearLayout.hero(title: String, note: String, compact: Boolean = false, top: Int = 0,
+                          account: String? = null, dot: Int = accent): LinearLayout {
+        val frame = if (layout.stack) FrameLayout(ctx).apply { background = rounded(pale, 19) }
+            else GroveView(ctx, dark, compact)
         val copy = column().apply {
             gravity = Gravity.CENTER_VERTICAL
-            minimumHeight = dp(if (compact) { if (this@Ui.compact) 100 else 124 } else 164)
-            val last = if (ctx.resources.configuration.screenWidthDp < 354) 115 else 137
-            setPadding(dp(19), dp(17), dp(last), dp(17))
-            label(title, when { bigType -> 21; compact -> 23; else -> 27 },
-                if (dark) ink else 0xff103f31.toInt(), true).apply {
+            minimumHeight = dp(if (compact) { if (this@Ui.compact) 96 else 116 } else if (this@Ui.compact) 135 else 152)
+            setPadding(dp(17), dp(15), dp(layout.artInset), dp(15))
+            if (account != null) {
+                val status = row()
+                status.put(View(ctx).apply { background = rounded(dot, 5) }, 8, 8)
+                status.label(account, 12, if (dark) ink else accent, true, weight = 1f, start = 7)
+            }
+            label(title, when { bigType || compact -> 22; layout.narrow -> 24; else -> 26 },
+                if (dark) ink else 0xff103e36.toInt(), true, top = if (account != null) 7 else 0).apply {
                 breakStrategy = android.graphics.text.LineBreaker.BREAK_STRATEGY_BALANCED
             }
-            label(note, 13, if (dark) sub else 0xff345e4c.toInt(), top = 8)
+            label(note, 13, if (dark) ink else 0xff30584c.toInt(), top = 6).apply {
+                breakStrategy = android.graphics.text.LineBreaker.BREAK_STRATEGY_BALANCED
+            }
         }
         frame.addView(copy, FrameLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
         put(frame, top = top)

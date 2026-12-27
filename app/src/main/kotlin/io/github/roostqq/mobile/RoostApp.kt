@@ -27,6 +27,7 @@ open class RoostApp : Application() {
         })
     }
     internal val linked by lazy { LinkedMemory(vault) }
+    internal val settingsLink by lazy { LinkSettingsHook(this) }
     internal val coordinator by lazy {
         LinkCoordinator(linked, { ledger.book }, ::lanPermission, ::notifyLater, applyPersona = { expected, next ->
             // Runs on the serialized link worker while the coordinator owns its generation.
@@ -36,12 +37,16 @@ open class RoostApp : Application() {
             vault.save(next)
             config = next
             notifyLater()
-        })
+        }, handoff = linkHandoff(), settings = settingsLink)
     }
     internal var foreground = false
         private set
+    private val runtime by lazy { getSharedPreferences("qq-runtime", MODE_PRIVATE) }
+    internal var restoreOnBoot: Boolean
+        get() = runtime.getBoolean("restore-on-boot", false)
+        set(value) { runtime.edit().putBoolean("restore-on-boot", value).apply() }
+
     internal val recovery by lazy {
-        val runtime = getSharedPreferences("qq-runtime", MODE_PRIVATE)
         ConnectionRecovery(runtime.getString("connection", null)) { value ->
             runtime.edit().putString("connection", value).apply()
         }
@@ -65,6 +70,11 @@ open class RoostApp : Application() {
     // If a vendor denies it, wait for the next visible activity instead of scheduling retries.
     internal fun packageReplaced() {
         if (recovery.recoverable && !link.running && service == null) launchService()
+    }
+
+    internal fun bootCompleted() {
+        // BotService verifies the saved AppID after the encrypted config has loaded.
+        if (recovery.shouldResumeOnBoot(restoreOnBoot) && !link.running && service == null) launchService()
     }
     internal var linkReadError = false
         private set
@@ -115,7 +125,9 @@ open class RoostApp : Application() {
     }
 
     internal fun load() {
-        if (busy) return
+        // Opening the whole ledger recovers interrupted turns. Never do that while
+        // retrying an optional module with an active reply in flight.
+        if (busy || (ready && !readError)) return
         coordinator.configure(null, false)
         ready = false
         busy = true
@@ -154,8 +166,12 @@ open class RoostApp : Application() {
 
     internal fun status(next: Link) {
         if (next.phase != Phase.ONLINE) lastPulse = 0L
+        val changed = link.running != next.running || (link.phase == Phase.ONLINE) != (next.phase == Phase.ONLINE)
         link = next
-        if (ready && !busy) coordinator.active(foreground || next.running)
+        if (ready && !busy) {
+            coordinator.active(foreground || next.running)
+            if (changed) coordinator.roleChanged()
+        }
         notifyLater()
     }
 
@@ -205,11 +221,23 @@ open class RoostApp : Application() {
     internal fun save(next: Config, resume: Boolean = false, complete: (Boolean) -> Unit) {
         if (busy) return complete(false)
         next.validate()
-        val cleaned = next.copy(model = next.model.clean(), rules = next.rules.copy(
-            context = next.rules.history && next.rules.context && next.model.provider != Provider.FIXED))
+        val cleaned = next.forStorage()
         val resumeRunning = resume && link.running && config?.account?.appId == cleaned.account.appId
         busy = true
         coordinator.configure(null, false)
+        if (!readError && config?.canApplyLive(cleaned) == true) {
+            io.execute {
+                val result = runCatching { vault.save(cleaned) }
+                main.post {
+                    if (result.isSuccess) config = cleaned
+                    busy = false
+                    startSync()
+                    complete(result.isSuccess)
+                    notifyLater()
+                }
+            }
+            return
+        }
         if (link.running) stop()
         io.execute {
             val result = runCatching {
@@ -222,7 +250,10 @@ open class RoostApp : Application() {
                 busy = false
                 readError = result.isFailure
                 if (result.isSuccess) {
-                    if (config?.account?.appId != cleaned.account.appId) endConnection()
+                    if (config?.account?.appId != cleaned.account.appId) {
+                        if (config != null) restoreOnBoot = false
+                        endConnection()
+                    }
                     config = cleaned
                     if (!recovery.paused(cleaned.account.appId)) status(Link())
                     if (resumeRunning) start()
@@ -232,6 +263,44 @@ open class RoostApp : Application() {
                 notifyLater()
             }
         }
+    }
+
+    internal fun snapshot(): LocalSnapshot {
+        if (!ready || busy || readError || linkReadError || plugins.unreadable || coordinator.syncing)
+            throw Problem("请等保存和同步完成，并检查本机数据能否读取。")
+        if (link.running || service != null) throw Problem("请先在工作台停止机器人，避免遗漏正在发送的消息。")
+        return LocalSnapshot(config ?: throw Problem("请先完成本机配置。"), ledger.book, plugins.state, linked.state)
+    }
+
+    internal fun restoreData(before: LocalSnapshot, next: LocalSnapshot, done: (Boolean) -> Unit) {
+        if (runCatching { snapshot() }.getOrNull() != before) return done(false)
+        busy = true
+        coordinator.configure(null, false)
+        io.execute {
+            val result = runCatching {
+                check(before == LocalSnapshot(checkNotNull(config), ledger.book, plugins.state, linked.state))
+                vault.restore(next)
+            }
+            main.post {
+                busy = false
+                afterReload(result.isSuccess, done)
+            }
+        }
+    }
+
+    private fun afterReload(ok: Boolean, done: (Boolean) -> Unit) {
+        ready = false
+        load()
+        afterLoad { done(ok && !readError && !linkReadError && !plugins.unreadable) }
+    }
+
+    internal fun reloadPlugins(complete: (Boolean) -> Unit) {
+        if (!plugins.unreadable) return complete(true)
+        editPlugins({ open(config) }) { complete(it.isSuccess && !plugins.unreadable) }
+    }
+
+    internal fun reloadLink() {
+        if (linkReadError) editLink({ open(config) }) {}
     }
 
     internal fun editPlugins(edit: PluginHost.() -> Unit, complete: (Result<Unit>) -> Unit) {
@@ -287,6 +356,7 @@ open class RoostApp : Application() {
                 busy = false
                 if (result.isSuccess && all) {
                     config = null
+                    restoreOnBoot = false
                     readError = false
                     linkReadError = false
                     status(Link())

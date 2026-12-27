@@ -77,7 +77,7 @@ private fun MainActivity.recordTest(d: Draft, qq: Boolean, passed: Boolean) {
 internal fun MainActivity.showSetupReminders(config: Config) = with(ui) {
     val pending = config.setupReminders()
     if (pending.isNotEmpty()) {
-        val box = body.card(top = 12)
+        val box = body.optionCard(top = 12)
         pending.forEachIndexed { index, row ->
             if (index > 0) box.rule(52)
             box.option(R.drawable.ic_alert, row.title, row.message) { configure(row.step) }
@@ -87,15 +87,27 @@ internal fun MainActivity.showSetupReminders(config: Config) = with(ui) {
 
 internal fun MainActivity.showWizard(d: Draft) = with(ui) {
     if (!d.editing) {
-        val steps = body.row(3)
+        val steps = body.row(1).apply { gravity = Gravity.TOP }
         listOf("QQ 机器人", "回复方式", "后台运行").forEachIndexed { index, name ->
-            val part = steps.col(weight = 1f, start = if (index == 0) 0 else 8)
+            val part = steps.col(weight = 1f, start = if (index == 0) 0 else 7)
             val on = index <= d.step
-            part.put(View(ctx).apply { background = rounded(if (on) accent else edge, 4) }, height = 4)
-            part.label((index + 1).toString() + "  " + name, 12, if (on) accent else dim,
-                index == d.step, 7, lines = 1)
+            val current = index == d.step
+            part.minimumHeight = dp(44)
+            part.put(View(ctx).apply { background = rounded(if (on) accent else outline, 4) }, height = 4)
+            val prefix = if (index < d.step) "✓" else (index + 1).toString()
+            part.label(prefix + (if (layout.stack) "\n" else "  ") + name, 12,
+                if (on) accent else dim, current, 7, center = layout.stack)
+            part.isSelected = current
+            part.contentDescription = "第 ${index + 1} 步，$name" + if (current) "，当前步骤" else ""
+            if (index < d.step) part.tap(9) {
+                if (!app.busy) {
+                    hideKeyboard()
+                    d.step = index
+                    draw()
+                }
+            }
         }
-        body.gap(if (compact) 13 else 18)
+        body.gap(if (compact) 3 else 8)
     }
     when (d.step) {
         0 -> accountForm(d)
@@ -105,10 +117,11 @@ internal fun MainActivity.showWizard(d: Draft) = with(ui) {
 }
 
 private fun MainActivity.accountForm(d: Draft) = with(ui) {
-    val narrow = bigType || resources.configuration.screenWidthDp < 350
+    val narrow = layout.narrow || bigType
     body.hero(if (narrow) "接入 QQ" else "接入 QQ 机器人",
         if (narrow) "手机独立收发" else "关掉电脑，也能收发消息", compact = true)
     body.tabs(listOf("手动填写", "扫码授权"), if (d.useQr) 1 else 0, if (compact) 10 else 16) { choice ->
+        hideKeyboard()
         d.useQr = choice == 1
         d.qrError = ""
         if (!d.useQr) d.forgetBinding()
@@ -117,11 +130,6 @@ private fun MainActivity.accountForm(d: Draft) = with(ui) {
     val form = body.card(top = if (compact) 9 else 12, padding = if (compact) 13 else 17)
     if (d.useQr) {
         showBinding(d, form)
-        body.link("已有凭据？改用手动填写") {
-            d.useQr = false
-            d.forgetBinding()
-            draw()
-        }
     } else {
         fun help() {
             ask("获取机器人凭据",
@@ -134,6 +142,9 @@ private fun MainActivity.accountForm(d: Draft) = with(ui) {
         val normal = if (d.editing) "验证并保存" else "验证并继续"
         fun showResult() {
             status.removeAllViews()
+            if (d.editing && d.account.appId.isNotBlank() && d.account.appId != app.config?.account?.appId) {
+                status.notice("你正在更换机器人。保存后会清空本机会话、插件数据和电脑配对，需手动启动新机器人。", 1)
+            }
             when (d.accountState) {
                 CheckState.PASSED -> status.notice("这组凭据已通过 QQ 授权验证。", icon = R.drawable.ic_done)
                 CheckState.FAILED -> status.notice("上次验证失败，请检查凭据和网络后重试。", 2)
@@ -286,10 +297,10 @@ private fun qrCode(url: String): Bitmap {
 }
 
 private fun MainActivity.modelForm(d: Draft) = with(ui) {
-    body.label("选择回复方式", 25, ink, true, top = 2)
+    body.label("选择回复方式", 23, ink, true, top = 2)
     body.label("用模型对话，也可先用固定回复验证 QQ 收发。", 14, sub, top = 7)
     val provider = d.model.provider
-    body.tabs(listOf("DeepSeek", "兼容接口", "固定回复"), provider.ordinal, 16) { selection ->
+    body.tabs(listOf("DeepSeek", "兼容接口", "固定回复"), provider.ordinal, 13) { selection ->
         hideKeyboard()
         d.switchTo(Provider.entries[selection])
         draw()
@@ -319,6 +330,7 @@ private fun MainActivity.modelForm(d: Draft) = with(ui) {
         }
     }
     fun invalid(requireId: Boolean = true): Boolean {
+        status.removeAllViews()
         return try { d.model.validate(requireId); false }
         catch (e: Problem) { ensureVisible(status.notice(e.hint, 2)); true }
     }
@@ -361,10 +373,10 @@ private fun MainActivity.modelForm(d: Draft) = with(ui) {
                 id.setSelection(id.length())
             }
         }
-        val links = form.row(1)
+        val links = if (layout.stack || bigType) form.col(2) else form.row(1)
         if (deep) {
             operational.add(links.link("常用模型", 0) { picker(listOf(FLASH, PRO)) })
-            links.push()
+            if (!layout.stack && !bigType) links.push()
         }
         operational.add(links.link("读取模型列表", 0) {
             hideKeyboard()
@@ -398,7 +410,11 @@ private fun MainActivity.modelForm(d: Draft) = with(ui) {
             }
         }
     }
-    next = dock.button(if (d.editing) "保存回复方式" else "下一步", 0) {
+    val split = provider != Provider.FIXED && !layout.stack && !bigType && !layout.narrow
+    val buttons = if (split) dock.row() else null
+    val testAction = buttons?.col(weight = 1f) ?: actions
+    val nextAction = buttons?.col(weight = 1f, start = 10) ?: dock
+    next = nextAction.button(if (d.editing) "保存回复方式" else "下一步", 0) {
         if (working() || app.busy || d.modelState == CheckState.FAILED) return@button
         hideKeyboard()
         status.removeAllViews()
@@ -407,10 +423,9 @@ private fun MainActivity.modelForm(d: Draft) = with(ui) {
     }
     operational.add(next)
     if (provider != Provider.FIXED) {
-        operational.add(actions.link("测试模型连接") {
+        operational.add(testAction.button("测试模型连接", if (split) 0 else 10, primary = false) {
             hideKeyboard()
-            status.removeAllViews()
-            if (invalid()) return@link
+            if (invalid()) return@button
             val model = d.model
             underway("正在向模型发送一条简短测试…")
             async({ ModelApi(model, it).generate("请只回复 OK", emptyList(), true) }) { result ->
@@ -425,13 +440,13 @@ private fun MainActivity.modelForm(d: Draft) = with(ui) {
                 })
             }
         })
-        actions.label("测试会使用少量额度。自动回复时会把文字发给所选服务商，并按其标准计费。", 12, dim, center = true)
+        actions.label("测试会使用少量额度。自动回复时会把文字发给所选服务商，并按其标准计费。", 12, dim, top = 9, center = true)
         clearResult()
     }
 }
 
 private fun MainActivity.rulesForm(d: Draft) = with(ui) {
-    body.label(if (d.editing) "回复规则" else "准备后台运行", 25, ink, true, top = 2)
+    body.label(if (d.editing) "回复规则" else "准备后台运行", 23, ink, true, top = 2)
     body.label("QQ " + d.account.appId.masked() + "  ·  " + d.model.label, 14, sub, top = 7)
     if (d.model.provider != Provider.FIXED && d.model.persona != null) {
         body.label("人设 · " + d.model.personaLabel, 14, accent, true, top = 6)
@@ -483,8 +498,14 @@ private fun MainActivity.rulesForm(d: Draft) = with(ui) {
             else "请先停止电脑上的同一机器人。消息将发往模型服务商，可能产生费用。"
         dock.label(note, 12, sub, center = true)
     }
-    dock.button(if (d.editing) "保存回复规则" else "开启自动回复", if (d.editing) 0 else 8) { finish(!d.editing) }
-    if (!d.editing) body.link("先保存，稍后启动") { finish(false) }
+    if (!d.editing && !layout.narrow && !bigType) {
+        val row = dock.row(8)
+        row.col(weight = 1f).link("先保存，稍后启动", top = 0) { finish(false) }
+        row.col(weight = 1f, start = 8).button("开启自动回复", 0) { finish(true) }
+    } else {
+        dock.button(if (d.editing) "保存回复规则" else "开启自动回复", if (d.editing) 0 else 8) { finish(!d.editing) }
+        if (!d.editing) dock.link("先保存，稍后启动") { finish(false) }
+    }
 }
 
 private fun MainActivity.storeDraft(d: Draft, start: Boolean) {
@@ -498,25 +519,32 @@ private fun MainActivity.storeDraft(d: Draft, start: Boolean) {
     }
     val running = app.link.running
     val changedBot = previous != null && previous.account.appId != d.account.appId
+    val reconnect = running && !changedBot && previous?.canApplyLive(updated.forStorage()) != true
     val dataRemoved = changedBot || (previous?.rules?.history == true && !d.rules.history &&
         (app.displayedTurns().isNotEmpty() || app.plugins.state.bindings.isNotEmpty() || app.plugins.state.scores.isNotEmpty()))
     fun commit() {
         if (app.busy) return
         app.save(updated, resume = running) { ok ->
             if (isDestroyed) return@save
-            if (!ok) { draw(); return@save }
-            go(if (d.editing) Page.OPTIONS else Page.HOME)
-            if (start && !running) launchBot()
-            if (d.editing) toast(if (running) "配置已保存，正在重新连接。" else "已保存")
+            if (!ok) { toast("配置未保存，请检查本机存储。"); draw(); return@save }
+            go(if (d.editing && !changedBot) Page.OPTIONS else Page.HOME)
+            if (start && !running && !changedBot) launchBot()
+            if (d.editing) toast(when {
+                changedBot -> "已更换机器人。请点「启动自动回复」连接新账号。"
+                reconnect && app.link.running -> "配置已保存，正在重新连接。"
+                else -> "已保存"
+            })
         }
     }
-    if (dataRemoved || running) {
+    if (dataRemoved || reconnect) {
         val message = listOfNotNull(
-            if (changedBot) "更换机器人会清空本机会话并重置所有插件，包含知识库、战绩和专属人设绑定。"
+            if (changedBot) "AppID 将从 ${previous.account.appId.masked()} 改为 ${updated.account.appId.masked()}。本机会话、知识库、战绩和专属人设绑定将被清空，插件将重置。"
             else if (dataRemoved) "关闭本机会话会清空之前的会话、上下文、战绩和专属人设绑定。" else null,
             if (changedBot && app.linked.state != null) "本机还将清除电脑配对和待同步更改。请在原电脑上解除配对。" else null,
-            if (running) "保存后会重新连接 QQ，正在处理的回复可能中断。" else null,
+            if (changedBot) "保存后会停止旧机器人并关闭开机恢复。请在工作台手动启动新机器人。"
+            else if (reconnect) "保存后会重新连接 QQ，正在处理的回复可能中断。" else null,
         ).joinToString("\n")
-        ask("保存这些修改？", message, "确认保存") { commit() }
+        ask(if (changedBot) "更换 QQ 机器人？" else "保存这些修改？", message,
+            if (changedBot) "确认更换" else "确认保存") { commit() }
     } else commit()
 }

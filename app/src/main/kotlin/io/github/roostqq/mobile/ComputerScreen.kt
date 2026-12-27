@@ -9,7 +9,7 @@ import android.view.WindowManager
 
 internal const val REQUEST_LINK = 105
 internal const val REQUEST_SCAN = 106
-internal enum class LinkAction { SCAN, PAIR, SYNC }
+internal enum class LinkAction { SCAN, PAIR, SYNC, TAKEOVER }
 
 /** Kept in the current activity only. Never saved in a Bundle or put in the app's preferences. */
 internal class PairingDraft {
@@ -51,6 +51,7 @@ internal fun MainActivity.continueLink() {
             app.coordinator.pair(it)
         }
         LinkAction.SYNC -> app.coordinator.manual()
+        LinkAction.TAKEOVER -> app.coordinator.takeOver()
         null -> Unit
     }
 }
@@ -88,13 +89,61 @@ private fun MainActivity.choosePersonaSource() {
         .setNeutralButton("取消", null).show()
 }
 
+private fun RoostApp.replyDevice(): String {
+    val pc = coordinator.desktop?.takeIf { it.recent }?.state
+    return when {
+        pc == "online" && link.running -> "两端都在连接 QQ，请停止其中一端"
+        pc == "online" -> "电脑在回复"
+        link.phase == Phase.ONLINE -> "手机在回复"
+        link.running -> "手机正在连接 QQ"
+        pc == "busy" -> "电脑正在忙"
+        pc == "offline" -> "两端均已停止回复"
+        else -> "电脑回复状态待确认"
+    }
+}
+
+internal fun MainActivity.showLinkOverview() = with(ui) {
+    val state = app.linked.state ?: return@with
+    val pc = app.coordinator.desktop
+    val status = if (pc?.recent == true) "联动已连接" else "联动待连接"
+    val pending = if (state.changes.isEmpty()) "" else " · ${state.changes.size} 项待同步"
+    val mode = if (state.computer.syncPersona) "人格同步已开" else "人格同步已关"
+    body.card(12, 14).option(R.drawable.ic_computer, "电脑联动 · " + app.replyDevice(),
+        "$status · $mode$pending\n上次同步 · " + moment(state.last, "尚未同步")) { go(Page.COMPUTER) }
+}
+
+private fun MainActivity.changeAddress(peer: Computer) = with(ui) {
+    val content = column().apply { pad(21, 6) }
+    val value = content.field("电脑地址和端口", "例如 192.168.1.8:51608", "${peer.ip}:${peer.port}", max = 21) {}
+    content.label("在电脑「设置 → 手机联动」查看新地址。验证为原电脑后才会保存，待同步更改会保留。", 13, sub, top = 8)
+    dialog?.dismiss()
+    val prompt = AlertDialog.Builder(this@changeAddress, if (dark) android.R.style.Theme_Material_Dialog_Alert
+        else android.R.style.Theme_Material_Light_Dialog_Alert)
+        .setTitle("更新电脑地址").setView(content)
+        .setPositiveButton("验证并保存", null).setNegativeButton("取消", null).create()
+    dialog = prompt
+    prompt.show()
+    prompt.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+        val text = value.text.toString().trim()
+        val ip = text.substringBefore(':')
+        val port = text.substringAfter(':', "").toIntOrNull()
+        if (!lanAddress(ip) || port == null || port !in 1025..65535 || text != "$ip:$port")
+            value.error = "请输入电脑上显示的局域网地址和端口。"
+        else if (app.busy || app.coordinator.syncing) toast("正在同步，请稍后再试。")
+        else {
+            prompt.dismiss()
+            app.coordinator.relocate(ip, port)
+        }
+    }
+}
+
 internal fun MainActivity.showComputer() = with(ui) {
     val config = app.config
     val state = app.linked.state
     val coordinator = app.coordinator
     if (app.linkReadError) {
         body.notice("暂时无法读取联动数据。重新解锁手机后再试，其他本机功能不受影响。", 2)
-        body.button("重新读取") { app.load(); draw() }
+        body.button("重新读取") { app.reloadLink(); draw() }
         body.link("清除本机联动数据", color = danger) {
             ask("清除联动数据？", "本机的配对信息、未同步更改和电脑记忆副本将被清除。请在电脑上也解除配对。", "清除") {
                 changeLink { unpair() }
@@ -141,14 +190,28 @@ internal fun MainActivity.showComputer() = with(ui) {
         val card = body.card(4)
         val heading = card.row()
         heading.pic(R.drawable.ic_computer, 26)
-        heading.label(peer.ip, 17, ink, true, weight = 1f, start = 10)
+        heading.label("${peer.ip}:${peer.port}", 16, ink, true, weight = 1f, start = 10)
         heading.chip(if (!matches && !peer.syncPersona) "已暂停" else if (peer.automatic) "自动同步" else "手动同步")
-        card.label("上次成功同步 · " + moment(state.last, "等待首次同步"), 13, sub, top = 11)
+        val desktop = coordinator.desktop?.takeIf { it.recent }
+        card.label((if (desktop != null) "联动已连接" else "联动待连接") + " · " + app.replyDevice(), 14, ink, true, top = 11)
+        card.label("上次成功同步 · " + moment(state.last, "等待首次同步"), 13, sub, top = 7)
         card.label("长期事实 " + state.visibleFacts().size + " 条  ·  电脑问答 " + app.linked.remote(config).size + " 轮", 14, ink, top = 7)
         if (state.changes.isNotEmpty()) card.label("本机有 " + state.changes.size + " 项更改待同步", 13, amber, top = 6)
         if (coordinator.message.isNotEmpty()) card.notice(coordinator.message, if (busy) 0 else 1)
         else if (!matches && !peer.syncPersona) card.notice("人设已切换。请开启人格同步，或切回配对时的人设。", 1)
         if ((matches || peer.syncPersona) && !busy) card.button("立即同步", icon = R.drawable.ic_refresh) { allowLink(LinkAction.SYNC) }
+        if (!busy) {
+            if (coordinator.transferMessage.isNotEmpty()) card.notice(coordinator.transferMessage, 1)
+            if (desktop?.supported == true && desktop.state == "online" && !app.link.running && (matches || peer.syncPersona))
+                card.button("切换到手机回复", primary = false) {
+                    ask("改用手机回复？", "将先同步记忆，确认电脑停止回复后再启动手机。请保持此页面打开。", "切换到手机") {
+                        allowLink(LinkAction.TAKEOVER)
+                    }
+                }
+            else if (desktop != null && !desktop.supported)
+                card.label("请更新两端以切换回复设备，或先手动停止另一端再连接。", 13, sub, top = 8)
+            card.link("更新电脑地址") { changeAddress(peer) }
+        }
         card.switchRow("自动同步", "打开 Roost 或运行机器人时自动同步。关闭后，可在手机上手动同步。", peer.automatic) {
             changeLink { automatic(it) }
         }.isEnabled = !busy && (matches || peer.syncPersona)

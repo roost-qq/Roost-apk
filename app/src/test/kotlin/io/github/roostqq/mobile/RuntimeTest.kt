@@ -298,6 +298,9 @@ class SocketTest {
                         eventually { ledger.book.stats.sent == 1 }
                         first.send("""{"op":7}""")
                         eventually { state.any { it.phase == Phase.RETRYING && it.canRetryNow } }
+                        val backoff = state.last { it.canRetryNow }
+                        assertEquals(60000L, backoff.retryRemaining(now.get()))
+                        assertTrue(backoff.detail.isNotBlank())
                         gateway.retryNow()
                         gateway.retryNow()
                         val second = peers[1]

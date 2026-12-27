@@ -43,7 +43,7 @@ internal class LinkedPersona private constructor(val label: String, val selfName
     }
 }
 
-internal data class PersonaResult(val next: Config, val head: String, val off: Boolean = false)
+internal data class PersonaResult(val next: Config, val head: String, val off: Boolean = false, val flush: Boolean = false)
 
 /** A fresh authenticated offer is required before sending the phone's persona body. */
 internal fun exchangePersona(client: ComputerClient, before: SyncBook, current: Config,
@@ -68,7 +68,11 @@ internal fun exchangePersona(client: ComputerClient, before: SyncBook, current: 
     return when (response.getString("status")) {
         "off" -> PersonaResult(current, "", off = true)
         "conflict" -> throw Problem("两端的人格都有更改，请选择以哪一端为准。", true)
-        "pending" -> throw Problem("仍有旧人格的记忆未同步。请先切回原人格，同步这些记忆后再切换。", true)
+        "pending" -> {
+            if (response.optBoolean("flush") && peer.matches(current))
+                PersonaResult(current, peer.personaBase, flush = true)
+            else throw Problem("旧人格还有记忆未同步。请先关闭人格同步，切回原人格并同步记忆。", true)
+        }
         "pull" -> {
             val incoming = runCatching { LinkedPersona.read(response.getJSONObject("card")) }.getOrElse {
                 throw Problem("电脑人设内容不完整或过长，请在电脑检查后重试。", true)

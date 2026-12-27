@@ -28,7 +28,8 @@ private fun MainActivity.changePlugins(edit: PluginHost.() -> Unit, after: () ->
         if (isDestroyed || isFinishing || route.page != page) return@editPlugins
         result.fold(onSuccess = { after() },
             onFailure = { toast(it.hint("插件设置未保存，请检查本机存储。")) })
-        draw(keep = true)
+        if (result.isFailure) draw(keep = true)
+        else refreshContent?.invoke() ?: draw(keep = true)
     }
 }
 
@@ -50,7 +51,11 @@ internal fun MainActivity.showPlugins(bar: LinearLayout) = with(ui) {
     val data = app.plugins.state
     if (app.plugins.unreadable) {
         body.notice("暂时读不到插件数据，插件已暂停。请解锁手机后重试。", 2)
-        body.button("重新读取") { app.load(); draw() }
+        body.button("重新读取") {
+            app.reloadPlugins { ok ->
+                if (isVisible() && !ok) toast("仍无法读取插件数据，未修改原文件。")
+            }
+        }
         body.link("重置插件数据", color = danger) {
             ask("重置所有插件？", "将清空插件开关、战绩、知识库和专属人设绑定。", "重置") {
                 changePlugins({ reset() })
@@ -58,30 +63,75 @@ internal fun MainActivity.showPlugins(bar: LinearLayout) = with(ui) {
         }
         return@with
     }
-    bar.chip(ctx.getString(R.string.plugin_count, data.enabled.size, Plugin.entries.size))
-    body.label("点开查看用法，开关即时生效。", 14, sub, top = 3)
-    for (plugin in Plugin.entries) {
+    val count = (if (layout.stack) body else bar).chip(ctx.getString(R.string.plugin_count, data.enabled.size, Plugin.entries.size))
+    val placeholder = if (layout.stack || layout.narrow || bigType) "名称或指令" else "名称、功能或指令，例如 /roll"
+    body.field("搜索插件", placeholder, route.pluginQuery,
+        top = if (layout.stack) 10 else 3, max = 80, search = true) {
+        route.pluginQuery = it
+        refreshContent?.invoke()
+    }
+    body.tabs(PluginCategory.entries.map { it.title }, route.pluginCategory.ordinal) {
+        route.pluginCategory = PluginCategory.entries[it]
+        refreshContent?.invoke()
+    }
+    val list = body.col()
+    var lastData: PluginState? = null
+    var lastBusy = false
+    var lastConfig: Config? = null
+    var lastCategory = route.pluginCategory
+    var lastQuery = route.pluginQuery
+    fun refresh() {
+        if (app.plugins.unreadable) return draw(keep = true)
+        val snapshot = app.plugins.state
+        if (snapshot === lastData && lastBusy == app.busy && lastConfig === app.config &&
+            lastCategory == route.pluginCategory && lastQuery == route.pluginQuery) return
+        lastData = snapshot
+        lastBusy = app.busy
+        lastConfig = app.config
+        lastCategory = route.pluginCategory
+        lastQuery = route.pluginQuery
+        count.text = ctx.getString(R.string.plugin_count, snapshot.enabled.size, Plugin.entries.size)
+        list.removeAllViews()
+        val matches = catalog(route.pluginCategory, route.pluginQuery)
+        if (matches.isEmpty()) list.card(top = 12).option(R.drawable.ic_search,
+            "没有匹配的插件", "试试其他关键词或切换分类。")
+        showPluginCards(list, matches, snapshot)
+    }
+    refreshContent = ::refresh
+    refresh()
+    body.notice("私聊或在群里 @ 机器人发送 /help，查看已启用的指令。")
+    body.label("来自 Roost 官方仓库 · 随应用更新", 12, dim, top = 15, center = true)
+}
+
+private fun MainActivity.showPluginCards(list: LinearLayout, matches: List<Plugin>, data: PluginState) = with(ui) {
+    for (plugin in matches) {
         val on = plugin in data.enabled
-        val item = body.card(if (compact) 9 else 11, if (compact) 11 else 13, radius = 18)
+        val item = list.card(if (compact) 9 else 12, if (layout.narrow) 12 else 14)
         val line = item.row()
-        val golden = plugin == Plugin.DICE || plugin == Plugin.SCOPE
-        line.pic(plugin.icon, 42, if (golden) amber else accent, pad = 10).apply {
-            background = rounded(if (golden) warm else pale, 14)
+        line.pic(plugin.icon, 40, if (on) onFill else accent, pad = 9).apply {
+            background = rounded(if (on) fill else pale, 13)
         }
-        val info = line.col(start = 12, weight = 1f, end = 7)
+        val info = line.col(start = 11, weight = 1f, end = 6)
         info.label(plugin.title, 16, ink, true)
         val summary = when {
             plugin == Plugin.SCOPE && data.bindings.isNotEmpty() -> "已绑定 ${data.bindings.size} 个会话"
-            plugin == Plugin.KNOWLEDGE && data.notes.isNotBlank() -> "已保存 ${data.notes.length} 字 · /查 关键词"
+            plugin == Plugin.KNOWLEDGE && data.notes.isNotBlank() -> "已保存 ${data.notes.length} 字资料"
             else -> plugin.description
         }
-        info.label(summary, 13, sub, top = 5)
+        if (!layout.stack) info.label(summary, 13, sub, top = 4)
         line.toggle("启用" + plugin.title, on) { setPlugin(plugin, it) }.isEnabled = !app.busy
-        item.contentDescription = plugin.title + "，" + summary.trimEnd('。') + "，查看详情"
+        if (layout.stack) item.label(summary, 13, sub, top = 6)
+        val hint = plugin.setupHint(app.config, data)
+        val status = hint ?: if (on) "已启用" else "未启用"
+        val example = if (plugin.example.isBlank()) "示例  为一位群友指定人设" else "示例  " + plugin.example
+        val footer = if (layout.stack) item.col(10) else item.row(10)
+        footer.chip(status, if (hint != null) amber else if (on) accent else sub,
+            if (hint != null) warm else if (on) pale else muted)
+        if (layout.stack) footer.label(example, 13, sub, top = 6)
+        else footer.label(example, 13, sub, start = 10, weight = 1f)
+        item.contentDescription = plugin.title + "，" + status + "，" + summary.trimEnd('。') + "，" + example + "，查看详情"
         item.tap(18) { if (!app.busy) openPlugin(plugin) }
     }
-    body.notice("在私聊或群里 @ 机器人发送 /help 可查看已启用的指令。未命中时沿用原来的回复方式。")
-    body.label("来自 Roost 官方仓库 · 随应用更新", 12, dim, top = 15, center = true)
 }
 
 internal fun MainActivity.showPlugin(editor: PluginEditor) = with(ui) {
@@ -91,7 +141,8 @@ internal fun MainActivity.showPlugin(editor: PluginEditor) = with(ui) {
     val hero = body.card(3, 15, pale)
     val heading = hero.row()
     heading.pic(plugin.icon, 25)
-    heading.label(if (enabled) "已启用" else "未启用", 17, accent, true, weight = 1f, start = 10)
+    val hint = plugin.setupHint(app.config, data)
+    heading.label(hint ?: if (enabled) "已启用" else "未启用", 17, if (hint == null) accent else amber, true, weight = 1f, start = 10)
     heading.toggle("启用" + plugin.title, enabled) { setPlugin(plugin, it) }.isEnabled = !app.busy
     hero.label(plugin.guide, 14, ink, top = 5)
     when (plugin) {

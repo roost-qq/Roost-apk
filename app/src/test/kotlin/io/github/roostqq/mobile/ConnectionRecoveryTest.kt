@@ -13,6 +13,26 @@ import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
 
 class ConnectionRecoveryTest {
+    @Test fun bootRequiresOptInAndAnExistingOnlineRecord() {
+        val bot = "90000011"
+        var disk: String? = null
+        val recovery = ConnectionRecovery(null) { disk = it }
+        fun restart(enabled: Boolean) = ConnectionRecovery(disk) {}.shouldResumeOnBoot(enabled)
+        assertFalse(restart(true))
+        recovery.request(bot)
+        assertFalse(restart(true))
+        recovery.confirmed(bot)
+        assertFalse(restart(false))
+        assertTrue(restart(true))
+        assertFalse(ConnectionRecovery(disk) {}.canConnect("90000012"))
+        recovery.stop(bot)
+        assertFalse(restart(true))
+        recovery.request(bot)
+        recovery.confirmed(bot)
+        recovery.stop()
+        assertFalse(restart(true))
+    }
+
     @Test fun onlyConfirmedLoginsSurviveProcessDeathAndPackageReplacement() {
         val bot = "90000011"
         var disk: String? = null

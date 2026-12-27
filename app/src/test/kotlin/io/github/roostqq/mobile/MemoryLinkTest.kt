@@ -287,6 +287,151 @@ class MemoryLinkTest {
         }
     }
 
+    private fun linkedClient(sendFrame: (Computer, JSONObject) -> JSONObject) = object : ComputerClient {
+        override fun pair(invitation: Invitation, config: Config) = error("must retain existing pairing")
+        override fun send(computer: Computer, data: JSONObject) = sendFrame(computer, data)
+        override fun cancel() = Unit
+    }
+
+    private fun desktop(state: String) = JSONObject().put("state", state).put("v", 1).put("supported", true)
+
+    @Test fun manualPresenceAndAddressCheckNeverSendMemoriesOrDiscardEdits() {
+        memory.automatic(false)
+        memory.add("all", "ALL", "待提交")
+        val original = memory.state!!
+        val calls = LinkedBlockingQueue<JSONObject>()
+        val client = linkedClient { candidate, request ->
+            check(candidate.token == peer.token && candidate.certificate == peer.certificate)
+            calls.add(request)
+            if (candidate.port == 19101) throw IOException("not this computer")
+            JSONObject().put("ok", true).put("desktop", desktop("online"))
+        }
+        val service = LinkHandoff({ "offline" }) { _, _, _ -> error("must not start QQ") }
+        LinkCoordinator(memory, { book }, { true }, {}, client, handoff = service).use { worker ->
+            worker.configure(config, true)
+            waitUntil { worker.desktop?.state == "online" }
+            worker.relocate("192.168.1.1", 19101)
+            waitUntil { !worker.syncing }
+            assertEquals(original, memory.state)
+            worker.relocate("10.0.0.2", 19102)
+            waitUntil { !worker.syncing }
+            assertEquals(original.copy(computer = original.computer.copy(ip = "10.0.0.2", port = 19102)), store.readLink())
+            assertEquals(3, calls.size)
+            for (request in calls) {
+                assertEquals("presence", request.getString("op"))
+                assertFalse(request.getJSONObject("mobile").getBoolean("automatic"))
+                assertFalse(request.has("changes") || request.has("turns") || request.has("card"))
+            }
+        }
+    }
+
+    @Test fun mobileStartRequiresMatchingStopReceiptAndExplicitRequest() {
+        memory.automatic(false)
+        val calls = LinkedBlockingQueue<String>()
+        val nonce = newLinkId()
+        var confirm = false
+        val client = linkedClient { _, data ->
+            val op = data.getString("op")
+            calls.add(op)
+            when (op) {
+                "sync" -> response().put("desktop", desktop("online").put("target", "phone").put("nonce", nonce))
+                "handoff" -> JSONObject().put("ok", true).put("target", "phone").put("nonce", nonce)
+                    .put("stopped", confirm).put("desktop", desktop("offline"))
+                else -> error("unexpected operation")
+            }
+        }
+        val service = LinkHandoff({ "offline" }) { starting, expected, valid ->
+            check(valid() && expected == config && starting)
+            calls.add("start")
+            true
+        }
+        LinkCoordinator(memory, { book }, { true }, {}, client, handoff = service).use { worker ->
+            worker.configure(config, false)
+            worker.manual()
+            waitUntil { !worker.syncing }
+            assertEquals(listOf("sync"), calls.toList())
+            worker.takeOver()
+            waitUntil { !worker.syncing }
+            assertTrue(worker.transferMessage.isNotEmpty())
+            assertEquals(listOf("sync", "sync", "handoff"), calls.toList())
+            confirm = true
+            worker.takeOver()
+            waitUntil { !worker.syncing }
+            assertEquals(listOf("sync", "sync", "handoff", "sync", "handoff", "start"), calls.toList())
+            assertEquals("", worker.transferMessage)
+        }
+    }
+
+    @Test fun desktopCanOnlyTakeOverAfterPhoneActuallyStops() {
+        val calls = LinkedBlockingQueue<String>()
+        val nonce = newLinkId()
+        var online = true
+        val client = linkedClient { _, data ->
+            val op = data.getString("op")
+            calls.add(op)
+            when (op) {
+                "sync" -> response().put("desktop", desktop("offline").put("target", "desktop").put("nonce", nonce))
+                "handoff" -> {
+                    check(!online && data.getJSONObject("mobile").getString("state") == "offline")
+                    JSONObject().put("ok", true).put("target", "desktop").put("nonce", nonce)
+                        .put("stopped", true).put("desktop", desktop("online"))
+                }
+                else -> error("unexpected operation")
+            }
+        }
+        val service = LinkHandoff({ if (online) "online" else "offline" }) { starting, expected, valid ->
+            check(valid() && expected == config && !starting)
+            calls.add("stop")
+            online = false
+            true
+        }
+        LinkCoordinator(memory, { book }, { true }, {}, client, handoff = service).use { worker ->
+            worker.configure(config, false)
+            worker.manual()
+            waitUntil { !worker.syncing }
+            assertEquals(listOf("sync", "stop", "handoff"), calls.toList())
+            assertEquals("online", worker.desktop?.state)
+        }
+    }
+
+    @Test fun pendingPersonaFlushesOnlyTheOldProfileAndRetriesOnce() {
+        memory.automatic(false)
+        memory.add("all", "ALL", "旧人格的记忆")
+        val change = memory.state!!.changes.single()
+        memory.persona("pc")
+        val card = LinkedPersona.local(config.model.copy(prompt = "换一个角色"))
+        val calls = LinkedBlockingQueue<String>()
+        val client = linkedClient { _, request ->
+            when (request.getString("op")) {
+                "persona" -> if (request.getBoolean("pending")) {
+                    calls.add("pending")
+                    JSONObject().put("ok", true).put("status", "pending").put("flush", true)
+                } else {
+                    calls.add("pull")
+                    JSONObject().put("ok", true).put("status", "pull").put("hash", card.hash).put("card", card.wire())
+                }
+                "sync" -> if (request.optBoolean("flush")) {
+                    check(request.getString("personaHead").isEmpty())
+                    check(request.getJSONArray("changes").getJSONObject(0).getString("key") == change.key)
+                    calls.add("flush")
+                    response(listOf(change.fact), ack = listOf(change.key)).put("waiting", 0)
+                } else {
+                    check(request.getString("personaHead") == card.hash && request.getJSONArray("changes").length() == 0)
+                    calls.add("sync")
+                    response()
+                }
+                else -> error("unexpected operation")
+            }
+        }
+        LinkCoordinator(memory, { book }, { true }, {}, client, applyPersona = { _, _ -> calls.add("apply") }).use { worker ->
+            worker.configure(config, false)
+            worker.manual()
+            waitUntil { !worker.syncing }
+            assertEquals(listOf("pending", "flush", "pull", "apply", "sync"), calls.toList())
+            assertTrue(memory.state!!.visibleFacts().isEmpty())
+        }
+    }
+
     @Test fun autoRunsOnlyWhileActiveAndManualWorksWithAutomaticOff() {
         val syncs = AtomicInteger()
         val waits = AtomicInteger()
@@ -406,6 +551,27 @@ class MemoryLinkTest {
             assertEquals("电脑上的回复", mobile.remote(config).single().answer)
             assertEquals(setOf("手机新增事实", "桌面通用事实 🍵", "桌面私聊事实"), mobile.factsFor(config, turn()).toSet())
             assertTrue(command("status").getBoolean("hasPhoneTurn"))
+            assertFalse(sync().has("settings"))
+            command("send-rules")
+            val outbound = sync().getJSONObject("settings")
+            assertFalse(outbound.has("privateEnabled"))
+            assertEquals("pc", outbound.getString("direction"))
+            val receive = connected.envelope("settings").put("kind", "rules").put("action", "get")
+                .put("id", outbound.getString("id"))
+            val rules = SettingsPayload.rules(config.rules, client.send(connected, receive).getJSONObject("data"))
+            assertTrue(rules.privateChat)
+            assertFalse(rules.groupAt)
+            assertThrows(Problem::class.java) { client.send(connected, receive) }
+            command("receive-rules")
+            val inbound = sync().getJSONObject("settings")
+            val send = connected.envelope("settings").put("kind", "rules").put("action", "send")
+                .put("id", inbound.getString("id")).put("data",
+                    SettingsPayload.export("rules", Rules(privateChat = false), PluginState()))
+            assertTrue(client.send(connected, send).getBoolean("ok"))
+            assertTrue(command("status").getBoolean("privateEnabled"))
+            assertFalse(command("apply-rules").getBoolean("privateEnabled"))
+            assertEquals("chat", command("status").getString("groupDefault"))
+            assertFalse(sync().has("settings"))
             val revision = sync().getString("revision")
             command("edit")
             assertTrue(client.send(connected, connected.envelope("wait").put("revision", revision)).getBoolean("refresh"))

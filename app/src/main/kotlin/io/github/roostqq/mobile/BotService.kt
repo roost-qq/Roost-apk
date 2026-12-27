@@ -38,6 +38,15 @@ class BotService : Service() {
             finishBot()
             return START_NOT_STICKY
         }
+        if (intent?.action == RETRY) {
+            // An old notification must never start a stopped or taken-over bot.
+            if (!active) {
+                stopSelf(startId)
+                return START_NOT_STICKY
+            }
+            if (app.link.canRetryNow) retryNow()
+            return START_STICKY
+        }
         // A sticky restart or delayed start intent must not undo a stop / QQ takeover.
         if (!app.recovery.requested) {
             stopSelf(startId)
@@ -177,7 +186,7 @@ class BotService : Service() {
                 app.config?.rules?.privateChat == false -> "正在接收 QQ 群 @"
                 else -> "正在接收 QQ 私聊和群 @"
             }
-            Phase.RETRYING -> "连接中断，正在等待网络恢复"
+            Phase.RETRYING -> link.detail
             else -> "正在连接 QQ 官方网关"
         }
         return Notification.Builder(this, CHANNEL)
@@ -191,6 +200,20 @@ class BotService : Service() {
             .setShowWhen(false)
             .setVisibility(Notification.VISIBILITY_PRIVATE)
             .setCategory(Notification.CATEGORY_SERVICE)
+            .apply {
+                // System UI counts down without waking the service every second.
+                link.retryRemaining(SystemClock.elapsedRealtime())?.takeIf { it > 0 }?.let { remaining ->
+                    setWhen(System.currentTimeMillis() + remaining)
+                    setShowWhen(true)
+                    setUsesChronometer(true)
+                    setChronometerCountDown(true)
+                }
+                if (link.canRetryNow) {
+                    val retry = PendingIntent.getService(this@BotService, 13,
+                        Intent(this@BotService, BotService::class.java).setAction(RETRY), immutable)
+                    addAction(Notification.Action.Builder(null, "立即重连", retry).build())
+                }
+            }
             .addAction(Notification.Action.Builder(null, "停止回复", stop).build())
             .apply {
                 if (Build.VERSION.SDK_INT >= 31) setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE)
@@ -236,6 +259,7 @@ class BotService : Service() {
 
     companion object {
         const val START = "io.github.roostqq.mobile.START"
+        private const val RETRY = "io.github.roostqq.mobile.RETRY"
         private const val STOP = "io.github.roostqq.mobile.STOP"
         private const val CHANNEL = "roost_runtime"
         private const val ID = 101
@@ -244,8 +268,10 @@ class BotService : Service() {
 
 class BotUpdateReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        if (intent.action == Intent.ACTION_MY_PACKAGE_REPLACED) {
-            (context.applicationContext as RoostApp).packageReplaced()
+        val app = context.applicationContext as RoostApp
+        when (intent.action) {
+            Intent.ACTION_MY_PACKAGE_REPLACED -> app.packageReplaced()
+            Intent.ACTION_BOOT_COMPLETED -> app.bootCompleted()
         }
     }
 }

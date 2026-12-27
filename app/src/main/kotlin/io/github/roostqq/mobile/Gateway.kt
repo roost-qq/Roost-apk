@@ -27,7 +27,9 @@ internal data class Link(
     val since: Long = System.currentTimeMillis(),
     val takenOver: Boolean = false,
     val canRetryNow: Boolean = false,
+    val retryAtElapsed: Long? = null,
 ) {
+    fun retryRemaining(elapsed: Long) = retryAtElapsed?.let { (it - elapsed).coerceAtLeast(0L) }
     val running get() = phase == Phase.STARTING || phase == Phase.RETRYING || phase == Phase.ONLINE
     val title get() = when (phase) {
         Phase.STOPPED -> "已停止"
@@ -257,7 +259,7 @@ internal class Gateway(
     private fun waitForQuota(delay: Long) {
         disconnect()
         if (stopped.get()) return
-        state(Link(Phase.RETRYING, "QQ 建连额度已用完，约 " + (delay + 59999) / 60000 + " 分钟后恢复。"))
+        state(Link(Phase.RETRYING, "QQ 建连额度已用完，额度恢复后自动重连。", retryAtElapsed = quotaUntil))
         retry = eventLoop.schedule({ connect() }, delay, MILLISECONDS)
     }
 
@@ -273,7 +275,7 @@ internal class Gateway(
         disconnect()
         if (!network) return offline()
         val delay = backoff(attempts++)
-        state(Link(Phase.RETRYING, "$reason " + (delay + 999) / 1000 + " 秒后重连。", canRetryNow = true))
+        state(Link(Phase.RETRYING, reason, canRetryNow = true, retryAtElapsed = clock() + delay))
         retry = eventLoop.schedule({ connect() }, delay, MILLISECONDS)
     }
 

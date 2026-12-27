@@ -4,6 +4,7 @@ import okio.ByteString.Companion.toByteString
 import org.junit.Assert.*
 import org.junit.Test
 import java.io.File
+import java.util.concurrent.CountDownLatch
 import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.TimeUnit
 
@@ -41,6 +42,57 @@ class PluginPipelineTest {
             Thread.sleep(10)
         }
         fail("Did not settle after $count messages")
+    }
+
+    @Test fun reloadingOptionalStoresKeepsInFlightRepliesPendingUntilDelivery() {
+        val storage = PluginMemory().apply { saved = "invalid-json" }
+        val plugins = PluginHost(storage, bundledEngine()).apply { open(config) }
+        assertTrue(plugins.unreadable)
+        var unreadable = true
+        val link = LinkedMemory(object : SyncStorage {
+            override fun readLink(): SyncBook? { check(!unreadable); return null }
+            override fun writeLink(value: SyncBook?) = error("No writes expected")
+        })
+        assertThrows(IllegalStateException::class.java) { link.open(config) }
+        val writing = CountDownLatch(1)
+        val resume = CountDownLatch(1)
+        val slow = object : Writer {
+            override fun generate(message: String, context: List<Exchange>, testing: Boolean, system: String?): String {
+                writing.countDown()
+                check(resume.await(5, TimeUnit.SECONDS))
+                return "done"
+            }
+        }
+        ReplyPump(config, api, slow, ledger, { fail("ledger write") }, plugins = plugins, linked = link).use { queue ->
+            queue.receive(message.copy(text = "question"))
+            try {
+                assertTrue(writing.await(4, TimeUnit.SECONDS))
+                storage.saved = null
+                plugins.open(config)
+                unreadable = false
+                link.open(config)
+                assertFalse(plugins.unreadable)
+                assertEquals(Stage.PENDING, ledger.book.turns.single().stage)
+            } finally { resume.countDown() }
+            await(1)
+            assertEquals(Stage.SENT, ledger.book.turns.single().stage)
+            assertEquals(listOf("done"), delivered.toList())
+        }
+    }
+
+    @Test fun personaSwitchKeepsAnAlreadyReceivedMessageOnItsOriginalPrompt() {
+        var active = config
+        ReplyPump(config, api, writer, ledger, { fail("ledger write") }, plugins = host,
+            currentConfig = { active }).use { queue ->
+            queue.receive(message.copy(text = "first"))
+            active = config.copy(model = config.model.copy(persona = localCard("你是{{char}}。")))
+            queue.receive(message.copy(messageId = "2", text = "second"))
+            await(2)
+            assertEquals(listOf("global", "你是小栖。"), prompts.toList())
+            assertTrue(contexts.all { it.isEmpty() })
+            assertEquals(listOf("model-first", "model-second"), delivered.toList())
+            assertTrue(ledger.book.turns.all { it.stage == Stage.SENT })
+        }
     }
 
     @Test fun commandsAreDedupedBeforeExecutionAndExcludedFromModelHistory() {

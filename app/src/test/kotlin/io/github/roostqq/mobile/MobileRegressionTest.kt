@@ -16,6 +16,47 @@ class MobileRegressionTest {
     private val config = Config(Account("1234567", "fixture"), Model(key = "model-fixture"))
     private val direct = Incoming(Scene.DIRECT, "contact", "contact", "message1", "one", null)
 
+    @Test fun liveUpdatesAreLimitedToPersonaPromptAndCheckReceipts() {
+        val persona = localCard("你是{{char}}。")
+        val next = config.copy(model = config.model.copy(persona = persona))
+        assertTrue(config.canApplyLive(next))
+        assertTrue(next.canApplyLive(config))
+        assertTrue(config.canApplyLive(config.copy(model = config.model.copy(prompt = "新设定"))))
+        assertTrue(config.canApplyLive(config.copy(checks = WizardChecks(rules = "new-check"))))
+        assertFalse(config.canApplyLive(config.copy(account = config.account.copy(appId = "1234500"))))
+        assertFalse(config.canApplyLive(config.copy(account = config.account.copy(secret = "new-bot-key"))))
+        assertFalse(config.canApplyLive(config.copy(model = config.model.copy(key = "new-model-key"))))
+        assertFalse(config.canApplyLive(config.copy(model = config.model.copy(id = "new-model"))))
+        assertFalse(config.canApplyLive(config.copy(rules = config.rules.copy(history = false))))
+    }
+
+    @Test fun chatFiltersKeepTheNewestTurnForEachThreadAcrossDevices() {
+        val recent = Turn("abc", "thread-a", Scene.DIRECT, 3, "new", Stage.SENT, fromDesktop = true)
+        val group = Turn("def", "thread-b", Scene.MENTION, 2, "question")
+        val older = recent.copy(key = "ghi", at = 1, text = "old", fromDesktop = false)
+        val turns = listOf(recent, group, older)
+        assertEquals(listOf(recent, group), visibleChats(turns, 0))
+        assertEquals(listOf(recent), visibleChats(turns, 1))
+        assertEquals(listOf(group), visibleChats(turns, 2))
+        assertTrue(visibleChats(emptyList(), 0).isEmpty())
+    }
+
+    @Test fun catalogFiltersNamesCommandsAndDependencies() {
+        assertEquals(Plugin.entries.toList(), catalog(PluginCategory.ALL, "   "))
+        assertEquals(listOf(Plugin.DICE), catalog(PluginCategory.SOCIAL, " /ROLL "))
+        assertEquals(listOf(Plugin.TOOLS), catalog(PluginCategory.TOOLS, "字数"))
+        assertEquals(listOf(Plugin.SCOPE), catalog(PluginCategory.PERSONA, "专属人设"))
+        assertTrue(catalog(PluginCategory.TOOLS, "/echo").isEmpty())
+        val empty = PluginState()
+        assertNotNull(Plugin.KNOWLEDGE.setupHint(config, empty))
+        assertNull(Plugin.KNOWLEDGE.setupHint(config, empty.copy(notes = "公开资料")))
+        assertNotNull(Plugin.SCOPE.setupHint(config, empty))
+        val bound = empty.copy(bindings = mapOf("thread" to Binding(Scene.DIRECT, localCard("你是{{char}}。"))))
+        assertNull(Plugin.SCOPE.setupHint(config, bound))
+        assertNotNull(Plugin.SCOPE.setupHint(config.copy(model = Model(Provider.FIXED)), bound))
+        assertNotNull(Plugin.SCOPE.setupHint(config.copy(rules = Rules(history = false)), bound))
+    }
+
     @Test fun midnightResetsCountersButNotRateLimitOrDedupe() {
         val midnight = LocalDate.of(2026, 12, 19).atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
         var clock = midnight - 1500
@@ -104,11 +145,20 @@ class MobileRegressionTest {
         fun take() = requireNotNull(events.poll(3, TimeUnit.SECONDS))
         Gateway(api, sockets, Rules(), { events.add(it) }, {}, clock = { 1000L }).use {
             it.start(connected = false)
-            assertTrue(take().detail.contains("网络不可用"))
+            val offline = take()
+            assertTrue(offline.detail.contains("网络不可用"))
+            assertFalse(offline.canRetryNow)
+            assertNull(offline.retryRemaining(1000L))
+            it.retryNow()
             assertEquals(0, calls.get())
             it.networkChanged(true)
             assertEquals(Phase.STARTING, take().phase)
-            assertTrue(take().detail.contains("额度"))
+            val quota = take()
+            assertTrue(quota.detail.contains("额度"))
+            assertFalse(quota.canRetryNow)
+            assertEquals(60000L, quota.retryRemaining(1000L))
+            assertEquals(0L, quota.retryRemaining(62000L))
+            it.retryNow()
             it.networkChanged(false)
             assertTrue(take().detail.contains("网络不可用"))
             it.networkChanged(true)

@@ -87,12 +87,14 @@ internal data class SyncBook(
     val since: Long = 0,
     val clipped: Int = 0,
     val declined: Set<String> = emptySet(),
+    // Restored facts are local to this pairing and persona. Never enqueue a new upload just from a restore.
+    val restored: List<Fact> = emptyList(),
 ) {
     override fun toString() = "SyncBook(facts=" + facts.size + ", turns=" + turns.size + ")"
     fun visibleFacts(forModel: Boolean = false): List<Fact> {
         val staged = if (forModel) changes.filterNot { it.key in declined } else changes
         val archived = changes.filter { it.archive }.mapTo(mutableSetOf()) { it.fact.id }
-        return (staged.filterNot { it.archive }.map { it.fact } + facts).filterNot { it.id in archived }
+        return (staged.filterNot { it.archive }.map { it.fact } + facts + restored).filterNot { it.id in archived }
             .distinctBy { it.room to it.text }
     }
 
@@ -100,6 +102,7 @@ internal data class SyncBook(
         .put("since", since).put("clipped", clipped).put("declined", JSONArray(declined.toList()))
         .put("facts", JSONArray(facts.map { it.encode() })).put("changes", JSONArray(changes.map { it.encode() }))
         .put("turns", JSONArray(turns.map { it.encode() }))
+        .put("restored", JSONArray(restored.map { it.encode() }))
 
     companion object {
         fun read(o: JSONObject): SyncBook {
@@ -110,7 +113,8 @@ internal data class SyncBook(
                 o.getJSONArray("changes").rows(64, FactChange::parse),
                 o.getJSONArray("turns").rows(60) { Turn.read(it).copy(fromDesktop = true) },
                 o.getLong("last"), o.getLong("since"), o.getInt("clipped"),
-                List(refused.length()) { refused.getString(it) }.toSet())
+                List(refused.length()) { refused.getString(it) }.toSet(),
+                o.optJSONArray("restored")?.rows(MAX_PORTABLE_FACTS, Fact::parse).orEmpty())
         }
     }
 }
@@ -171,6 +175,11 @@ internal class LinkedMemory(private val storage: SyncStorage, private val now: (
         save(SyncBook(peer))
     }
     @Synchronized fun unpair() = save(null)
+    @Synchronized fun relocate(expected: Computer, ip: String, port: Int) {
+        val old = state ?: error("unpaired")
+        check(old.computer == expected && lanAddress(ip) && port in 1025..65535)
+        save(old.copy(computer = expected.copy(ip = ip, port = port)))
+    }
     @Synchronized fun forget() { state = null }
     @Synchronized fun automatic(enabled: Boolean) {
         val old = state ?: return
@@ -185,6 +194,7 @@ internal class LinkedMemory(private val storage: SyncStorage, private val now: (
 
     @Synchronized fun alignPersona(before: SyncBook, result: PersonaResult,
         apply: () -> Unit): SyncBook {
+        require(!result.flush)
         val old = state ?: error("unpaired")
         check(old === before)
         val peer = old.computer
@@ -221,6 +231,10 @@ internal class LinkedMemory(private val storage: SyncStorage, private val now: (
     @Synchronized fun archive(fact: Fact) {
         val old = state ?: return
         if (old.changes.any { it.fact.id == fact.id }) throw Problem("请等此条同步完成。")
+        if (fact in old.restored && old.facts.none { it.id == fact.id }) {
+            save(old.copy(restored = old.restored - fact))
+            return
+        }
         if (old.changes.size >= 64) throw Problem("待同步的更改已满，请先同步。")
         if (old.facts.none { it.id == fact.id }) throw Problem("记忆已变化，请刷新后重试。")
         save(old.copy(changes = old.changes + FactChange(newLinkId(), fact, true)))
@@ -292,7 +306,9 @@ internal class LinkedMemory(private val storage: SyncStorage, private val now: (
         require(facts.distinctBy { it.id }.size == facts.size && rows.distinctBy { it.key }.size == rows.size)
         val turns = if (config.rules.history) rows.filter { it.at > old.since && it.at >= at - RECENT_MS } else emptyList()
         val pending = old.changes.filterNot { it.key in ack }
-        save(old.copy(facts = facts, turns = turns, last = at, changes = pending, clipped = reply.getInt("clipped"),
+        val live = facts.mapTo(hashSetOf()) { it.room to it.text }
+        save(old.copy(facts = facts, restored = old.restored.filterNot { it.room to it.text in live },
+            turns = turns, last = at, changes = pending, clipped = reply.getInt("clipped"),
             declined = declined.intersect(pending.map { it.key }.toSet())))
         return true
     }

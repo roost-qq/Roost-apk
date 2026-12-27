@@ -46,7 +46,13 @@ internal data class Model(
         persona != null -> persona.entry.sha256
         else -> fingerprint("manual", prompt.ifBlank { PROMPT })
     }
-    fun systemPrompt(message: String) = persona?.parts?.prompt(message) ?: prompt.ifBlank { PROMPT }
+    fun systemPrompt(message: String): String {
+        val card = persona ?: return prompt.ifBlank { PROMPT }
+        // Match the scoped-persona plugin. QQ does not supply a trusted display name here.
+        return Regex("""\{\{(char|user)\}\}""").replace(card.parts.prompt(message)) {
+            if (it.groupValues[1] == "char") card.entry.label else "对方"
+        }
+    }
     fun endpoint(): HttpUrl {
         if (provider == Provider.FIXED) throw Problem("固定回复无需模型接口。")
         val address = if (provider == Provider.DEEPSEEK) OFFICIAL else base.trim()
@@ -100,6 +106,15 @@ internal data class Config(
     val checks: WizardChecks = WizardChecks(),
 ) {
     override fun toString() = "Config(***)"
+    // ReplyPump snapshots the active prompt per incoming message. Transport and
+    // storage policy must stay unchanged for us to keep the existing QQ session.
+    fun canApplyLive(next: Config): Boolean =
+        account == next.account && rules == next.rules &&
+            model.copy(persona = next.model.persona, prompt = next.model.prompt) == next.model
+
+    fun forStorage() = copy(model = model.clean(), rules = rules.copy(
+        context = rules.history && rules.context && model.provider != Provider.FIXED))
+
     fun validate() {
         account.validate()
         model.validate()

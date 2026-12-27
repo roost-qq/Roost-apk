@@ -1,11 +1,12 @@
 package io.github.roostqq.mobile
 
 import android.content.Intent
-import android.net.Uri
 import android.os.Build
 import android.os.PowerManager
+import android.os.SystemClock
 import android.provider.Settings
 import android.view.Gravity
+import android.view.View
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.widget.LinearLayout
 import java.text.SimpleDateFormat
@@ -20,6 +21,23 @@ internal fun moment(at: Long, none: String = "暂无记录"): String {
 private fun Turn.name(): String = (if (scene == Scene.DIRECT) "私聊" else "群聊") + " · " + thread.take(5).uppercase(Locale.ROOT)
 private fun Turn.preview(): String = text.replace('\n', ' ').limit(100)
 
+private fun MainActivity.showRetryCountdown(link: Link) = with(ui) {
+    if (link.retryAtElapsed == null) return@with
+    val counter = body.label("", 14, sub, top = 8, center = true)
+    fun tick() {
+        if (!isVisible() || !counter.isAttachedToWindow || !counter.isShown || app.link != link) return
+        val remaining = link.retryRemaining(SystemClock.elapsedRealtime()) ?: return
+        val seconds = (remaining + 999) / 1000
+        counter.text = when {
+            seconds >= 60 -> "${seconds / 60} 分 ${seconds % 60} 秒后自动重连"
+            seconds > 0 -> "$seconds 秒后自动重连"
+            else -> "即将重连…"
+        }
+        if (seconds > 0) counter.postDelayed({ tick() }, minOf(remaining, 1000L))
+    }
+    counter.post { tick() }
+}
+
 internal fun MainActivity.home() = with(ui) {
     val config = app.config
     val link = app.link
@@ -27,9 +45,9 @@ internal fun MainActivity.home() = with(ui) {
     val stats = book.stats.today()
     if (config == null) {
         body.hero("欢迎使用", "在手机上运行你的\nQQ 机器人")
-        body.button("连接 QQ 机器人") { configure() }
+        body.button("连接 QQ 机器人", icon = R.drawable.ic_bot) { configure() }
         body.section("开始前准备")
-        val intro = body.card(10)
+        val intro = body.optionCard()
         intro.option(R.drawable.ic_bot, "QQ 官方机器人", "用 QQ 授权，或填写已有的 AppID 和 AppSecret。")
         intro.rule(52)
         intro.option(R.drawable.ic_spark, "选择回复方式", "用模型对话，也可以先用固定文案测试，无需 API Key。")
@@ -52,49 +70,69 @@ internal fun MainActivity.home() = with(ui) {
             else -> "私聊与群 @"
         }
         Phase.STARTING -> "正在验证凭据并订阅消息。"
-        Phase.RETRYING -> "已暂停接收新消息。"
-        Phase.ERROR -> if (link.takenOver) "已暂停自动重连，避免两台设备反复掉线。" else "查看下方提示，处理后再启动。"
-        Phase.STOPPED -> "自动回复已停止，随时可以启动。"
+        Phase.RETRYING -> "暂时无法接收新消息。"
+        Phase.ERROR -> if (link.takenOver) "已暂停自动重连，避免反复掉线。" else "自动回复已暂停。"
+        Phase.STOPPED -> "自动回复已停止\n启动后可接收新消息。"
     }
-    body.hero(mainTitle, caption)
+    val stateColor = when (link.phase) {
+        Phase.ONLINE -> accent
+        Phase.STARTING, Phase.RETRYING -> amber
+        Phase.ERROR -> if (link.takenOver) amber else danger
+        Phase.STOPPED -> dim
+    }
+    body.hero(mainTitle, caption, account = "QQ  " + config.account.appId.masked(), dot = stateColor)
     if (link.phase == Phase.ERROR || link.phase == Phase.RETRYING) body.notice(
         if (link.takenOver) "点“重新连接”即可在手机上接收消息，其他设备会下线。" else link.detail,
         if (link.phase == Phase.ERROR && !link.takenOver) 2 else 1)
+    showRetryCountdown(link)
     if (link.running) {
-        if (link.canRetryNow) body.button("立即重连", 13) { app.service?.retryNow() }
-        body.button("停止自动回复", 13, primary = false) { app.stop() }
+        if (link.canRetryNow) {
+            body.button("立即重连", 12, icon = R.drawable.ic_refresh) { app.service?.retryNow() }
+            body.link("停止自动回复", 2, sub) { app.stop() }
+        } else body.button("停止自动回复", 12, primary = false, icon = R.drawable.ic_power) { app.stop() }
     } else {
-        body.button(if (link.phase == Phase.ERROR) "重新连接" else "启动自动回复", 13) { launchBot() }
+        val retry = link.phase == Phase.ERROR
+        body.button(if (retry) "重新连接" else "启动自动回复", 12,
+            icon = if (retry) R.drawable.ic_refresh else R.drawable.ic_power) { launchBot() }
     }
     showSetupReminders(config)
+    showLinkOverview()
+    showReleaseNotice()
     if (link.running && !notificationsOn()) {
         val notice = body.card(top = 12, padding = 12, color = warm, radius = 16)
         notice.label("通知已关闭，后台运行时不易看到状态。", 13, amber)
         notice.link("打开通知设置", color = amber) { openNotificationSettings() }
     }
 
-    val counters = body.card(16, 17)
+    val counters = body.card(16)
     val title = counters.row()
     title.label("今日收发", 16, ink, true, weight = 1f)
-    val status = if (online) "最近收信 " + moment(stats.lastReceived, "暂无") else link.title
-    if (bigType) counters.label(status, 12, sub, top = 5) else title.label(status, 12, sub)
-    val values = counters.row(15)
+    val status = "最近收信 " + moment(stats.lastReceived, "暂无")
+    if (bigType || layout.narrow) counters.label(status, 12, sub, top = 5) else title.label(status, 12, sub)
+    val values = if (layout.counterRows) counters.col(8) else counters.row(14)
     listOf("收到消息" to stats.incoming, "确认回复" to stats.sent, "异常与跳过" to stats.issues).forEachIndexed { i, pair ->
-        if (i != 0) values.put(android.view.View(ctx).apply { setBackgroundColor(edge) }, 1, 38)
-        val cell = values.col(weight = 1f)
-        cell.label(pair.second.toString(), 24, if (i == 2 && pair.second > 0) amber else accent, true, center = true)
-        cell.label(pair.first, 12, sub, top = 3, center = true)
+        val color = if (i == 2 && pair.second > 0) amber else ink
+        if (layout.counterRows) {
+            val row = values.row(4)
+            row.label(pair.first, 14, sub, weight = 1f)
+            row.label(pair.second.toString(), 17, color, true)
+        } else {
+            if (i != 0) values.put(View(ctx).apply { setBackgroundColor(edge) }, 1, 34)
+            val cell = values.col(weight = 1f)
+            cell.label(pair.second.toString(), 24, color, true, center = true)
+            cell.label(pair.first, 12, sub, top = 4, center = true)
+        }
     }
     if (stats.note.isNotBlank()) counters.notice(stats.note, 1)
     counters.rule(top = 15)
     counters.option(R.drawable.ic_spark, config.model.label,
-        "QQ " + config.account.appId.masked() + "  ·  " + config.rules.perMinute + " 条 / 分钟" +
+        "每分钟最多回复 " + config.rules.perMinute + " 条" +
             if (config.model.provider != Provider.FIXED && config.model.persona != null)
                 "\n人设 · " + config.model.personaLabel else "") { configure(1) }
-    counters.setPadding(dp(17), dp(17), dp(17), dp(2))
+    counters.setPadding(counters.paddingLeft, counters.paddingTop, counters.paddingRight, dp(2))
 
     body.section("最近会话", end = "查看全部") { go(Page.CHATS) }
-    val recent = body.card(1, 14)
+    val recent = body.optionCard(1)
     val turns = app.displayedTurns().distinctBy { it.thread }.take(3)
     if (!config.rules.history) {
         recent.option(R.drawable.ic_lock, "本机会话已关闭", "仍然统计收发数量，不保留文字。") { configure(2) }
@@ -124,76 +162,133 @@ private fun MainActivity.threadRows(parent: LinearLayout, list: List<Turn>) = wi
     }
 }
 
-internal fun MainActivity.chats() = with(ui) {
+private data class TurnRow(val turn: Turn, val separator: Boolean)
+
+// Rows are scoped to a single page. A completed reply replaces just its pending
+// row. Neither selecting text nor an unrelated heartbeat recreates the list.
+private fun MainActivity.patchTurns(parent: LinearLayout, turns: List<Turn>, separators: Boolean = false,
+                                    render: (LinearLayout, Turn) -> Unit) = with(ui) {
+    val old = (0 until parent.childCount).associate { index ->
+        val row = requireNotNull(parent.getChildAt(index))
+        (row.tag as TurnRow) to row
+    }
+    val keys = turns.mapIndexed { i, turn -> TurnRow(turn, separators && i > 0) }
+    val keep = keys.toSet()
+    for ((key, row) in old) if (key !in keep) parent.removeView(row)
+    keys.forEachIndexed { index, key ->
+        val row = old[key] ?: column().apply {
+            tag = key
+            if (key.separator) rule(51)
+            render(this, key.turn)
+        }
+        if (parent.getChildAt(index) !== row) {
+            if (row.parent === parent) parent.removeView(row)
+            parent.addView(row, index)
+        }
+    }
+}
+
+internal fun visibleChats(turns: List<Turn>, filter: Int): List<Turn> = turns.filter {
+    filter == 0 || filter == 1 && it.scene == Scene.DIRECT || filter == 2 && it.scene == Scene.MENTION
+}.distinctBy { it.thread }
+
+internal fun MainActivity.chats(clear: View) = with(ui) {
     val saved = app.config
+    clear.visibility = View.GONE
     if (saved == null || !saved.rules.history) {
         body.hero(if (saved == null) "尚未接入" else "会话未保存",
             if (saved == null) "连接 QQ 后，在这里查看收发记录。" else "可在回复规则里开启本机会话。", true)
         body.button(if (saved == null) "开始配置" else "打开回复规则") { configure(if (saved == null) 0 else 2) }
         return@with
     }
-    body.tabs(listOf("全部", "私聊", "群 @"), route.filter, 2) { route.filter = it; draw() }
-    val filtered = app.displayedTurns().filter {
-        route.filter == 0 || (route.filter == 1 && it.scene == Scene.DIRECT) || (route.filter == 2 && it.scene == Scene.MENTION)
+    body.tabs(listOf("全部", "私聊", "群 @"), route.filter, 2) { route.filter = it; refreshContent?.invoke() }
+    val empty = body.col()
+    empty.hero("暂无会话", "来一条私聊或群 @ 后，就能看到收发结果。", top = 15)
+    empty.label("只显示机器人接收的消息，不读取个人 QQ 聊天记录。", 13, dim, top = 14, center = true)
+    empty.link("查看连接诊断") { go(Page.DIAGNOSTICS) }
+    val note = body.label("以本机代号区分会话。群内不同成员分开显示。", 13, dim, top = 15)
+    val list = body.card(12, 14)
+    list.setPadding(dp(14), dp(3), dp(14), dp(3))
+    var previous: List<Turn>? = null
+    fun refresh() {
+        val all = app.displayedTurns()
+        clear.visibility = if (all.isEmpty()) View.GONE else View.VISIBLE
+        val items = visibleChats(all, route.filter)
+        if (previous == items) return
+        previous = items
+        empty.visibility = if (items.isEmpty()) View.VISIBLE else View.GONE
+        list.visibility = if (items.isEmpty()) View.GONE else View.VISIBLE
+        note.visibility = list.visibility
+        patchTurns(list, items, separators = true) { row, turn -> threadRows(row, listOf(turn)) }
     }
-    val items = filtered.distinctBy { it.thread }
-    if (items.isEmpty()) {
-        body.hero("暂无会话", "来一条私聊或群 @ 后，就能看到收发结果。", top = 15)
-        body.label("只显示机器人接收的消息，不读取个人 QQ 聊天记录。", 13, dim, top = 14, center = true)
-        body.link("查看连接诊断") { go(Page.DIAGNOSTICS) }
-    } else {
-        body.label("以本机代号区分会话。群内不同成员分开显示。", 13, dim, top = 15)
-        val list = body.card(12, 14)
-        list.setPadding(dp(14), dp(3), dp(14), dp(3))
-        threadRows(list, items)
-    }
+    refreshContent = ::refresh
+    refresh()
 }
 
 internal fun MainActivity.thread() = with(ui) {
-    val turns = app.displayedTurns().filter { it.thread == route.thread }.reversed()
-    if (turns.isEmpty()) {
-        body.label("这段会话已清理。", 15, sub, top = 20, center = true)
-        return@with
-    }
-    body.label(turns.last().name(), 14, sub, true, 5, center = true)
-    val last = turns.last()
-    if (app.linked.state != null && last.factRoom().isNotEmpty()) {
-        body.link(if (last.scene == Scene.DIRECT) "管理这段私聊的记忆" else "管理本群共享记忆") {
-            openFacts(last.factRoom(), last.scene.name)
+    val header = body.col()
+    val rows = body.col()
+    var previous: List<Turn>? = null
+    var paired = false
+    fun refresh() {
+        val turns = app.displayedTurns().filter { it.thread == route.thread }.reversed()
+        val linked = app.linked.state != null
+        if (previous == turns && paired == linked) return
+        val initial = previous == null
+        previous = turns
+        paired = linked
+        fun render() {
+            header.removeAllViews()
+            val last = turns.lastOrNull()
+            if (last == null) header.label("这段会话已清理。", 15, sub, top = 20, center = true)
+            else {
+                header.label(last.name(), 14, sub, true, 5, center = true)
+                if (linked && last.factRoom().isNotEmpty()) {
+                    header.link(if (last.scene == Scene.DIRECT) "管理这段私聊的记忆" else "管理本群共享记忆") {
+                        openFacts(last.factRoom(), last.scene.name)
+                    }
+                }
+            }
+            patchTurns(rows, turns) { row, turn -> renderTurn(row, turn) }
         }
+        if (initial) render() else updateThreadRows(rows, ::render)
     }
-    for (turn in turns) {
-        body.label(moment(turn.at), 12, dim, top = 19, center = true)
-        val inbound = body.row(9)
-        val received = inbound.col(end = 42).apply { background = rounded(paper, 16, edge); pad(14, 12) }
-        received.label(turn.text, 15, ink).setTextIsSelectable(true)
-        if (turn.answer.isNotBlank()) {
-            val sent = body.row(9).col(start = 42).apply { background = rounded(pale, 16); pad(14, 12) }
-            sent.label(turn.answer, 15, ink).setTextIsSelectable(true)
-        }
-        val statusRow = body.row(6)
-        statusRow.gravity = Gravity.END
-        val via = when {
-            turn.contextKey.startsWith("scope:") -> Plugin.SCOPE.title
-            turn.contextKey == "plugin:help" -> "插件指令"
-            turn.contextKey.startsWith("plugin:") ->
-                Plugin.entries.find { it.id == turn.contextKey.substringAfter(':') }?.title
-            else -> null
-        }
-        if (via != null) statusRow.label("$via  ·  ", 12, sub)
-        statusRow.label(if (turn.fromDesktop) "来自电脑" else turn.stage.label, 12, if (turn.stage == Stage.SENT) accent else amber)
-        if (turn.hint.isNotEmpty()) body.notice(turn.hint, 1, 5)
+    refreshContent = ::refresh
+    refresh()
+}
+
+private fun MainActivity.renderTurn(row: LinearLayout, turn: Turn): Unit = with(ui) {
+    row.label(moment(turn.at), 12, dim, top = 19, center = true)
+    val inbound = row.row(9)
+    val received = inbound.col(end = 42).apply { background = rounded(paper, 16, edge); pad(14, 12) }
+    received.label(turn.text, 15, ink).setTextIsSelectable(true)
+    if (turn.answer.isNotBlank()) {
+        val sent = row.row(9).col(start = 42).apply { background = rounded(pale, 16); pad(14, 12) }
+        sent.label(turn.answer, 15, ink).setTextIsSelectable(true)
     }
+    val statusRow = row.row(6)
+    statusRow.gravity = Gravity.END
+    val via = when {
+        turn.contextKey.startsWith("scope:") -> Plugin.SCOPE.title
+        turn.contextKey == "plugin:help" -> "插件指令"
+        turn.contextKey.startsWith("plugin:") ->
+            Plugin.entries.find { it.id == turn.contextKey.substringAfter(':') }?.title
+        else -> null
+    }
+    if (via != null) statusRow.label("$via  ·  ", 12, sub)
+    statusRow.label(if (turn.fromDesktop) "来自电脑" else turn.stage.label, 12, if (turn.stage == Stage.SENT) accent else amber)
+    if (turn.hint.isNotEmpty()) row.notice(turn.hint, 1, 5)
 }
 
 internal fun MainActivity.options() = with(ui) {
     val config = app.config
     if (config == null) {
         body.hero("配置机器人", "几步即可开始接收 QQ 消息。", true)
-        body.button("开始配置") { configure() }
-        body.card(padding = 14).option(R.drawable.ic_personas, "人设库", "先选人设，再配置机器人和模型") { openPersonas() }
+        body.button("开始配置", icon = R.drawable.ic_bot) { configure() }
+        body.optionCard(14).option(R.drawable.ic_personas, "人设库", "先选人设，再配置机器人和模型") { openPersonas() }
     } else {
-        val bot = body.card(4, 16)
+        body.section("机器人与回复", top = 4)
+        val bot = body.optionCard()
         bot.option(R.drawable.ic_bot, "QQ 机器人", "AppID " + config.account.appId.masked() + "   ·   " + app.link.title) { configure() }
         bot.rule(52)
         val testState = when (config.modelState) {
@@ -212,7 +307,7 @@ internal fun MainActivity.options() = with(ui) {
         bot.option(R.drawable.ic_chats, "回复规则", scene + "  ·  每分钟 " + config.rules.perMinute + " 条") { configure(2) }
     }
     body.section("运行与数据")
-    val prefs = body.card(top = 10, padding = 16)
+    val prefs = body.optionCard()
     prefs.option(R.drawable.ic_computer, "电脑联动", app.linked.state?.let {
         if (config == null || !it.computer.matches(config)) "联动已暂停 · 请检查配对时的人设"
         else if (it.changes.isNotEmpty()) "有 " + it.changes.size + " 项更改待同步"
@@ -220,16 +315,14 @@ internal fun MainActivity.options() = with(ui) {
         else "自动同步  ·  " + moment(it.last, "等待首次同步")
     } ?: "配对 Roost Desktop，同步长期记忆和近期对话") { go(Page.COMPUTER) }
     prefs.rule(52)
-    prefs.option(R.drawable.ic_battery, "后台运行", if (notificationsOn()) "通知已开启" else "查看通知和省电设置") { go(Page.BACKGROUND) }
+    val boot = if (app.restoreOnBoot) "开机恢复已开启" else "开机恢复已关闭"
+    prefs.option(R.drawable.ic_battery, "后台运行", boot + if (notificationsOn()) "  ·  通知已开启" else "  ·  通知已关闭") { go(Page.BACKGROUND) }
     prefs.rule(52)
     prefs.option(R.drawable.ic_refresh, "连接诊断", "检查连接、收信和发送结果") { go(Page.DIAGNOSTICS) }
     prefs.rule(52)
     prefs.option(R.drawable.ic_shield, "数据与隐私", "本机存储、清空会话与重置") { go(Page.PRIVACY) }
-    prefs.rule(52)
-    prefs.option(R.drawable.ic_refresh, "查看新版与安装包", "当前版本 " + BuildConfig.VERSION_NAME + "  ·  GitHub") {
-        openPage(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/roost-qq/Roost-apk/releases")))
-    }
-    body.label("Android " + Build.VERSION.RELEASE + "  ·  文字消息版", 12, dim, top = 5, center = true)
+    showReleaseAndBackup()
+    body.label("Android " + Build.VERSION.RELEASE + "  ·  文字消息版", 12, dim, top = 16, center = true)
 }
 
 internal fun MainActivity.diagnostics() = with(ui) {
@@ -249,6 +342,7 @@ internal fun MainActivity.diagnostics() = with(ui) {
     status.rule(52)
     status.option(R.drawable.ic_send, "最近一次已确认的回复", moment(stats.lastSent))
     if (stats.note.isNotBlank()) status.notice(stats.note, 1)
+    showRetryCountdown(link)
     if (config != null && !app.readError) {
         if (link.canRetryNow) body.button("立即重连", 13) { app.service?.retryNow() }
         else if (!link.running) body.button("重新连接", 13) { launchBot() }
@@ -272,8 +366,12 @@ internal fun MainActivity.openNotificationSettings() = openPage(
 internal fun MainActivity.backgroundHelp() = with(ui) {
     val power = getSystemService(PowerManager::class.java)
     body.hero("保持在线", "在工作台启动，切到其他应用后继续接收消息。", true)
-    val settings = body.card(top = 15)
-    settings.option(R.drawable.ic_bell, "运行通知", if (notificationsOn()) "已开启，可在通知里停止回复" else "未开启，可能看不到通知") { openNotificationSettings() }
+    val settings = body.optionCard(top = 15)
+    settings.switchRow("开机恢复在线", "重启并解锁手机后，尝试恢复上次在线的机器人。手动停止或被电脑接管后不会恢复。", app.restoreOnBoot) {
+        app.restoreOnBoot = it
+    }
+    settings.rule()
+    settings.option(R.drawable.ic_bell, "运行通知", if (notificationsOn()) "已开启，可在通知里重连或停止回复" else "未开启，可能看不到通知") { openNotificationSettings() }
     settings.rule(52)
     val battery = if (power.isIgnoringBatteryOptimizations(packageName)) "系统已允许不受限运行" else "可在应用耗电管理中允许后台运行"
     settings.option(R.drawable.ic_battery, "电池与后台权限", battery) { systemSettings() }
@@ -289,7 +387,7 @@ internal fun MainActivity.backgroundHelp() = with(ui) {
     help.label("在应用耗电管理中选择「不限制」。部分机型还需允许后台联网、自启动，或在最近任务中锁定应用。持续运行会增加耗电。", 14, sub, top = 5)
     help.label("3   发一条新消息", 15, ink, true, top = 14)
     help.label("锁屏后请测试账号私聊机器人，若无回复，回到连接诊断查看收信时间。系统深度休眠或强制停止仍可能断开网络。", 14, sub, top = 5)
-    body.notice("上次在线的机器人会在更新或重新打开应用时尝试恢复。手动停止或被电脑接管后，请点「重新连接」。手机重启后需先打开应用。", 0)
+    body.notice("更新或重新打开应用时，仍会尝试恢复上次在线的机器人。若系统拦截了开机启动，请手动打开应用。", 0)
 }
 
 internal fun MainActivity.privacy() = with(ui) {

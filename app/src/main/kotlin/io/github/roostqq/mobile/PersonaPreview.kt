@@ -97,21 +97,17 @@ internal fun MainActivity.choosePersona(state: PersonaBrowser, choice: Persona?)
         return
     }
     val next = saved.copy(model = saved.model.copy(persona = choice))
-    fun applyChange() {
-        if (app.busy || state.saving || app.config !== saved || route.library !== state) return
-        val running = app.link.running
-        state.saving = true
-        app.save(next, resume = running) { ok ->
-            state.saving = false
-            if (isDestroyed || isFinishing) return@save
-            if (!ok) { draw(); return@save }
-            leavePersonas()
-            toast("已切换至" + next.model.personaLabel)
+    if (app.busy || state.saving || app.config !== saved || route.library !== state) return
+    state.saving = true
+    app.save(next, resume = app.link.running) { ok ->
+        state.saving = false
+        if (isDestroyed || isFinishing || route.library !== state) return@save
+        if (!ok) {
+            toast("人设未保存，请检查本机存储。")
+            draw()
+            return@save
         }
+        leavePersonas()
+        toast("已切换至" + next.model.personaLabel + "，下一条消息生效。")
     }
-    if (app.link.running) {
-        ask("切换到「${next.model.personaLabel}」？",
-            "切换会重新连接 QQ，正在处理的回复可能中断。原会话记录会保留。",
-            "确认切换") { applyChange() }
-    } else applyChange()
 }

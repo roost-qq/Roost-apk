@@ -16,6 +16,7 @@ internal class ConnectionRecovery(initial: String?, private val save: (String?) 
     val recoverable get() = record?.let { it.startsWith("online:") && it.length == "online:".length + 43 } == true
     val requested get() = pending != null || recoverable
     fun canRestore(appId: String) = record == onlineKey(appId)
+    fun shouldResumeOnBoot(enabled: Boolean) = enabled && recoverable
     fun paused(appId: String) = record == pausedKey(appId)
     fun canConnect(appId: String) = pending == onlineKey(appId) || canRestore(appId)
 

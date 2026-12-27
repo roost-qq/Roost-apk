@@ -38,6 +38,34 @@ internal enum class Plugin(
     }
 }
 
+internal enum class PluginCategory(val title: String) {
+    ALL("全部"), TOOLS("工具"), SOCIAL("互动"), PERSONA("人设")
+}
+
+internal val Plugin.category get() = when (this) {
+    Plugin.TOOLS, Plugin.KNOWLEDGE -> PluginCategory.TOOLS
+    Plugin.DICE, Plugin.ECHO -> PluginCategory.SOCIAL
+    Plugin.SCOPE -> PluginCategory.PERSONA
+}
+
+internal fun catalog(category: PluginCategory, query: String): List<Plugin> {
+    val term = query.trim()
+    return Plugin.entries.filter { plugin ->
+        (category == PluginCategory.ALL || category == plugin.category) &&
+            (term.isEmpty() || with(plugin) {
+                listOf(title, origin, description, guide, example, menu).any { it.contains(term, ignoreCase = true) }
+            })
+    }
+}
+
+internal fun Plugin.setupHint(config: Config?, data: PluginState): String? = when {
+    this == Plugin.KNOWLEDGE && data.notes.isBlank() -> "待添加资料"
+    this == Plugin.SCOPE && (config == null || config.model.provider == Provider.FIXED) -> "需接入模型"
+    this == Plugin.SCOPE && config?.rules?.history == false -> "需开启会话保存"
+    this == Plugin.SCOPE && data.bindings.isEmpty() -> "待绑定会话"
+    else -> null
+}
+
 internal const val NOTES_LIMIT = 12_000
 internal const val MAX_BINDINGS = 20
 internal const val MAX_SCORES = 512

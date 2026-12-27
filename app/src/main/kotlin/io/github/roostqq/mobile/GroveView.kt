@@ -52,9 +52,9 @@ internal class GroveView @JvmOverloads constructor(context: Context,
         val w = width.toFloat()
         frame.set(0f, 0f, w, h)
         scale = min(w / 328f, h / (if (compact) 119f else 157f))
-        sky = LinearGradient(0f, 0f, w, h, tone("#E8F1DE", "#17352F"),
-            tone("#C4E4D9", "#204941"), Shader.TileMode.CLAMP)
-        val left = tone("#E6F1E1", "#183A32")
+        sky = LinearGradient(0f, 0f, w, h, tone("#EBF5ED", "#173833"),
+            tone("#BFE2DA", "#214841"), Shader.TileMode.CLAMP)
+        val left = tone("#E0F0E9", "#193A35")
         mist = LinearGradient(-w / scale, 0f, -110f, 0f, intArrayOf(left, left, left and 0xffffff),
             floatArrayOf(0f, .51f, 1f), Shader.TileMode.CLAMP)
     }
@@ -64,7 +64,7 @@ internal class GroveView @JvmOverloads constructor(context: Context,
         val h = height.toFloat()
         val w = width.toFloat()
         val s = scale
-        val radius = 23f * resources.displayMetrics.density
+        val radius = 20f * resources.displayMetrics.density
         shape.reset()
         shape.addRoundRect(frame, radius, radius, Path.Direction.CW)
         canvas.save()

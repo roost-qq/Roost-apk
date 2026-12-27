@@ -51,6 +51,11 @@ internal class PluginHost(private val storage: PluginStorage, engine: PluginEngi
     }
 
     @Synchronized
+    fun applyLinkedSettings(kind: String, data: org.json.JSONObject, direct: Set<String>) {
+        update(SettingsPayload.merge(kind, data, state, direct))
+    }
+
+    @Synchronized
     fun enable(plugin: Plugin, on: Boolean) {
         if (on && plugin == Plugin.KNOWLEDGE && state.notes.isBlank())
             throw Problem("请先添加可以公开查询的资料。")
